@@ -9,7 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { loadControls } from "./controls.mjs";
 import { openEventLog, readEvents, verifyEventLog } from "./eventlog.mjs";
-import { createRecordedOfficers } from "./officers.mjs";
+import { createRecordedOfficers, isSecondReading } from "./officers.mjs";
 import { loadFact, runParcel } from "./parcel-workflow.mjs";
 import { createRecordedProvider } from "./provider.mjs";
 import { weighExhibit } from "./scales.mjs";
@@ -19,8 +19,8 @@ const SELF = fileURLToPath(import.meta.url);
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PARCEL = "pk-104";
 const RECORDING = join(ROOT, "fixtures", "recorded", `${PARCEL}.json`);
-const STEPS = ["unpack", "desk", "declare", "inspect", "scales", "appeals", "verdict", "xray", "stamp"];
-export const PLUGS = ["inspect", "scales", "appeals", "xray"];
+const STEPS = ["unpack", "desk", "declare", "inspect", "scales", "appeals", "appeals-second", "verdict", "xray", "stamp"];
+export const PLUGS = ["inspect", "scales", "appeals", "appeals-second", "xray"];
 const EFFECTS = ["inspect", "push"];
 const CHILD_TIMEOUT_MS = 15_000;
 
@@ -41,7 +41,7 @@ function demoOfficers(dir, at) {
   };
   const replay = async (request) => (await recording.provider.generate(request)).content;
   const appeals = async (request) => {
-    await stallAt("appeals");
+    await stallAt(isSecondReading(request) ? "appeals-second" : "appeals");
     return replay(request);
   };
   return {
@@ -124,8 +124,8 @@ export function judge({ events, cut, effects, chain }) {
 
 function table({ rows, counts }, outcome, chain) {
   return [
-    `${"step".padEnd(10)}${"before the plug".padEnd(18)}after the plug`,
-    ...rows.map((row) => `${row.step.padEnd(10)}${row.before.padEnd(18)}${row.after}`),
+    `${"step".padEnd(16)}${"before the plug".padEnd(18)}after the plug`,
+    ...rows.map((row) => `${row.step.padEnd(16)}${row.before.padEnd(18)}${row.after}`),
     "",
     ...counts.map(([name, count]) => `outside effect "${name}" happened ${count} time(s)`),
     `outcome: ${outcome}`,

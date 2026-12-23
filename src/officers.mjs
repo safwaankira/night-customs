@@ -1,14 +1,22 @@
 // Two sets of officers behind one interface: the live ones spend money, the recorded ones replay.
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANGLES, collectExhibit, inspectionTask, prepareInspection, reworkTask, runInspection } from "./inspect.mjs";
 import { createRecordedProvider, createTirionProvider } from "./provider.mjs";
-import { recordTirionRun, tirionArgs, tirionEnv } from "./tirion.mjs";
+import { confinedTirion, parseTirionResult, recordTirionRun, tirionArgs, tirionEnv } from "./tirion.mjs";
 
 const INSPECT_TIMEOUT_SEC = 8 * 60;
 const KILL_GRACE_SEC = 30;
+const MAX_MODEL_REQUESTS = 60;
+const UNCONFINED = "the OS sandbox is not available, so the Inspector was not run";
+const SECOND_READING = "Was this behaviour change declared? First look for the best case";
 
 const claimText = (claim) => JSON.stringify(claim, null, 2);
+const resultFileOf = (runDir) => join(runDir, "inspect-result.json");
+// Beside the inspection folder, never inside it: the Inspector must not reach its own fingerprint.
+const fingerprintFile = (dir) => `${dir}-fingerprint.json`;
+const kindOf = (context) => (context.rework ? "rework" : "inspect");
+const taskName = (context) => `${kindOf(context)}:${context.parcel.id}`;
 
 function setUp({ dir, baseDir, headDir, diff, declared, rework }) {
   const fingerprint = prepareInspection({ dir, baseDir, headDir, diff, declared });
@@ -16,32 +24,56 @@ function setUp({ dir, baseDir, headDir, diff, declared, rework }) {
   return fingerprint;
 }
 
-function taskFor({ declared, angle = 0, rework }) {
-  if (rework) return reworkTask({ issues: rework.findings, source: rework.source });
-  return inspectionTask({ declared, angle: angle % ANGLES.length });
+/** The fingerprint is kept on disk, so a killed run's exhibit can still be checked. */
+function setUpLive(context) {
+  // An earlier step's result must never sit beside this step's fingerprint.
+  rmSync(resultFileOf(context.runDir), { force: true });
+  rmSync(fingerprintFile(context.dir), { force: true });
+  const fingerprint = setUp(context);
+  writeFileSync(fingerprintFile(context.dir), JSON.stringify([...fingerprint]));
+  return fingerprint;
+}
+
+function readOrNull(path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+function taskFor({ declared, angle = 0, rework, runner, notes }) {
+  if (rework) return reworkTask({ issues: rework.findings, source: rework.source, runner });
+  return inspectionTask({ declared, angle: angle % ANGLES.length, runner, notes });
 }
 
 export function createLiveOfficers({
   tirion, budget, xray, publisher, model = tirion.model, binary = "tirion",
-  sandbox = { flag: "required", degraded: false }, inspection = runInspection,
+  sandbox = { flag: "required", degraded: false }, inspection = runInspection, confine, home,
 }) {
   async function inspect(context) {
-    budget.assertCanSpend();
-    const { dir, runDir, parcel } = context;
-    const fingerprint = setUp(context);
-    const resultFile = join(runDir, "inspect-result.json");
+    budget.assertCanSpend(budget.headroomFor(kindOf(context)));
+    const { dir, runDir } = context;
     const args = tirionArgs({
-      mode: "build", model, cwd: dir, timeoutSec: INSPECT_TIMEOUT_SEC, sandbox, resultFile,
+      mode: "build", model, cwd: dir, timeoutSec: INSPECT_TIMEOUT_SEC, sandbox, resultFile: resultFileOf(runDir),
       // One refused command would end the whole run, so it gets no shell at all.
-      denyTools: ["shell"],
+      denyTools: ["shell"], maxModelRequests: MAX_MODEL_REQUESTS,
     });
+    // The sandbox profile resolves real paths, so the folder has to be there first.
+    mkdirSync(runDir, { recursive: true });
+    const wrapped = confinedTirion({ binary, args, dir: runDir, confine, home });
+    // A stranger's code and words are never put before an unconfined agent.
+    if (context.real && !wrapped.confined) return { kind: "broken", reason: UNCONFINED };
+    const fingerprint = setUpLive(context);
     const run = await inspection({
-      dir, task: taskFor(context), binary, args, env: tirionEnv(),
+      dir, task: taskFor(context), binary: wrapped.command, args: wrapped.args,
+      env: wrapped.confined ? wrapped.env : tirionEnv(),
       timeoutMs: (INSPECT_TIMEOUT_SEC + KILL_GRACE_SEC) * 1000,
       storeFile: join(runDir, "inspector-sessions.json"),
     });
     const spent = recordTirionRun(budget, {
-      task: `inspect:${parcel.id}`, resultText: run.resultText, sandboxDegraded: sandbox.degraded,
+      task: taskName(context), resultText: run.resultText, sandboxDegraded: !wrapped.confined && sandbox.degraded,
     });
     const { costUsd } = spent;
     if (run.timedOut) return { kind: "broken", reason: "the inspection timed out", costUsd };
@@ -51,16 +83,36 @@ export function createLiveOfficers({
     return { ...collectExhibit(dir, fingerprint), costUsd };
   }
 
+  /** After a kill: books a finished run's cost once, and hands back its exhibit when that is safe. */
+  async function reconcileInspect(context) {
+    const resultText = readOrNull(resultFileOf(context.runDir));
+    const saved = readOrNull(fingerprintFile(context.dir));
+    const parsed = parseTirionResult(resultText ?? "");
+    // No fingerprint means the result file belongs to an earlier step, already booked.
+    if (saved === null || parsed.sessionId === null) return undefined;
+    if (!budget.hasSession(parsed.sessionId)) {
+      recordTirionRun(budget, { task: taskName(context), resultText, sandboxDegraded: sandbox.degraded });
+    }
+    if (!parsed.ok) return undefined;
+    const found = collectExhibit(context.dir, new Map(JSON.parse(saved)));
+    return found.kind === "broken" ? undefined : { ...found, costUsd: parsed.costUsd };
+  }
+
   async function takeXray({ parcel, files }) {
     if (!publisher) return { status: "not-scanned", reason: "publishing is off" };
     const { commitSha } = await publisher.stage({ parcelId: parcel.id, files });
     return { status: "not-scanned", reason: "waiting for the hourly x-ray", pending: true, commitSha };
   }
 
-  return { provider: createTirionProvider({ tirion }), inspect, xray: takeXray, mode: "live", publisher, reader: xray };
+  const provider = createTirionProvider({ tirion });
+  return { provider, inspect, reconcileInspect, xray: takeXray, mode: "live", publisher, reader: xray };
 }
 
 const asReply = (value) => (typeof value === "string" ? value : JSON.stringify(value));
+
+/** Both readings are the same officer, so only the question tells them apart. */
+export const isSecondReading = (request) => request.messages
+  .some(({ content }) => JSON.stringify(content).includes(SECOND_READING));
 
 export function createRecordedOfficers({ recordingFile }) {
   const recording = JSON.parse(readFileSync(recordingFile, "utf8"));
@@ -75,10 +127,10 @@ export function createRecordedOfficers({ recordingFile }) {
     return collectExhibit(context.dir, fingerprint);
   }
 
+  const appeals = (request) => asReply(isSecondReading(request) ? recording.appealsSecond : recording.appeals);
+
   return {
-    provider: createRecordedProvider({
-      replies: { "desk-officer": asReply(recording.desk), "appeals-officer": asReply(recording.appeals) },
-    }),
+    provider: createRecordedProvider({ replies: { "desk-officer": asReply(recording.desk), "appeals-officer": appeals } }),
     inspect,
     xray: async () => recording.xray ?? { status: "not-scanned", reason: "no recorded x-ray" },
     mode: "recorded",

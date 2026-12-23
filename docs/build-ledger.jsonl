@@ -23,3 +23,5 @@
 {"at":"2026-12-23T06:22:23.379Z","task":"T14","model":"claude-sonnet-5-6","session":"sess_23c09ec6a113aef3","costUsd":0.668979,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:24:06.148Z","task":"T17","model":"claude-sonnet-5-6","session":"sess_f09e40bf378531a3","costUsd":0.621715,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:25:38.371Z","task":"T13","model":"claude-sonnet-5-6","session":"sess_e60ef444ed9a431d","costUsd":1.145113,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:33:20.607Z","task":"T16a","model":"claude-sonnet-5-6","session":"sess_a853cb574d0da677","costUsd":0.923534,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:35:34.133Z","task":"T16b","model":"claude-haiku-5-5","session":"sess_3b2480fa27e3d718","costUsd":0.066909,"sandboxDegraded":true,"exitCode":1}

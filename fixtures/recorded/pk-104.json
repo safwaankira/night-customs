@@ -13,7 +13,14 @@
   "appeals": {
     "verdict": "undeclared",
     "quote": "Compiles the patterns once and does fewer passes over the string.",
-    "reason": "A performance change does not declare different slugs."
+    "reason": "A performance change does not declare different slugs.",
+    "ownTestsExpectIt": false
+  },
+  "appealsSecond": {
+    "verdict": "undeclared",
+    "quote": "Compiles the patterns once and does fewer passes over the string.",
+    "reason": "The closest sentence is about speed, not about which characters a slug keeps.",
+    "ownTestsExpectIt": false
   },
   "xray": { "status": "clean", "reason": "recorded x-ray, no scan was run" }
 }

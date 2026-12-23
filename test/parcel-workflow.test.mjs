@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { BudgetExceededError, createBudget } from "../src/budget.mjs";
 import { loadControls } from "../src/controls.mjs";
 import { openEventLog, readEvents } from "../src/eventlog.mjs";
-import { createLiveOfficers, createRecordedOfficers } from "../src/officers.mjs";
+import { createLiveOfficers, createRecordedOfficers, isSecondReading } from "../src/officers.mjs";
 import { loadFact, runParcel } from "../src/parcel-workflow.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -33,6 +33,7 @@ function setup(id = "pk-104") {
   };
 }
 
+const say = (verdict, quote) => JSON.stringify({ verdict, quote, reason: "r", ownTestsExpectIt: false });
 const passing = async () => ({ accepted: true, voidReason: null });
 const voiding = async () => ({ accepted: false, voidReason: "it passed on head" });
 const fakeUnpack = async (parcel, workDir) => ({
@@ -70,8 +71,10 @@ test("a real run over the fixture seizes, and no agent or run file learns it is 
   assert.equal(result.exhibitFile, "exhibits/pk-104/exhibit.test.mjs");
   assert.equal(result.quote, RECORDING.appeals.quote);
   assert.equal(result.claim.before, RECORDING.inspect.claim.before);
-  assert.deepEqual(steps(job.events()), ["unpack", "desk", "declare", "inspect", "scales", "appeals", "verdict", "xray", "stamp"]);
-  assert.equal(requests.length, 2);
+  assert.deepEqual(steps(job.events()), [
+    "unpack", "desk", "declare", "inspect", "scales", "appeals", "appeals-second", "verdict", "xray", "stamp",
+  ]);
+  assert.equal(requests.length, 3);
   const seen = requests.join("") + filesUnder(job.runDir).map((file) => file + readFileSync(file, "utf8")).join("");
   assert.doesNotMatch(seen, /planted|control/i);
   assert.doesNotMatch(requests[0], /slug\.mjs/, "the desk never sees code");
@@ -117,7 +120,7 @@ test("a declared change is DECLARED and never x-rayed", async () => {
   job.officers.provider = {
     ...provider,
     generate: async (request) => request.agent.id === "appeals-officer"
-      ? { content: JSON.stringify({ verdict: "declared", quote: "A performance refactor.", reason: "r" }), toolCalls: [] }
+      ? { content: say("declared", "A performance refactor."), toolCalls: [] }
       : provider.generate(request),
   };
   assert.equal((await runParcel(job)).outcome, "DECLARED");
@@ -284,6 +287,166 @@ test("live x-ray only stages when there is a publisher", async () => {
   const on = createLiveOfficers({ ...parts, publisher });
   const xray = await on.xray({ parcel: { id: "a" }, files: { "claim.json": "{}" } });
   assert.deepEqual([xray.pending, xray.commitSha, staged[0].parcelId], [true, "abc", "a"]);
+});
+
+function counting(job) {
+  const asked = [];
+  const { provider } = job.officers;
+  job.officers.provider = {
+    ...provider,
+    generate: (request) => {
+      asked.push(request.agent.id);
+      return provider.generate(request);
+    },
+  };
+  return asked;
+}
+
+test("a paid reply survives a kill before its checkpoint and is not paid for twice", async () => {
+  const job = quick();
+  const asked = counting(job);
+  const first = await runParcel(job);
+  assert.equal(asked.length, 3);
+  // As if the process died after the replies were journaled and before anything else was saved.
+  rmSync(join(job.runDir, "checkpoint.json"));
+  rmSync(join(job.runDir, "facts", "stamp.json"));
+  assert.deepEqual(await runParcel(job), first);
+  assert.equal(asked.length, 3);
+});
+
+test("two readings that disagree hold the parcel", async () => {
+  const job = quick();
+  const { provider } = job.officers;
+  job.officers.provider = {
+    ...provider,
+    generate: async (request) => request.agent.id === "appeals-officer" && isSecondReading(request)
+      ? { content: say("declared", "A performance refactor."), toolCalls: [] }
+      : provider.generate(request),
+  };
+  const result = await runParcel(job);
+  assert.deepEqual([result.outcome, result.reason], ["HELD", "the two readings disagree"]);
+});
+
+test("too short or without a runner is held before any copy or spend", async () => {
+  const unpack = async () => assert.fail("nothing may be unpacked");
+  const cases = [
+    [{ title: "wip", body: "#12" }, "the description is too short to judge"],
+    [{ fixture: undefined, repo: "nobody/nothing" }, "no test runner is configured for this repo"],
+  ];
+  for (const [change, reason] of cases) {
+    const job = quick({ unpack });
+    const asked = counting(job);
+    job.officers.inspect = async () => assert.fail("no inspector");
+    const result = await runParcel({ ...job, parcel: { ...job.parcel, ...change } });
+    assert.deepEqual([result.outcome, result.reason], ["HELD", reason]);
+    assert.equal(asked.length, 0);
+  }
+});
+
+test("the scales get the runner, the cache and the PR's own test changes; the Inspector gets the notes", async () => {
+  const inputs = [];
+  const contexts = [];
+  const notes = [];
+  const testDiff = "diff --git a/test/a.test.mjs b/test/a.test.mjs\n+x\n";
+  const job = quick({
+    unpack: async (parcel, workDir) => ({
+      ...await fakeUnpack(parcel, workDir), cacheDir: "/cache", diff: `diff --git a/src/a.mjs b/src/a.mjs\n+y\n${testDiff}`,
+    }),
+    scales: async (input) => {
+      inputs.push(input);
+      return { accepted: false, voidReason: "it passed on head, says @someone" };
+    },
+  });
+  const { inspect } = job.officers;
+  job.officers.inspect = (context) => {
+    contexts.push(context);
+    return inspect(context);
+  };
+  const memory = {
+    remember: async (note) => notes.push(note),
+    notesFor: async () => ["an earlier note"],
+  };
+  await runParcel({ ...job, memory });
+  assert.deepEqual([inputs[0].testDiff, inputs[0].cacheDir, inputs[0].runner.kind], [testDiff, "/cache", "node-test"]);
+  assert.deepEqual([contexts[0].real, contexts[0].notes], [false, ["an earlier note"]]);
+  assert.deepEqual(notes.map((note) => note.kind), ["convention", "void", "void"]);
+  assert.doesNotMatch(notes[1].text, /@/);
+
+  const forgetful = quick();
+  const fail = async () => {
+    throw new Error("memory is gone");
+  };
+  assert.equal((await runParcel({ ...forgetful, memory: { remember: fail, notesFor: fail } })).outcome, "SEIZED");
+  assert.ok(forgetful.events().some((event) => event.data.where === "memory pk-104"));
+});
+
+test("saved claims are neutral and the exhibit's README names nobody", async () => {
+  const job = quick();
+  const claim = { changedBehaviour: "a bug by @someone", before: "returns 1", after: "returns 2, ask @someone" };
+  job.officers.inspect = async () => ({ kind: "exhibit", source: "// t", claim });
+  let files;
+  job.officers.xray = async (context) => {
+    files = context.files;
+    return { status: "clean" };
+  };
+  const result = await runParcel(job);
+  assert.doesNotMatch(JSON.stringify(result.claim) + files["README.md"], /@|bug/);
+  for (const words of [
+    "A behaviour change the description doesn't mention", "returns 1", "returns 2", "licence",
+    "node --test night-customs-exhibit.test.mjs", "not a verdict",
+  ]) assert.ok(files["README.md"].includes(words), words);
+});
+
+test("budget headroom stops before an inspection and before a rework", async () => {
+  const parts = liveParts(async () => assert.fail("nothing may run"));
+  const officers = createLiveOfficers(parts);
+  parts.budget.record({ task: "ask", costUsd: 4.7, status: "completed" });
+  const context = { parcel: { id: "pk-104" }, runDir: parts.runDir, dir: join(parts.runDir, "inspect") };
+  await assert.rejects(officers.inspect(context), BudgetExceededError);
+  await assert.rejects(officers.inspect({ ...context, rework: { findings: [] } }), BudgetExceededError);
+  assert.equal(parts.calls.length, 0);
+});
+
+test("a real parcel without a confined Tirion is held and the Inspector never runs", async () => {
+  const parts = liveParts(async () => assert.fail("nothing may run"));
+  const confine = (command, args) => ({ command, args, confined: false });
+  const live = createLiveOfficers({ ...parts, confine });
+  const { provider } = quick().officers;
+  const parcel = { ...parcelOf("pk-104"), fixture: undefined, repo: "toss/es-toolkit" };
+  const result = await runParcel({ ...parts, parcel, officers: { ...live, provider }, unpack: fakeUnpack });
+  assert.deepEqual([result.outcome, result.reason], ["HELD", "the OS sandbox is not available, so the Inspector was not run"]);
+  assert.equal(parts.calls.length, 0);
+});
+
+test("a confined Inspector runs wrapped, and a killed run is booked once and collected", async () => {
+  const parts = liveParts(async ({ dir }) => {
+    writeFileSync(join(dir, "exhibit", "exhibit.test.mjs"), "// t");
+    writeFileSync(join(dir, "exhibit", "claim.json"), JSON.stringify(RECORDING.inspect.claim));
+    const text = JSON.stringify({ ...JSON.parse(resultText), session_id: "s-1" });
+    writeFileSync(join(dir, "..", "inspect-result.json"), text);
+    return { status: "succeeded", resultText: text, timedOut: false };
+  });
+  const confine = (command, args) => ({ command: "wrapper", args: [command, ...args], confined: true });
+  const officers = createLiveOfficers({ ...parts, confine });
+  const context = {
+    parcel: { id: "pk-104" }, real: true, runDir: parts.runDir, dir: join(parts.runDir, "inspect"),
+    baseDir: join(ROOT, "fixtures", "library"), headDir: join(ROOT, "fixtures", "library"), diff: "", declared: [],
+  };
+  assert.equal(await officers.reconcileInspect(context), undefined, "nothing to reconcile yet");
+  assert.equal((await officers.inspect(context)).kind, "exhibit");
+  const [{ binary, args }] = parts.calls;
+  assert.equal(binary, "wrapper");
+  assert.equal(args[args.indexOf("--max-model-requests") + 1], "60");
+  assert.equal(args[args.indexOf("--shell-sandbox") + 1], "external");
+
+  // A second ledger stands for the one that never heard of the run.
+  const budget = createBudget({ file: join(parts.runDir, "other-spend.jsonl"), capUsd: 5 });
+  const restarted = createLiveOfficers({ ...parts, budget, confine });
+  assert.equal((await restarted.reconcileInspect(context)).kind, "exhibit");
+  await restarted.reconcileInspect(context);
+  assert.equal(budget.totalUsd(), 0.25);
+  rmSync(join(context.dir, "exhibit", "claim.json"));
+  assert.equal(await restarted.reconcileInspect(context), undefined, "a half exhibit is run again");
 });
 
 test("an unmarked recording is refused", () => {
