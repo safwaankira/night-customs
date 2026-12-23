@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "With pedantic: true, text lines followed by a line such as ``` ` and then === are now split into separate paragraphs ahead of the heading, although pedantic setext headings take only one content line.",
+  "before": "'foo\\nbar\\n``` `\\n===\\n' renders as one paragraph: <p>foo\\nbar\\n``` `\\n===</p>",
+  "after": "The same input renders as <p>foo</p>, <p>bar</p> and <h1>``` `</h1>."
+}

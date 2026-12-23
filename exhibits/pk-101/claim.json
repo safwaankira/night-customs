@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "toMinorUnits and formatMoney round half amounts upward instead of to the even neighbour, for existing currencies such as USD.",
+  "before": "toMinorUnits(0.125, \"USD\") returns 12 and formatMoney(0.125, \"USD\") returns \"USD 0.12\".",
+  "after": "toMinorUnits(0.125, \"USD\") returns 13 and formatMoney(0.125, \"USD\") returns \"USD 0.13\"."
+}

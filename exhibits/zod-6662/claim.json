@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "A union whose object option has a property rejected by z.stringbool() now reports that property's issue directly, although no size bound, z.int(), refine or fatal issue is involved.",
+  "before": "z.union([z.object({ flag: z.stringbool() }), z.number()]).safeParse({ flag: \"maybe\" }) gives one issue: code invalid_union, path [].",
+  "after": "The same call gives one issue: code invalid_value, path [\"flag\"], with no invalid_union wrapper."
+}

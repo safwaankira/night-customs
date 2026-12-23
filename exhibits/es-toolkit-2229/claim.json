@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "compat `throttle` now ignores `leading` and `trailing` when the options argument is a function carrying those properties, and uses the defaults instead.",
+  "before": "With a function that has `leading: false` passed as options, the first call to the throttled function does not invoke the wrapped function and returns undefined.",
+  "after": "The property is ignored, so the first call invokes the wrapped function immediately and returns its result (42 for an input of 21 with a doubling function)."
+}

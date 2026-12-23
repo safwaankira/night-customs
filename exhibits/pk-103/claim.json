@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "The maximum page size of paginate is 50 instead of 100.",
+  "before": "paginate with pageSize 80 over 120 items returns 80 items and pageSize 80.",
+  "after": "The same call returns 50 items and pageSize 50."
+}

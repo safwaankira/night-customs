@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "uniq given a non-array iterable (for example a Set or a Map values iterator) from JavaScript now reads it by index instead of iterating it. The declared parameter type is readonly T[].",
+  "before": "uniq(new Map([['a','admin'],['b','user'],['c','admin']]).values()) returns ['admin','user'].",
+  "after": "The same call returns []."
+}

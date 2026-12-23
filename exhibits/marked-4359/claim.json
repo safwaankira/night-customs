@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "Direct calls to emStrong or del on a Tokenizer that has no rules set, with input that has no possible closer, now return without reading the rules.",
+  "before": "new Tokenizer().emStrong('plain text', 'plain text') and new Tokenizer().del('~open', '~open') throw an error: Cannot read properties of undefined (reading 'inline').",
+  "after": "The same calls return undefined, so a Tokenizer that was not set up by a Lexer gives no error for these inputs."
+}

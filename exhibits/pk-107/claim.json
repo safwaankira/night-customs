@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "What retry does after every attempt has failed.",
+  "before": "The returned promise rejects with the error from the last attempt.",
+  "after": "The returned promise resolves to undefined, and the error from the last attempt is not passed to the caller."
+}

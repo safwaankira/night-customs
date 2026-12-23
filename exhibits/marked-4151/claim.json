@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "A single-quoted link reference definition title can now continue across a blank line when a backslash ends the line before it.",
+  "before": "For `[foo]: /url 'a\\`, a blank line, then `b'`, no definition is recognised: the lines render as separate paragraphs and `[foo]` stays plain text.",
+  "after": "The same lines are consumed as one definition with a title containing the blank line, and `[foo]` renders as a link to /url with that title."
+}
