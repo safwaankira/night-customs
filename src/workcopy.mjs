@@ -173,6 +173,16 @@ async function runStep(step, dir, { home, binDir, cacheDir, run, confine }) {
   return { ...result, confined: wrapped.confined };
 }
 
+// Without one of its own (Yarn PnP), Vite walks up to this repo's node_modules and the sandbox refuses the write.
+// Not recursive: the copy exists, and whatever already holds the name, a link included, stays untouched.
+async function ownNodeModules(dir) {
+  try {
+    await mkdir(join(dir, "node_modules"));
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
+}
+
 async function runSuite(steps, dir, context) {
   let durationMs = 0;
   let confined = true;
@@ -183,6 +193,7 @@ async function runSuite(steps, dir, context) {
     confined &&= result.confined;
     last = { ...result, step: step.name };
     if (result.code !== 0 || result.timedOut) break;
+    if (step.name === "install") await ownNodeModules(dir);
   }
   const ok = last.code === 0 && !last.timedOut;
   return {

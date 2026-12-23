@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -315,6 +315,54 @@ test("a Node that is not installed holds the parcel before anything runs", async
   const calls = [];
   const result = await unpackParcel({ ...real, nodeVersion: "3" }, join(root, "s7"), { run: fakeRun(calls) });
   assert.deepEqual([result.ok, result.reason, result.nodeBin, calls.length], [false, "needs Node 3, which is not installed", null, 0]);
+});
+
+// The diff runs for real; `install` stands in for the package manager and `seen` looks at each test step.
+function installRun({ install = async () => {}, seen = async () => {}, code = 0 } = {}) {
+  return async (command, args, options) => {
+    if (args[0] === "diff") return runProcess(command, args, options);
+    const installing = args[0] === "ci";
+    await (installing ? install : seen)(options.cwd);
+    return { code: installing ? code : 0, signal: null, timedOut: false, stdout: "", stderr: "", durationMs: 1 };
+  };
+}
+
+const unpackInstalled = (work, run) =>
+  unpackParcel(parcel({ installCommand: "npm ci" }), join(root, work), { run, confine: fakeConfine([]) });
+
+test("an install that makes no node_modules leaves an empty one in both copies before the tests", async () => {
+  const found = [];
+  const seen = async (dir) => found.push(await readdir(join(dir, "node_modules")));
+  const result = await unpackInstalled("m1", installRun({ seen }));
+  assert.equal(result.ok, true, result.error);
+  assert.deepEqual(found, [[], []]);
+});
+
+test("an existing node_modules is untouched, and a failed install makes none", async () => {
+  const install = async (dir) => {
+    await mkdir(join(dir, "node_modules"));
+    await writeFile(join(dir, "node_modules", "m"), "kept");
+  };
+  const kept = await unpackInstalled("m2", installRun({ install }));
+  for (const dir of [kept.baseDir, kept.headDir]) assert.equal(await readFile(join(dir, "node_modules", "m"), "utf8"), "kept");
+  const failed = await unpackInstalled("m3", installRun({ code: 1 }));
+  assert.equal(failed.ok, false);
+  assert.ok(!existsSync(join(failed.baseDir, "node_modules")));
+});
+
+test("a link or a file named node_modules is left alone and nothing is made outside the copy", async () => {
+  const outside = await tree("outside", { "here/keep": "x" });
+  const makers = [
+    (path) => symlink(join(outside, "here"), path),
+    (path) => symlink(join(outside, "absent"), path),
+    (path) => writeFile(path, "file"),
+  ];
+  for (const [index, make] of makers.entries()) {
+    const result = await unpackInstalled(`m4-${index}`, installRun({ install: (dir) => make(join(dir, "node_modules")) }));
+    assert.equal(result.ok, true, result.error);
+  }
+  assert.deepEqual(await readdir(outside), ["here"]);
+  assert.deepEqual(await readdir(join(outside, "here")), ["keep"]);
 });
 
 test("the cache folder is pinned to CommonJS before any step, replacing a different package.json", async () => {
