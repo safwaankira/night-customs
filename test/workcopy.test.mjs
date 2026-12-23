@@ -5,11 +5,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { runProcess } from "../src/process.mjs";
-import { unpackParcel } from "../src/workcopy.mjs";
+import { unpackParcel as unpackWithDefaults } from "../src/workcopy.mjs";
 
 const passing = "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { v } from './v.mjs';\ntest('v', () => assert.ok(v > 0));\n";
 let root;
 let fixture;
+
+// Every call gets a temp cache, so no test can touch the real one under work/.
+const unpackParcel = (target, work, options) => unpackWithDefaults(target, work, { cacheDir: join(root, "cache"), ...options });
 
 async function tree(name, files) {
   const dir = join(root, name);
@@ -113,7 +116,74 @@ test("a real parcel fetches exact shas and installs with scripts off", async () 
   assert.equal(install.args.at(-1), "--ignore-scripts");
   assert.ok(!install.args.includes("--ignore-scripts=false"));
   assert.equal(install.options.env.npm_config_ignore_scripts, "true");
-  assert.equal(install.options.timeoutMs, 300_000);
+  assert.equal(install.options.timeoutMs, 900_000);
+});
+
+// Passes commands through unwrapped and keeps what each step asked the sandbox for.
+function fakeConfine(asked) {
+  return (command, args, options) => {
+    asked.push(options);
+    return { command, args, confined: true };
+  };
+}
+
+const CACHE_FOLDERS = {
+  COREPACK_HOME: "corepack",
+  npm_config_cache: "npm",
+  YARN_GLOBAL_FOLDER: "yarn",
+  YARN_CACHE_FOLDER: "yarn",
+  npm_config_store_dir: "pnpm",
+  pnpm_config_store_dir: "pnpm",
+};
+
+test("all steps share the download caches, but only install may write them", async () => {
+  const calls = [];
+  const asked = [];
+  const cacheDir = join(root, "shared", "cache");
+  const commands = { installCommand: "npm ci", buildCommand: "npm run build" };
+  const options = { run: fakeRun(calls), confine: fakeConfine(asked), cacheDir };
+  const result = await unpackParcel({ ...real, ...commands }, join(root, "c1"), options);
+  assert.equal(result.ok, true, result.error);
+  assert.ok(existsSync(cacheDir));
+  const steps = calls.filter((call) => call.command === "npm");
+  assert.equal(steps.length, 6);
+  assert.equal(asked.length, 6);
+  for (const [index, step] of steps.entries()) {
+    const install = step.args[0] === "ci";
+    for (const [name, folder] of Object.entries(CACHE_FOLDERS)) assert.equal(step.options.env[name], join(cacheDir, folder), name);
+    assert.equal(step.options.env.HOME, join(root, "c1", "home"));
+    assert.equal(step.options.timeoutMs, install ? 900_000 : 300_000);
+    assert.equal(asked[index].network, install);
+    const writable = [step.options.cwd, step.options.env.HOME];
+    assert.deepEqual(asked[index].readWrite, install ? [...writable, cacheDir] : writable);
+  }
+});
+
+test("a fixture parcel creates the cache only when it has an install step", async () => {
+  const cacheDir = join(root, "unused-cache");
+  const calls = [];
+  const asked = [];
+  const options = { run: fakeRun(calls), confine: fakeConfine(asked), cacheDir };
+  const without = await unpackParcel(parcel(), join(root, "c2"), options);
+  assert.equal(without.ok, true, without.error);
+  assert.ok(!existsSync(cacheDir));
+  const tests = calls.filter((call) => call.command === "node");
+  assert.equal(tests.length, 2);
+  for (const call of tests) {
+    for (const name of Object.keys(CACHE_FOLDERS)) assert.equal(call.options.env[name], undefined, name);
+  }
+  assert.ok(asked.every((request) => request.readWrite.length === 2));
+  const withInstall = await unpackParcel(parcel({ installCommand: "npm ci" }), join(root, "c3"), options);
+  assert.equal(withInstall.ok, true, withInstall.error);
+  assert.ok(existsSync(cacheDir));
+});
+
+test("a cache folder that cannot be made holds the parcel before anything runs", async () => {
+  const calls = [];
+  const cacheDir = join(fixture.base, "v.mjs", "cache");
+  const result = await unpackParcel(real, join(root, "c4"), { run: fakeRun(calls), cacheDir });
+  assert.deepEqual([result.ok, result.reason, calls.length], [false, "could not open the parcel", 0]);
+  assert.match(result.error, /ENOTDIR/);
 });
 
 test("a yarn install gets no appended --ignore-scripts, which Yarn 2+ refuses, and keeps scripts off by env", async () => {

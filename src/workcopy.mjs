@@ -1,9 +1,13 @@
 import { cp, mkdir, rm } from "node:fs/promises";
 import { basename, delimiter, join, resolve } from "node:path";
-import { confine, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
+import { fileURLToPath } from "node:url";
+import { confine as sandbox, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
 import { nodeBinFor } from "./toolchain.mjs";
 
 const STEP_TIMEOUT_MS = 5 * 60 * 1000;
+// A first download of a real project's dependencies can far outlast a build or a test run.
+const INSTALL_TIMEOUT_MS = 15 * 60 * 1000;
+const DEFAULT_CACHE_DIR = fileURLToPath(new URL("../work/cache", import.meta.url));
 const DIFF_CAP = 200 * 1024;
 // Room to drop node_modules sections before the real cap is applied.
 const RAW_DIFF_CAP = 5 * 1024 * 1024;
@@ -103,13 +107,32 @@ async function diffCopies(workDir, home, run) {
   return { diff: capped ? Buffer.from(diff).subarray(0, DIFF_CAP).toString("utf8") : diff, capped };
 }
 
-async function runStep(step, dir, { home, binDir, run }) {
+/** Download caches only; everything else a package manager keeps stays in the parcel's own HOME. */
+function cacheEnv(cacheDir) {
+  if (!cacheDir) return {};
+  const yarn = join(cacheDir, "yarn");
+  const pnpm = join(cacheDir, "pnpm");
+  return {
+    COREPACK_HOME: join(cacheDir, "corepack"),
+    npm_config_cache: join(cacheDir, "npm"),
+    YARN_GLOBAL_FOLDER: yarn,
+    YARN_CACHE_FOLDER: yarn,
+    npm_config_store_dir: pnpm,
+    pnpm_config_store_dir: pnpm,
+  };
+}
+
+async function runStep(step, dir, { home, binDir, cacheDir, run, confine }) {
   const [command, ...args] = step.argv;
-  const wrapped = confine(command, args, { readWrite: [dir, home], denyRead: secretDirs(), network: step.name === "install" });
+  const install = step.name === "install";
+  // Build and test run the PR's own code: writing the shared cache there would let one parcel poison another.
+  const readWrite = install ? [dir, home, cacheDir] : [dir, home];
+  const wrapped = confine(command, args, { readWrite, denyRead: secretDirs(), network: install });
   const path = [binDir, process.env.PATH].filter(Boolean).join(delimiter);
   // pnpm 11 no longer reads npm_config_*, so it needs its own switch.
-  const env = scrubbedEnv(home, { PATH: path, YARN_ENABLE_SCRIPTS: "false", pnpm_config_ignore_scripts: "true" });
-  const result = await run(wrapped.command, wrapped.args, { cwd: dir, env, timeoutMs: STEP_TIMEOUT_MS });
+  const env = scrubbedEnv(home, { PATH: path, YARN_ENABLE_SCRIPTS: "false", pnpm_config_ignore_scripts: "true", ...cacheEnv(cacheDir) });
+  const timeoutMs = install ? INSTALL_TIMEOUT_MS : STEP_TIMEOUT_MS;
+  const result = await run(wrapped.command, wrapped.args, { cwd: dir, env, timeoutMs });
   return { ...result, confined: wrapped.confined };
 }
 
@@ -144,7 +167,7 @@ async function prepare(parcel, paths, run) {
   else await fetchReal(parcel, paths, run);
 }
 
-async function inspectCopies(parcel, workDir, { run, resolveNode }, outcome) {
+async function inspectCopies(parcel, workDir, { run, resolveNode, cacheDir, confine }, outcome) {
   const paths = { baseDir: join(workDir, "base"), headDir: join(workDir, "head"), home: join(workDir, "home") };
   Object.assign(outcome, { baseDir: paths.baseDir, headDir: paths.headDir });
   const steps = planSteps(parcel);
@@ -152,7 +175,11 @@ async function inspectCopies(parcel, workDir, { run, resolveNode }, outcome) {
   const node = resolveNode(parcel.nodeVersion);
   if (!node.ok) return node.reason;
   outcome.nodeBin = join(node.binDir, "node");
-  const context = { home: paths.home, binDir: node.binDir, run };
+  const context = { home: paths.home, binDir: node.binDir, run, confine };
+  if (!parcel.fixture || steps.some((step) => step.name === "install")) {
+    context.cacheDir = resolve(cacheDir);
+    await mkdir(context.cacheDir, { recursive: true });
+  }
   await prepare(parcel, paths, run);
   const { diff, capped } = await diffCopies(workDir, paths.home, run);
   outcome.diff = diff;
@@ -165,12 +192,13 @@ async function inspectCopies(parcel, workDir, { run, resolveNode }, outcome) {
   return null;
 }
 
-export async function unpackParcel(parcel, workDir, { run = runProcess, resolveNode = nodeBinFor } = {}) {
+export async function unpackParcel(parcel, workDir, options = {}) {
+  const { run = runProcess, resolveNode = nodeBinFor, cacheDir = DEFAULT_CACHE_DIR, confine = sandbox } = options;
   const outcome = {
     ok: false, reason: null, baseDir: null, headDir: null, diff: "", base: null, head: null, confined: false, nodeBin: null,
   };
   try {
-    outcome.reason = await inspectCopies(parcel, resolve(workDir), { run, resolveNode }, outcome);
+    outcome.reason = await inspectCopies(parcel, resolve(workDir), { run, resolveNode, cacheDir, confine }, outcome);
     outcome.ok = outcome.reason === null;
   } catch (error) {
     outcome.reason = UNOPENED;

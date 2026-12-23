@@ -15,3 +15,5 @@
 {"at":"2026-12-23T05:52:55.390Z","task":"T10","model":"claude-haiku-5-5","session":"sess_edda123bcde7cf4e","costUsd":0.005691,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T05:55:44.092Z","task":"T05","model":"claude-sonnet-5-6","session":"sess_ca9798990bc8b3e9","costUsd":1.451195,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T05:57:20.084Z","task":"T11","model":"claude-sonnet-5-6","session":"sess_e2549e7dcb6caf36","costUsd":0.208107,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:00:33Z","task":"live-shift-checks (pk-104, cheerio-5645, marked-4359)","model":"claude-sonnet-5-6","session":null,"costUsd":0.374,"exitCode":0,"note":"at least; two shifts were stopped mid re-inspection"}
+{"at":"2026-12-23T06:01:30.432Z","task":"T12","model":"claude-sonnet-5-6","session":"sess_777b1665a047e28f","costUsd":0.160573,"sandboxDegraded":true,"exitCode":0}
