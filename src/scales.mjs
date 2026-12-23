@@ -34,9 +34,9 @@ function classify(result, tests) {
   return result.code === 1 && failed.every(isAssertion) ? "assertion-failure" : "broken";
 }
 
-async function runOnce(dir, home, { timeoutMs, run }) {
+async function runOnce(dir, home, { timeoutMs, run, nodeBin }) {
   const args = [...TYPESCRIPT_FLAGS, "--test", `--test-reporter=${REPORTER}`, EXHIBIT_FILE];
-  const wrapped = confine(process.execPath, args, { readWrite: [dir, home], denyRead: secretDirs() });
+  const wrapped = confine(nodeBin, args, { readWrite: [dir, home], denyRead: secretDirs() });
   const result = await run(wrapped.command, wrapped.args, { cwd: dir, env: scrubbedEnv(home), timeoutMs });
   const tests = parseReport(result.stdout);
   return {
@@ -88,7 +88,7 @@ function judge(base, head) {
   return headProblem(head);
 }
 
-export async function weighExhibit({ source, baseDir, headDir, runs = 5, timeoutMs = 30_000, run = runProcess }) {
+export async function weighExhibit({ source, baseDir, headDir, runs = 5, timeoutMs = 30_000, run = runProcess, nodeBin = process.execPath }) {
   const policy = checkExhibitSource(source);
   const weighed = { accepted: false, voidReason: null, policy, base: [], head: [], confined: false };
   if (!policy.ok) return { ...weighed, voidReason: `The exhibit broke the rules: ${policy.problems[0]}.` };
@@ -98,7 +98,7 @@ export async function weighExhibit({ source, baseDir, headDir, runs = 5, timeout
     home = await mkdtemp(join(tmpdir(), "nc-scales-"));
     const dirs = [resolve(baseDir), resolve(headDir)];
     await withExhibit(dirs, source, async () => {
-      const options = { runs, timeoutMs, run };
+      const options = { runs, timeoutMs, run, nodeBin };
       weighed.base = await repeat(dirs[0], home, options);
       weighed.head = await repeat(dirs[1], home, options);
     });

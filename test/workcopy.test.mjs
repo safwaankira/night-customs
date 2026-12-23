@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
@@ -59,8 +59,8 @@ test("a base that does not pass is not opened", async () => {
   assert.deepEqual([result.ok, result.reason, result.base.step, result.head], [false, "could not open the parcel", "build", null]);
 });
 
-test("missing, malformed or shell-like commands are refused", async () => {
-  for (const extra of [{ testCommand: undefined }, { testCommand: [] }, { testCommand: "node --test && rm -rf x" }, { installCommand: 7 }, { buildCommand: "  " }]) {
+test("missing or malformed commands are refused", async () => {
+  for (const extra of [{ testCommand: undefined }, { testCommand: [] }, { installCommand: 7 }, { buildCommand: "  " }, { buildCommand: " \n " }]) {
     const result = await unpackParcel(parcel(extra), join(root, "w5"));
     assert.deepEqual([result.ok, result.reason], [false, "could not open the parcel"], JSON.stringify(extra));
   }
@@ -129,4 +129,60 @@ test("bad repo names, bad shas and git failures are not opened", async () => {
     assert.deepEqual([result.ok, result.reason], [false, "could not open the parcel"]);
     assert.match(result.error, /boom/);
   }
+});
+
+test("a string with shell characters runs through the shell, an array never does", async () => {
+  const testCommand = "printf 'x' > made.txt && node --test";
+  const result = await unpackParcel(parcel({ testCommand }), join(root, "s1"));
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(await readFile(join(result.headDir, "made.txt"), "utf8"), "x");
+  const literal = await unpackParcel(parcel({ testCommand: ["node", "-e", "0", "&& exit 1"] }), join(root, "s2"));
+  assert.equal(literal.ok, true, JSON.stringify(literal));
+  const failing = await unpackParcel(parcel({ testCommand: "false && node --test" }), join(root, "s3"));
+  assert.deepEqual([failing.ok, failing.base.code], [false, 1]);
+});
+
+test("a shell install keeps scripts off by env, and one that turns them on is refused", async () => {
+  const calls = [];
+  const installCommand = "npm run prepare-workspace && npm ci";
+  const result = await unpackParcel({ ...real, installCommand }, join(root, "s4"), { run: fakeRun(calls) });
+  assert.equal(result.ok, true, result.error);
+  const install = calls.find((call) => call.args.includes(installCommand));
+  assert.deepEqual(install.args.slice(-2), ["-c", installCommand]);
+  assert.equal(install.options.env.npm_config_ignore_scripts, "true");
+  assert.equal(install.options.env.pnpm_config_ignore_scripts, "true");
+  assert.equal(install.options.env.YARN_ENABLE_SCRIPTS, "false");
+  const refused = [
+    "npm ci --no-ignore-scripts && true",
+    "npm ci --ignore-scripts=false; true",
+    "npm_config_ignore_scripts=false npm ci && true",
+    "YARN_ENABLE_SCRIPTS=true yarn install && true",
+  ];
+  for (const command of refused) {
+    const none = [];
+    const held = await unpackParcel({ ...real, installCommand: command }, join(root, "s5"), { run: fakeRun(none) });
+    assert.deepEqual([held.ok, held.reason, none.length], [false, "could not open the parcel", 0], command);
+  }
+});
+
+test("the parcel's Node comes first on PATH for every step", async () => {
+  const binDir = join(await tree("fake-node", { "bin/node": "#!/bin/sh\necho fake-node\n" }), "bin");
+  await chmod(join(binDir, "node"), 0o755);
+  const asked = [];
+  const resolveNode = (version) => {
+    asked.push(version);
+    return { binDir, version: "22.0.0", ok: true, reason: null };
+  };
+  const extra = { nodeVersion: "22", buildCommand: "node && true", testCommand: "node --test" };
+  const result = await unpackParcel(parcel(extra), join(root, "s6"), { resolveNode });
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.match(result.head.stdout, /fake-node/);
+  assert.equal(result.nodeBin, join(binDir, "node"));
+  assert.deepEqual(asked, ["22"]);
+});
+
+test("a Node that is not installed holds the parcel before anything runs", async () => {
+  const calls = [];
+  const result = await unpackParcel({ ...real, nodeVersion: "3" }, join(root, "s7"), { run: fakeRun(calls) });
+  assert.deepEqual([result.ok, result.reason, result.nodeBin, calls.length], [false, "needs Node 3, which is not installed", null, 0]);
 });

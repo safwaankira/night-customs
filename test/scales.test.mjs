@@ -102,6 +102,19 @@ test("an existing exhibit file is refused and left in place; bad input is void",
   assert.match(gone.voidReason, /could not run/);
 });
 
+test("the exhibit runs with the Node it is given", async () => {
+  const seen = [];
+  const run = async (command, args) => {
+    seen.push([command, ...args]);
+    return { code: 0, signal: null, timedOut: false, stdout: "", stderr: "", durationMs: 1 };
+  };
+  await weigh("pk-103", EXHIBITS["pk-103"], { run, nodeBin: "/other/bin/node" });
+  assert.equal(seen.length, 4);
+  assert.ok(seen.every((words) => words.includes("/other/bin/node") && !words.includes(process.execPath)));
+  const gone = await weigh("pk-103", EXHIBITS["pk-103"], { nodeBin: join(root, "no-node") });
+  assert.equal(gone.accepted, false);
+});
+
 test("files are removed when the runner throws", async () => {
   const result = await weigh("pk-103", EXHIBITS["pk-103"], { run: () => Promise.reject(new Error("runner died")) });
   assert.match(result.voidReason, /runner died/);

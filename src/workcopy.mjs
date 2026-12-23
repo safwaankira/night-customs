@@ -1,6 +1,7 @@
 import { cp, mkdir, rm } from "node:fs/promises";
-import { basename, join, resolve } from "node:path";
+import { basename, delimiter, join, resolve } from "node:path";
 import { confine, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
+import { nodeBinFor } from "./toolchain.mjs";
 
 const STEP_TIMEOUT_MS = 5 * 60 * 1000;
 const DIFF_CAP = 200 * 1024;
@@ -8,15 +9,18 @@ const DIFF_CAP = 200 * 1024;
 const RAW_DIFF_CAP = 5 * 1024 * 1024;
 const OUTPUT_KEPT = 4000;
 const SHELL_CHARS = /[;&|<>`$()\\'"*?{}[\]\n\r]/;
+// Text that would switch install scripts back on; a shell line cannot be rewritten safely, so it is refused.
+const SCRIPTS_BACK_ON = /--no-ignore-scripts|ignore[-_]scripts[= ]["']?false|enable_?scripts[= ]["']?true/i;
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn"]);
 const UNOPENED = "could not open the parcel";
 
-/** Returns an argv array, or null when the command cannot be run without a shell. */
+/** Returns an argv array, or null when the command is missing or malformed. */
 function parseCommand(command) {
   if (typeof command === "string") {
-    if (SHELL_CHARS.test(command)) return null;
     const words = command.split(/\s+/).filter(Boolean);
-    return words.length > 0 ? words : null;
+    if (words.length === 0) return null;
+    // A shell is acceptable only because the operator writes the manifest, never the PR, and the step stays confined.
+    return SHELL_CHARS.test(command) ? ["/bin/sh", "-c", command] : words;
   }
   const valid = Array.isArray(command) && command.length > 0 && command.every((word) => typeof word === "string" && word !== "");
   return valid ? [...command] : null;
@@ -40,6 +44,8 @@ function planSteps(parcel) {
     if (raw === undefined || raw === null) continue;
     const argv = parseCommand(raw);
     if (!argv) return null;
+    const shellInstall = name === "install" && typeof raw === "string" && SHELL_CHARS.test(raw);
+    if (shellInstall && SCRIPTS_BACK_ON.test(raw)) return null;
     steps.push({ name, argv: name === "install" ? withoutScripts(argv) : argv });
   }
   return steps.some((step) => step.name === "test") ? steps : null;
@@ -95,20 +101,22 @@ async function diffCopies(workDir, home, run) {
   return { diff: capped ? Buffer.from(diff).subarray(0, DIFF_CAP).toString("utf8") : diff, capped };
 }
 
-async function runStep(step, dir, home, run) {
+async function runStep(step, dir, { home, binDir, run }) {
   const [command, ...args] = step.argv;
   const wrapped = confine(command, args, { readWrite: [dir, home], denyRead: secretDirs(), network: step.name === "install" });
-  const env = scrubbedEnv(home, { YARN_ENABLE_SCRIPTS: "false" });
+  const path = [binDir, process.env.PATH].filter(Boolean).join(delimiter);
+  // pnpm 11 no longer reads npm_config_*, so it needs its own switch.
+  const env = scrubbedEnv(home, { PATH: path, YARN_ENABLE_SCRIPTS: "false", pnpm_config_ignore_scripts: "true" });
   const result = await run(wrapped.command, wrapped.args, { cwd: dir, env, timeoutMs: STEP_TIMEOUT_MS });
   return { ...result, confined: wrapped.confined };
 }
 
-async function runSuite(steps, dir, home, run) {
+async function runSuite(steps, dir, context) {
   let durationMs = 0;
   let confined = true;
   let last;
   for (const step of steps) {
-    const result = await runStep(step, dir, home, run);
+    const result = await runStep(step, dir, context);
     durationMs += result.durationMs ?? 0;
     confined &&= result.confined;
     last = { ...result, step: step.name };
@@ -134,27 +142,33 @@ async function prepare(parcel, paths, run) {
   else await fetchReal(parcel, paths, run);
 }
 
-async function inspectCopies(parcel, workDir, run, outcome) {
+async function inspectCopies(parcel, workDir, { run, resolveNode }, outcome) {
   const paths = { baseDir: join(workDir, "base"), headDir: join(workDir, "head"), home: join(workDir, "home") };
   Object.assign(outcome, { baseDir: paths.baseDir, headDir: paths.headDir });
   const steps = planSteps(parcel);
   if (!steps) return UNOPENED;
+  const node = resolveNode(parcel.nodeVersion);
+  if (!node.ok) return node.reason;
+  outcome.nodeBin = join(node.binDir, "node");
+  const context = { home: paths.home, binDir: node.binDir, run };
   await prepare(parcel, paths, run);
   const { diff, capped } = await diffCopies(workDir, paths.home, run);
   outcome.diff = diff;
   if (capped) return "parcel too big to inspect";
-  outcome.base = await runSuite(steps, paths.baseDir, paths.home, run);
+  outcome.base = await runSuite(steps, paths.baseDir, context);
   outcome.confined = outcome.base.confined;
   if (!outcome.base.ok) return UNOPENED;
-  outcome.head = await runSuite(steps, paths.headDir, paths.home, run);
+  outcome.head = await runSuite(steps, paths.headDir, context);
   outcome.confined &&= outcome.head.confined;
   return null;
 }
 
-export async function unpackParcel(parcel, workDir, { run = runProcess } = {}) {
-  const outcome = { ok: false, reason: null, baseDir: null, headDir: null, diff: "", base: null, head: null, confined: false };
+export async function unpackParcel(parcel, workDir, { run = runProcess, resolveNode = nodeBinFor } = {}) {
+  const outcome = {
+    ok: false, reason: null, baseDir: null, headDir: null, diff: "", base: null, head: null, confined: false, nodeBin: null,
+  };
   try {
-    outcome.reason = await inspectCopies(parcel, resolve(workDir), run, outcome);
+    outcome.reason = await inspectCopies(parcel, resolve(workDir), { run, resolveNode }, outcome);
     outcome.ok = outcome.reason === null;
   } catch (error) {
     outcome.reason = UNOPENED;

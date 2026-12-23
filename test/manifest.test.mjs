@@ -50,6 +50,13 @@ test("a good entry becomes a parcel the unpacker can read", async () => {
   assert.ok(!("buildCommand" in parcel) && !("install" in parcel) && !("fixture" in parcel));
 });
 
+test("a renamed repo keeps its new url", async () => {
+  const url = "https://github.com/open-circle/valibot/pull/1676";
+  const { parcels, rejected } = await load([entry({ repo: "fabian-hiller/valibot", prNumber: 1676, url })]);
+  assert.deepEqual(rejected, []);
+  assert.deepEqual([parcels[0].repo, parcels[0].url], ["fabian-hiller/valibot", url]);
+});
+
 test("the long command names are accepted too", async () => {
   const { parcels } = await load([entry({
     install: undefined, test: undefined, changedSourceFiles: undefined,
@@ -76,6 +83,10 @@ test("each fault is rejected with its own reason", async () => {
     [{ aiEvidence: "yes" }, /AI evidence/],
     [{ url: "https://github.com/toss/es-toolkit/pull/13" }, /url/],
     [{ prNumber: "12" }, /url/],
+    [{ url: "https://example.com/toss/es-toolkit/pull/12" }, /url/],
+    [{ url: "https://github.com/../es-toolkit/pull/12" }, /url/],
+    [{ url: "https://github.com/toss/es-toolkit/pull/12/files" }, /url/],
+    [{ url: undefined }, /url/],
     [{ test: undefined }, /test command/],
     [{ test: "  " }, /test command/],
     [{ test: [] }, /test command/],

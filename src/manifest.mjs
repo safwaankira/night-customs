@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const ID = /^[a-z0-9][a-z0-9-]{0,80}$/;
 const REPO = /^[\w.-]+\/[\w.-]+$/;
 const SHA = /^[0-9a-f]{40}$/i;
+const PULL_URL = /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/(\d+)$/;
 const COPIED = [
   "id", "repo", "prNumber", "url", "title", "baseSha", "headSha", "aiEvidence",
   "licence", "singleFileTest", "packageManager", "nodeVersion", "notes",
@@ -19,8 +20,11 @@ function isCommand(value) {
 
 const isRepo = (repo) => typeof repo === "string" && REPO.test(repo) && !repo.split("/").some((part) => /^\.+$/.test(part));
 const isSha = (sha) => typeof sha === "string" && SHA.test(sha);
-const isPullUrl = ({ url, repo, prNumber }) =>
-  Number.isInteger(prNumber) && prNumber > 0 && url === `https://github.com/${repo}/pull/${prNumber}`;
+// The url may name a different repo from `repo`: GitHub repositories get renamed.
+function isPullUrl({ url, prNumber }) {
+  const [, owner, name, number] = PULL_URL.exec(typeof url === "string" ? url : "") ?? [];
+  return Number.isInteger(prNumber) && prNumber > 0 && number === String(prNumber) && isRepo(`${owner}/${name}`);
+}
 
 const RULES = [
   [(entry) => typeof entry.id === "string" && entry.id !== "", "the id is missing"],
@@ -32,7 +36,7 @@ const RULES = [
   [(entry) => typeof entry.title === "string", "the title is not text"],
   [(entry) => entry.body === null || typeof entry.body === "string", "the body is neither text nor null"],
   [(entry) => Array.isArray(entry.aiEvidence) && entry.aiEvidence.length > 0, "there is no AI evidence"],
-  [isPullUrl, "the url does not match the repo and PR number"],
+  [isPullUrl, "the url is not a GitHub pull request with this PR number"],
   [(entry) => isCommand(commandOf(entry, "test")), "the test command is missing"],
 ];
 
