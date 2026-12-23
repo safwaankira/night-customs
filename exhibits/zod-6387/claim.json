@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "Under a recursive schema, when one invalid input object appears at two positions (no cycle needed), the paths of the reported validation issues no longer point to those positions.",
+  "before": "safeParse reports issue paths [\"kids\",0,\"v\"] and [\"kids\",1,\"v\"], one for each position.",
+  "after": "The two issues share path data that is prefixed more than once, so the reported paths do not match [\"kids\",0,\"v\"] and [\"kids\",1,\"v\"]."
+}
