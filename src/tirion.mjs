@@ -25,7 +25,7 @@ function sandboxFlag(sandbox) {
   return flag === "best-effort" ? "best-effort" : "required";
 }
 
-export function tirionArgs({ mode, model, cwd, timeoutSec = DEFAULT_TIMEOUT_SEC, sandbox, outputSchema, resultFile, denyTools = [], maxModelRequests }) {
+export function tirionArgs({ mode, model, cwd, timeoutSec = DEFAULT_TIMEOUT_SEC, sandbox, outputSchema, resultFile, denyTools = [], maxModelRequests, format = "result-json" }) {
   if (!mode || !model || !cwd) throw new TypeError("tirion needs a mode, a model and a cwd");
   if (!Number.isFinite(timeoutSec) || timeoutSec <= 0) throw new TypeError("timeoutSec must be a positive number");
   if (maxModelRequests !== undefined && !(Number.isInteger(maxModelRequests) && maxModelRequests > 0)) {
@@ -38,7 +38,7 @@ export function tirionArgs({ mode, model, cwd, timeoutSec = DEFAULT_TIMEOUT_SEC,
     "--mode", mode,
     "--build-provider-profile", "anthropic",
     "--build-base-model", model,
-    "--format", "result-json",
+    "--format", format,
     "--prompt-permission-mode", "fail-on-ask",
     "--access", "workspace",
     "--timeout", String(Math.ceil(timeoutSec)),
@@ -70,6 +70,8 @@ function confineOptions({ dir, home, writeFiles }) {
   const own = [join(home, ".tirion"), tirionSupportDir(home)].filter((path) => existsSync(path));
   return {
     readWrite: [dir, ...own],
+    // Tirion opens each folder from / down to its lease folder, and is refused all writes if one is shut.
+    openParents: [dir, ...own],
     readOnly: [join(home, "Library/Keychains")].filter((path) => existsSync(path)),
     denyRead: secretDirs(home),
     writeFiles,

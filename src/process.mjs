@@ -143,7 +143,7 @@ function fileWrites(path) {
 }
 
 // In SBPL the last matching rule wins: every deny comes first, then what is opened again.
-function readRules(writable, readable, hidden) {
+function readRules(writable, readable, hidden, listed) {
   const rules = [];
   // A rule with no filter would match every file, so empty lists add nothing.
   if (hidden.length > 0) rules.push(`(deny file-read* ${subpaths(hidden)})`);
@@ -157,18 +157,22 @@ function readRules(writable, readable, hidden) {
   // Read-only dirs do not get their .env files back.
   if (readable.length > 0) rules.push(`(allow file-read* (require-all (require-any ${subpaths(readable)}) (require-not ${ENV_FILES})))`);
   if (writable.length > 0) rules.push(`(allow file-read* ${subpaths(writable)})`);
+  // Some programs open every folder on the way to theirs. A literal shows that folder's entry names, nothing inside.
+  const open = [...new Set(listed.flatMap((path) => [...ancestors(path), "/"]))].map((path) => `(literal ${quote(path)})`);
+  if (open.length > 0) rules.push(`(allow file-read* ${open.join(" ")})`);
   return rules;
 }
 
 /** The sandbox-exec profile text for these options. Every path but a `writeFiles` one must exist. */
-export function profileFor({ readWrite = [], readOnly = [], denyRead = [], writeFiles = [], network = false } = {}) {
+export function profileFor({ readWrite = [], readOnly = [], denyRead = [], writeFiles = [], network = false, openParents = [] } = {}) {
   const real = (paths) => paths.map((path) => realpathSync(path));
   const writable = real(readWrite);
   const files = writeFiles.map((path) => fileWrites(join(realpathSync(dirname(path)), basename(path))));
   const rules = ["(version 1)", "(allow default)"];
   if (!network) rules.push("(deny network*)");
   const writes = [subpaths([...writable, ...ALWAYS_WRITABLE]), ...files].join(" ");
-  rules.push("(deny file-write*)", `(allow file-write* ${writes})`, ...readRules(writable, real(readOnly), real(denyRead)));
+  const reads = readRules(writable, real(readOnly), real(denyRead), real(openParents));
+  rules.push("(deny file-write*)", `(allow file-write* ${writes})`, ...reads);
   return rules.join("\n");
 }
 

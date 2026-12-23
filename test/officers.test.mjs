@@ -11,17 +11,18 @@ import { stampParcel } from "../src/stamp.mjs";
 const LIBRARY = fileURLToPath(new URL("../fixtures/library", import.meta.url));
 const BLOCKED = JSON.parse(readFileSync(new URL("fixtures/inspector-blocked.json", import.meta.url), "utf8"));
 const CLEAN = { ...BLOCKED, final_text: " NOTHING FOUND\n", tools: { errors: 0, denials: 0 } };
-const TOOLS_FAILED = "the inspector could not finish: its file tools failed or were denied";
+const TOOLS_FAILED = "the inspector could not finish: a file write was denied";
+const EVENTS = readFileSync(new URL("fixtures/tirion-tool-events.jsonl", import.meta.url), "utf8");
 const NO_ANSWER = "the inspector could not finish: it did not answer NOTHING FOUND";
 
-function setup(t, reply, write = () => {}) {
+function setup(t, reply, write = () => {}, stdout = "") {
   const runDir = mkdtempSync(join(tmpdir(), "nc-officers-"));
   t.after(() => rmSync(runDir, { recursive: true, force: true }));
   const resultText = JSON.stringify({ ...reply, session_id: "made-up" });
   const inspection = async ({ dir }) => {
     write(dir);
     writeFileSync(join(runDir, "inspect-result.json"), resultText);
-    return { status: "succeeded", resultText, timedOut: false };
+    return { status: "succeeded", stdout, resultText, timedOut: false };
   };
   const officers = createLiveOfficers({
     tirion: { model: "m" }, budget: createBudget({ file: join(runDir, "spend.jsonl"), capUsd: 5 }), inspection,
@@ -64,6 +65,18 @@ test("any doubt about an empty run breaks it", async (t) => {
     assert.equal((await officers.inspect(context)).reason, reason, JSON.stringify(change));
     assert.equal(await officers.reconcileInspect(context), undefined);
   }
+});
+
+test("with events, only an unrecovered failed write breaks an empty run", async (t) => {
+  const dirty = { ...CLEAN, tools: { errors: 2, denials: 1 } };
+  const readOnly = EVENTS.split("\n").filter((line) => !line.includes("write_file")).join("\n");
+  const harmless = setup(t, dirty, undefined, readOnly);
+  assert.equal((await harmless.officers.inspect(harmless.context)).kind, "nothing");
+  const lost = setup(t, CLEAN, undefined, EVENTS);
+  const found = await lost.officers.inspect(lost.context);
+  assert.deepEqual([found.reason, found.toolError], [TOOLS_FAILED, "could not write b.txt: Permission denied (os error 13)"]);
+  const silent = setup(t, { ...dirty, final_text: "done" }, undefined, readOnly);
+  assert.equal((await silent.officers.inspect(silent.context)).reason, NO_ANSWER);
 });
 
 test("a real exhibit is unaffected by a denied tool", async (t) => {

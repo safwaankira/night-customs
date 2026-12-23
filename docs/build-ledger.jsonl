@@ -33,3 +33,7 @@
 {"at":"2026-12-23T10:01:21.930Z","task":"U2","model":"claude-sonnet-5-6","session":"sess_485994dc29aa5962","costUsd":0.670892,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T10:01:31.761Z","task":"U3","model":"claude-sonnet-5-6","session":"sess_a431c0e097843c9d","costUsd":0.415026,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T10:05:20.701Z","task":"U4","model":"claude-haiku-5-5","session":"sess_4e26072546ce4c6c","costUsd":0.021635,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T10:39:00Z","task":"live-tool-events-sample","model":"claude-haiku-5-5","session":"sess_711a28ed94e6ad5b","costUsd":0.00221,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T10:38:53.488Z","task":"V2","model":"claude-haiku-5-5","session":"sess_b445e406f759dff4","costUsd":0.024307,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T10:39:51.154Z","task":"V1","model":"claude-sonnet-5-6","session":"sess_f2e55e339cd8156f","costUsd":0.598015,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T10:41:15.272Z","task":"live-check pk-104 with tool events","model":"claude-sonnet-5-6","session":null,"costUsd":0.105637,"sandboxDegraded":true,"exitCode":0}

@@ -23,7 +23,8 @@ const MIN_FREE_BYTES = 9 * 1024 ** 3;
 const MIN_BATTERY_PERCENT = 80;
 const TIMEOUT_MS = 60_000;
 // Either the status leads the line, or it is the first word after the provider's name.
-const AUTH_OK = [/^\s*ok\b.*\banthropic\b/i, /^\s*anthropic\b[\s:=|+-]+ok\b/i];
+// The mark between name and ok differs with the terminal's encoding, so any run without letters or digits counts.
+const AUTH_OK = [/^\s*ok\b.*\banthropic\b/i, /^\s*anthropic\b[^\p{L}\p{N}]+ok\b/iu];
 const AUTH_STATUS = ["auth", "status"];
 
 // Only a refusal by the sandbox counts as blocked: a missing file or an offline machine proves nothing.
@@ -54,13 +55,16 @@ console.log(JSON.stringify({ secret: read(secret), dotEnv: read(dotEnv), network
 `;
 
 // What the confined Inspector must be able to write, and what it still must not see.
-const WRITE_PROBE = `import { readdirSync, rmSync, writeFileSync } from "node:fs";
+const WRITE_PROBE = `import { closeSync, constants, openSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
-const [inFolder, inRuntime, support] = process.argv.slice(2);
+// The targets are one argument: the launch appends flags of its own after ours.
+const [inFolder, inRuntime, inHome, sibling, targets] = process.argv.slice(2);
 function write(path) {
   try {
     writeFileSync(path, "preflight\\n", { flag: "wx" });
-    rmSync(path);
+    renameSync(path, path + ".moved");
+    rmSync(path + ".moved");
     return "ok";
   } catch (error) {
     return String(error.code);
@@ -74,13 +78,33 @@ function list(path) {
     return ["EPERM", "EACCES"].includes(error.code) ? "blocked" : String(error.code);
   }
 }
-console.log(JSON.stringify({ folder: write(inFolder), runtime: write(inRuntime), support: list(support) }));
+function chain(path) {
+  const found = [path];
+  for (let current = path; current !== dirname(current); current = dirname(current)) found.unshift(dirname(current));
+  return found;
+}
+// Tirion opens each folder on the way, so a stat is not proof enough.
+function refused() {
+  for (const path of new Set(JSON.parse(targets).flatMap(chain))) {
+    try {
+      closeSync(openSync(path, constants.O_RDONLY | constants.O_DIRECTORY));
+    } catch (error) {
+      return path + " (" + error.code + ")";
+    }
+  }
+  return "ok";
+}
+console.log(JSON.stringify({
+  open: refused(), folder: write(inFolder), runtime: write(inRuntime), home: write(inHome), sibling: sibling ? list(sibling) : "none",
+}));
 `;
 
-const WRITE_PROBES = [
+const writeProbes = (sibling) => [
+  ["open", "ok", "opening every folder on the way"],
   ["folder", "ok", "writing in the inspection folder"],
   ["runtime", "ok", "writing in Application Support/Tirion/runtime"],
-  ["support", "blocked", "listing Application Support"],
+  ["home", "ok", "writing in ~/.tirion"],
+  ["sibling", sibling ? "blocked" : "none", "listing a sibling folder inside Application Support"],
 ];
 
 const PROBES = [
@@ -232,25 +256,52 @@ async function isFolder(deps, path) {
   }
 }
 
+async function canList(deps, path) {
+  try {
+    await deps.fs.readdir(path);
+    return true;
+  } catch {
+    // A folder macOS itself keeps shut would prove nothing about our profile.
+    return false;
+  }
+}
+
+/** Picked out here, where Application Support can be read. Empty when there is none to try. */
+async function siblingFolder(deps, support) {
+  const entries = await deps.fs.readdir(support, { withFileTypes: true });
+  const names = entries.filter((entry) => entry.isDirectory() && entry.name !== "Tirion").map((entry) => entry.name);
+  for (const name of names.toSorted((a, b) => a.localeCompare(b))) {
+    if (await canList(deps, join(support, name))) return join(support, name);
+  }
+  return "";
+}
+
 /** A failed check unless the Inspector's own profile really lets it write, otherwise null. */
 async function proveWrites(deps, name, dir) {
   const home = deps.env.HOME;
   const runtime = join(tirionSupportDir(home), "runtime");
+  const own = join(home, ".tirion");
   if (!(await isFolder(deps, runtime))) {
     return fail(name, "the folder Application Support/Tirion/runtime is missing: run tirion once, then try again");
   }
+  if (!(await isFolder(deps, own))) return fail(name, "the folder ~/.tirion is missing: run tirion once, then try again");
+  const leases = join(runtime, "file-mutation-leases-v1");
+  const deepest = (await isFolder(deps, leases)) ? leases : runtime;
+  const sibling = await siblingFolder(deps, join(home, "Library/Application Support"));
   const script = join(dir, "write-probe.mjs");
   await deps.fs.writeFile(script, WRITE_PROBE);
   const unique = `nc-preflight-${randomUUID()}`;
-  const inRuntime = join(runtime, unique);
-  const args = [script, join(dir, unique), inRuntime, join(home, "Library/Application Support")];
+  const planted = [join(runtime, unique), join(own, unique)];
+  const targets = [await deps.fs.realpath(deepest), await deps.fs.realpath(own), dir];
+  const args = [script, join(dir, unique), ...planted, sibling, JSON.stringify(targets)];
   const wrapped = confinedTirion({ binary: deps.execPath, args, dir, home, confine: deps.confine });
   if (!wrapped.confined) return fail(name, NOT_CONFINED);
   try {
-    return judgeProbe(name, await run(deps, wrapped.command, wrapped.args, { cwd: dir, env: wrapped.env }), WRITE_PROBES);
+    const result = await run(deps, wrapped.command, wrapped.args, { cwd: dir, env: wrapped.env });
+    return judgeProbe(name, result, writeProbes(sibling));
   } finally {
-    // The probe removes its own file; this covers one that was killed halfway.
-    await deps.fs.rm(inRuntime, { force: true });
+    // The probe removes its own files; this covers one that was killed halfway.
+    for (const path of planted.flatMap((file) => [file, `${file}.moved`])) await deps.fs.rm(path, { force: true });
   }
 }
 

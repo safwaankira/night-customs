@@ -17,6 +17,8 @@ before(async () => {
   await fs.mkdir(join(root, "data"));
   await fs.writeFile(join(root, "data", "runners.json"), JSON.stringify({ "o/a": {} }));
   await fs.mkdir(join(root, "home", "Library", "Application Support", "Tirion", "runtime"), { recursive: true });
+  await fs.mkdir(join(root, "home", "Library", "Application Support", "Other"));
+  await fs.mkdir(join(root, "home", ".tirion"));
 });
 after(() => fs.rm(root, { recursive: true, force: true }));
 
@@ -36,7 +38,7 @@ function answer(command, args) {
   return said(JSON.stringify(BLOCKED));
 }
 
-const WROTE = { folder: "ok", runtime: "ok", support: "blocked" };
+const WROTE = { open: "ok", folder: "ok", runtime: "ok", home: "ok", sibling: "blocked" };
 
 const response = (status, body) => ({ status, json: async () => body });
 
@@ -133,7 +135,8 @@ test("tirion needs an anthropic line that says ok, asked with tracking off", asy
 
 test("the auth line may mark ok with a plus, and nothing else passes", () => {
   assert.equal(anthropicOk(said("anthropic              + ok (key ending zzzz)\n")), true);
-  for (const line of ["anthropic - missing", "anthropic x not ok", "anthropic not ok"]) {
+  assert.equal(anthropicOk(said("anthropic              \u2713  ok (key ending zzzz)\n")), true);
+  for (const line of ["anthropic - missing", "anthropic x not ok", "anthropic not ok", "anthropic \u2717 expired"]) {
     assert.equal(anthropicOk(said(line)), false, line);
   }
   assert.equal(anthropicOk(said("anthropic + ok", 1)), false);
@@ -177,7 +180,9 @@ test("the inspector sandbox proves real writes under the inspector's own profile
   });
   await assertFails(checkInspectorSandbox, reporting({ folder: "EPERM" }), /inspection folder gave EPERM/);
   await assertFails(checkInspectorSandbox, reporting({ runtime: "EPERM" }), /Tirion\/runtime gave EPERM/);
-  await assertFails(checkInspectorSandbox, reporting({ support: "ok" }), /listing Application Support gave ok/);
+  await assertFails(checkInspectorSandbox, reporting({ sibling: "ok" }), /sibling folder inside Application Support gave ok/);
+  await assertFails(checkInspectorSandbox, reporting({ open: "/x (EPERM)" }), /on the way gave \/x \(EPERM\)/);
+  await assertFails(checkInspectorSandbox, reporting({ home: "EPERM" }), /~\/\.tirion gave EPERM/);
   await assertFails(checkInspectorSandbox, fakes({ env: { HOME: join(root, "nobody") } }), /Tirion\/runtime is missing/);
   const once = (command, args) => ({ command: "wrapped", args: [command, ...args], confined: command === "tirion" });
   await assertFails(checkInspectorSandbox, fakes({ confine: once }), /own Terminal/);
@@ -189,8 +194,9 @@ test("the write probe really writes, cleans up and reports an open folder", asyn
   const deps = fakes({ execPath: process.execPath, confine, exec });
   const result = await checkInspectorSandbox(deps);
   // Unconfined, so only the listing is wrong: both writes worked.
-  assert.equal(result.detail, "do not start the night: listing Application Support gave ok");
+  assert.equal(result.detail, "do not start the night: listing a sibling folder inside Application Support gave ok");
   assert.deepEqual(await fs.readdir(join(root, "home", "Library", "Application Support", "Tirion", "runtime")), []);
+  assert.deepEqual(await fs.readdir(join(root, "home", ".tirion")), []);
 });
 
 test("without an address the network block cannot be proven", async () => {

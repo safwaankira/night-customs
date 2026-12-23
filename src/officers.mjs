@@ -3,7 +3,9 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANGLES, collectExhibit, inspectionTask, prepareInspection, reworkTask, runInspection } from "./inspect.mjs";
 import { createRecordedProvider, createTirionProvider } from "./provider.mjs";
+import { scrub } from "./scrub.mjs";
 import { confinedTirion, parseTirionResult, recordTirionRun, tirionArgs, tirionEnv } from "./tirion.mjs";
+import { toolFailures } from "./tool-events.mjs";
 
 const INSPECT_TIMEOUT_SEC = 8 * 60;
 const KILL_GRACE_SEC = 30;
@@ -20,13 +22,33 @@ const fingerprintFile = (dir) => `${dir}-fingerprint.json`;
 const kindOf = (context) => (context.rework ? "rework" : "inspect");
 const taskName = (context) => `${kindOf(context)}:${context.parcel.id}`;
 
+/** How the Inspector is launched; the inspector check launches it the same way. */
+export function inspectorArgs({ model, cwd, sandbox, resultFile, timeoutSec = INSPECT_TIMEOUT_SEC, maxModelRequests = MAX_MODEL_REQUESTS }) {
+  return tirionArgs({
+    mode: "build", model, cwd, timeoutSec, sandbox, resultFile, maxModelRequests,
+    // The tool events go to stdout; cost and final text come from the result file.
+    format: "jsonl",
+    // One refused command would end the whole run, so it gets no shell at all.
+    denyTools: ["shell"],
+  });
+}
+
+const DENIED_WRITE = "a file write was denied";
+const NO_ANSWER = "it did not answer NOTHING FOUND";
+
 // An empty folder also follows a blocked Inspector, so "nothing" needs its own clean word for it.
-function judged(found, { text, tools }) {
+function judged(found, { text, tools }, events = toolFailures("")) {
   if (found.kind !== "nothing") return found;
-  if (tools.errors !== 0 || tools.denials !== 0) {
-    return { kind: "broken", reason: `${UNFINISHED}its file tools failed or were denied` };
+  const lost = events.failures.find((failure) => failure.write && !failure.recovered);
+  if (lost) {
+    const toolError = scrub(lost.error).split("\n")[0];
+    return { kind: "broken", reason: `${UNFINISHED}${DENIED_WRITE}`, toolError };
   }
-  if (text.trim() !== "NOTHING FOUND") return { kind: "broken", reason: `${UNFINISHED}it did not answer NOTHING FOUND` };
+  // Without events nothing tells a harmless failure from a lost write, so any failure counts.
+  if (!events.readable && (tools.errors !== 0 || tools.denials !== 0)) {
+    return { kind: "broken", reason: `${UNFINISHED}${DENIED_WRITE}` };
+  }
+  if (text.trim() !== "NOTHING FOUND") return { kind: "broken", reason: `${UNFINISHED}${NO_ANSWER}` };
   return found;
 }
 
@@ -67,11 +89,7 @@ export function createLiveOfficers({
   async function inspect(context) {
     budget.assertCanSpend(budget.headroomFor(kindOf(context)));
     const { dir, runDir } = context;
-    const args = tirionArgs({
-      mode: "build", model, cwd: dir, timeoutSec: INSPECT_TIMEOUT_SEC, sandbox, resultFile: resultFileOf(runDir),
-      // One refused command would end the whole run, so it gets no shell at all.
-      denyTools: ["shell"], maxModelRequests: MAX_MODEL_REQUESTS,
-    });
+    const args = inspectorArgs({ model, cwd: dir, sandbox, resultFile: resultFileOf(runDir) });
     // The sandbox profile resolves real paths, so the folder has to be there first.
     mkdirSync(runDir, { recursive: true });
     const wrapped = confinedTirion({ binary, args, dir: runDir, confine, home });
@@ -92,7 +110,7 @@ export function createLiveOfficers({
     if (run.status !== "succeeded" || !spent.ok) {
       return { kind: "broken", reason: `the inspector run failed: ${spent.error ?? run.status}`, costUsd };
     }
-    return { ...judged(collectExhibit(dir, fingerprint), spent), costUsd };
+    return { ...judged(collectExhibit(dir, fingerprint), spent, toolFailures(run.stdout)), costUsd };
   }
 
   /** After a kill: books a finished run's cost once, and hands back its exhibit when that is safe. */

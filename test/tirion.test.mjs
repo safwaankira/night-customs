@@ -186,7 +186,11 @@ test("the profile opens Tirion's own support folder and no sibling of it", (t) =
   const allows = profile.split("\n").filter((line) => line.startsWith("(allow file-read* ") || line.startsWith("(allow file-write*"));
   assert.equal(allows.filter((line) => line.includes(`(subpath "${support}/Tirion")`)).length, 2);
   assert.ok(profile.includes(`(deny file-read* (subpath "${support}"))`));
-  assert.ok(!allows.some((line) => line.includes(`"${support}"`) || line.includes("Other")));
+  assert.ok(!allows.some((line) => line.includes(`(subpath "${support}")`) || line.includes("Other")));
+  // Its parents can be opened by name only, after every deny.
+  const literals = allows.find((line) => line.startsWith("(allow file-read* (literal "));
+  assert.ok(literals.includes(`(literal "${support}")`));
+  assert.ok(profile.indexOf(literals) > profile.lastIndexOf("(deny file-read*"));
 
   const tests = profileFor({ readWrite: [dir], denyRead: secretDirs(home) });
   assert.ok(tests.includes(`(deny file-read* (subpath "${support}"))`));

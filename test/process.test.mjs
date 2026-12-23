@@ -94,6 +94,18 @@ test("profileFor puts every deny before what it opens again", async () => {
   assert.ok(!writes.includes(`/h/ro"`));
 });
 
+test("openParents opens each ancestor by name only, and changes nothing when unused", async () => {
+  const support = join(await realpath(root), "parents", "support");
+  for (const name of ["mine", "other"]) await mkdir(join(support, name), { recursive: true });
+  const options = { readWrite: [join(support, "mine")], denyRead: [support] };
+  const plain = profileFor(options);
+  assert.equal(profileFor({ ...options, openParents: [] }), plain);
+  const added = profileFor({ ...options, openParents: [join(support, "mine")] }).slice(plain.length);
+  assert.ok(added.startsWith("\n(allow file-read* (literal "));
+  assert.ok(added.includes(`(literal "${support}")`) && added.includes('(literal "/")'));
+  assert.ok(!added.includes("subpath") && !added.includes("other") && !added.includes(`${support}/`));
+});
+
 test("secretDirs lists only what exists", async () => {
   await writeFile(join(root, ".netrc"), "x");
   assert.deepEqual(secretDirs(root), [join(root, ".netrc")]);
