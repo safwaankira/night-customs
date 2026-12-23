@@ -8,6 +8,7 @@ import {
   ANGLES, collectExhibit, inspectionTask, inspectorProfile, prepareInspection, reworkTask, runInspection,
 } from "../src/inspect.mjs";
 import { sha256 } from "../src/json-reply.mjs";
+import { runnerFor } from "../src/runners.mjs";
 
 const root = mkdtempSync(join(tmpdir(), "nc-inspect-"));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -183,6 +184,18 @@ test("the inspection task states the job and marks the declared list", () => {
   assert.ok(inspectionTask({ declared, angle: 2 }).includes(ANGLES[2]));
   assert.ok(inspectionTask({ declared, angle: ANGLES[3] }).includes(ANGLES[3]));
   assert.throws(() => inspectionTask({ declared, angle: 9 }), RangeError);
+});
+
+test("the task names the framework, the entry files and where the exhibit goes", () => {
+  const { runner } = runnerFor({ repo: "toss/es-toolkit" });
+  const task = inspectionTask({ declared: [], runner, notes: ["note one"] });
+  const words = ["vitest", "the folder src/", "night-customs-exhibit.spec.js", "./index.ts", "./array/*.ts", "error.message",
+    "EARLIER NOTES", "note one", "neutral and factual", "added or changed", "exhibit/exhibit.test.mjs"];
+  for (const word of words) assert.ok(task.includes(word), word);
+  assert.ok(!inspectionTask({ declared: [] }).includes("EARLIER NOTES"));
+  const marked = runnerFor({ repo: "markedjs/marked" }).runner;
+  const rework = reworkTask({ issues: [], source: "x", runner: marked });
+  for (const word of ["node:test", "../../lib/marked.esm.js", "neutral and factual"]) assert.ok(rework.includes(word), word);
 });
 
 test("the rework task marks findings and source", () => {

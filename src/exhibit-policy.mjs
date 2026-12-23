@@ -1,5 +1,7 @@
 // A small lexer rather than regexes over the text: comments and strings must not
 // be read as code, and anything it cannot read with certainty is refused.
+import { posix } from "node:path";
+import { isPublic } from "./runners.mjs";
 
 const MAX_LINES = 200;
 const ALLOWED_IMPORTS = new Set([
@@ -23,6 +25,13 @@ const BANNED = new Set([
 const BEFORE_REGEX = new Set([
   "return", "typeof", "instanceof", "in", "new", "delete", "void", "throw", "case", "do", "else", "yield", "await",
 ]);
+const VITEST_NAMES = new Set(["test", "it", "describe", "expect"]);
+const NODE_TEST_ONLY = new Set(["node:test", "node:assert", "node:assert/strict"]);
+// Mocks, and the switches that turn a failing test into a passing one or stop it running.
+const VITEST_BANNED = new Set(["vi", "jest", "fails", "skipIf", "runIf", "poll"]);
+const THROW_MATCHERS = new Set(["toThrow", "toThrowError"]);
+const MENTION = /(?:^|\W)@[a-z\d]|[\w+-]@[\w-]+\.[a-z]{2}/i;
+const NOT_PUBLIC = "the exhibit imports something that is not public";
 const PATTERNS = [
   ["space", /\s+/y],
   ["comment", /\/\/[^\n\r\u2028\u2029]*/y],
@@ -139,17 +148,17 @@ function isSpecifier(tokens, index) {
   return before === "(" && tokens[index - 2]?.value === "import";
 }
 
-function checkString(tokens, index) {
+function checkString(tokens, index, allowed) {
   const { value } = tokens[index];
-  if (isSpecifier(tokens, index)) return importAllowed(value) ? null : `import of ${value} is not allowed`;
+  if (isSpecifier(tokens, index)) return allowed(value) ? null : `import of ${value} is not allowed`;
   const next = tokens[index + 1]?.value;
   const asKey = next === ":" || (next === "]" && tokens[index - 1]?.value === "[");
   return asKey && BANNED.has(value) ? `${value} is not allowed` : null;
 }
 
-function checkToken(tokens, index) {
+function checkToken(tokens, index, allowed) {
   if (tokens[index].type === "name") return checkName(tokens, index);
-  if (tokens[index].type === "string") return checkString(tokens, index);
+  if (tokens[index].type === "string") return checkString(tokens, index, allowed);
   return null;
 }
 
@@ -162,13 +171,182 @@ function usesAssert(tokens) {
   return tokens.some(({ type, value }, index) => type === "name" && value === "assert" && ["(", "."].includes(tokens[index + 1]?.value));
 }
 
-export function checkExhibitSource(source) {
+const isRelative = (specifier) => specifier.startsWith("./") || specifier.startsWith("../");
+// `a.b` is a property, `...b` is not.
+const isProperty = (tokens, index) => tokens[index - 1]?.value === "." && tokens[index - 2]?.value !== ".";
+
+function readNames(tokens, open) {
+  const names = [];
+  let at = open + 1;
+  while (tokens[at]?.value !== "}") {
+    if (tokens[at]?.type !== "name" || ![",", "}"].includes(tokens[at + 1]?.value)) return null;
+    names.push(tokens[at].value);
+    at += tokens[at + 1].value === "," ? 2 : 1;
+  }
+  return { names, next: at + 1 };
+}
+
+function readBindings(tokens, start, clause) {
+  let at = start;
+  if (tokens[at]?.type === "name" && ["from", ","].includes(tokens[at + 1]?.value)) {
+    clause.defaultName = tokens[at].value;
+    at += tokens[at + 1].value === "," ? 2 : 1;
+  }
+  if (tokens[at]?.value === "{") {
+    const read = readNames(tokens, at);
+    if (!read) return null;
+    clause.named = read.names;
+    return read.next;
+  }
+  if (tokens[at]?.value === "*" && tokens[at + 1]?.value === "as" && tokens[at + 2]?.type === "name") {
+    clause.namespace = tokens[at + 2].value;
+    return at + 3;
+  }
+  return at;
+}
+
+/** Reads one plain static import, or null when it is anything else. */
+function parseImport(tokens, index) {
+  const clause = { defaultName: null, named: [], namespace: null, specifier: null, start: index, end: index };
+  const at = readBindings(tokens, index + 1, clause);
+  if (at === null || tokens[at]?.value !== "from" || tokens[at + 1]?.type !== "string") return null;
+  return { ...clause, specifier: tokens[at + 1].value, end: at + 1 };
+}
+
+function importsIn(tokens) {
+  return tokens.flatMap(({ type, value }, index) =>
+    (type === "name" && value === "import" && !isProperty(tokens, index) ? [parseImport(tokens, index)] : []));
+}
+
+const bindingsOf = ({ defaultName, named, namespace }) => [defaultName, namespace, ...named].filter(Boolean);
+
+/** Every name an exhibit takes from the parcel, and every member it reads off one. */
+export function parcelImports(source) {
+  const { tokens } = tokenize(source);
+  const names = new Set(importsIn(tokens)
+    .filter((clause) => clause && isRelative(clause.specifier))
+    .flatMap(bindingsOf));
+  const members = tokens.flatMap(({ value }, index) => {
+    const member = tokens[index + 2];
+    const read = names.has(value) && !isProperty(tokens, index) && tokens[index + 1]?.value === "." && member?.type === "name";
+    return read ? [`${value}.${member.value}`] : [];
+  });
+  return [...new Set([...names, ...members])];
+}
+
+/** The public file a relative import stands for, or null. */
+function publicTarget(runner, specifier) {
+  if (["\\", "%", "?", "#"].some((part) => specifier.includes(part))) return null;
+  const path = posix.join(runner.exhibitDir, specifier).replace(/\/$/, "");
+  const endings = ["", ".ts", ".js", ".mjs", "/index.ts", "/index.js"];
+  let candidates = endings.map((ending) => `${path}${ending}`);
+  // TypeScript sources are often imported under the name of their built file.
+  if (/\.[cm]?[jt]s$/.test(path)) candidates = [path, path.replace(/js$/, "ts")];
+  return candidates.find((candidate) => isPublic(runner, candidate)) ?? null;
+}
+
+function vitestImportProblem({ defaultName, namespace, named }) {
+  const plain = !defaultName && !namespace && named.every((name) => VITEST_NAMES.has(name));
+  return plain ? null : "only test, it, describe and expect may come from vitest";
+}
+
+function importProblem(runner, clause) {
+  if (!clause) return "only plain static imports are allowed";
+  if (clause.specifier === "vitest") return vitestImportProblem(clause);
+  if (!isRelative(clause.specifier)) return null;
+  const target = publicTarget(runner, clause.specifier);
+  if (!target) return NOT_PUBLIC;
+  const wholeFile = clause.namespace && !posix.basename(target).startsWith("index.");
+  return wholeFile ? "import * is only allowed from a public index file" : null;
+}
+
+/** A default or namespace import may only be used where a missing member can be seen. */
+function wholeUseProblem(tokens, clauses) {
+  const followers = new Map();
+  for (const { defaultName, namespace } of clauses) {
+    if (defaultName) followers.set(defaultName, [".", "("]);
+    if (namespace) followers.set(namespace, ["."]);
+  }
+  const inImport = (index) => clauses.some(({ start, end }) => index >= start && index <= end);
+  const loose = tokens.find(({ type, value }, index) => type === "name" && followers.has(value)
+    && !inImport(index) && !isProperty(tokens, index) && !followers.get(value).includes(tokens[index + 1]?.value));
+  return loose ? `${loose.value} may only be used as ${loose.value}.name` : null;
+}
+
+function typeofProblem(tokens, names) {
+  const probes = tokens.some(({ value }, index) => {
+    if (value !== "typeof") return false;
+    let at = index + 1;
+    while (tokens[at]?.value === "(") at += 1;
+    return names.has(tokens[at]?.value);
+  });
+  return probes ? "typeof on an imported name is not allowed" : null;
+}
+
+function resolvesWithValue(tokens, index) {
+  const [dot, matcher, open, first] = tokens.slice(index + 1, index + 5).map((token) => token.value);
+  return dot === "." && matcher !== "not" && open === "(" && first !== ")";
+}
+
+function matcherProblem(tokens, index) {
+  const { type, value } = tokens[index];
+  if (type !== "name") return null;
+  if (value.includes("Snapshot")) return "snapshots are not allowed";
+  if (value === "export") return "export is not allowed";
+  if (value === "resolves" && !resolvesWithValue(tokens, index)) return "resolves needs a matcher with an expected value";
+  if (!THROW_MATCHERS.has(value)) return null;
+  if (tokens[index - 2]?.value === "not") return "not-to-throw checks are not allowed";
+  const bare = tokens[index + 1]?.value === "(" && tokens[index + 2]?.value === ")";
+  return bare ? `${value}() needs an expected value` : null;
+}
+
+function vitestProblem(tokens, index) {
+  const { type, value } = tokens[index];
+  return type === "name" && VITEST_BANNED.has(value) ? `${value} is not allowed` : null;
+}
+
+function runnerProblems(source, tokens, runner) {
+  const clauses = importsIn(tokens);
+  const plain = clauses.filter(Boolean);
+  const parcel = plain.filter(({ specifier }) => isRelative(specifier));
+  const problems = [
+    ...clauses.map((clause) => importProblem(runner, clause)),
+    ...tokens.map((_, index) => matcherProblem(tokens, index)),
+    wholeUseProblem(tokens, parcel),
+    typeofProblem(tokens, new Set(parcel.flatMap(bindingsOf))),
+  ];
+  if (runner.kind === "vitest") problems.push(...tokens.map((_, index) => vitestProblem(tokens, index)));
+  if (parcel.filter((clause) => clause.defaultName).length > 1) problems.push("more than one default import");
+  if (MENTION.test(source)) problems.push("the exhibit names a person or an address");
+  return problems.filter(Boolean);
+}
+
+function specifierRule(runner) {
+  if (!runner) return importAllowed;
+  const vitest = runner.kind === "vitest";
+  return (specifier) => {
+    if (isRelative(specifier)) return true;
+    if (!vitest) return ALLOWED_IMPORTS.has(specifier);
+    return specifier === "vitest" || (ALLOWED_IMPORTS.has(specifier) && !NODE_TEST_ONLY.has(specifier));
+  };
+}
+
+function assertionProblem(tokens, runner) {
+  if (runner?.kind !== "vitest") return usesAssert(tokens) ? null : "assert is never used";
+  const expects = tokens.some(({ value }, index) => value === "expect" && tokens[index + 1]?.value === "(");
+  return expects ? null : "expect is never used";
+}
+
+export function checkExhibitSource(source, { runner } = {}) {
   if (typeof source !== "string") return { ok: false, problems: ["the exhibit is not text"] };
   const { tokens, error } = tokenize(source);
-  const problems = tokens.map((_, index) => checkToken(tokens, index)).filter(Boolean);
+  const allowed = specifierRule(runner);
+  const problems = tokens.map((_, index) => checkToken(tokens, index, allowed)).filter(Boolean);
+  if (runner) problems.push(...runnerProblems(source, tokens, runner));
   if (error) problems.push(`the exhibit has ${error}`);
   if (source.trimEnd().split(/\r\n|[\n\r\u2028\u2029]/).length > MAX_LINES) problems.push(`more than ${MAX_LINES} lines`);
   if (!callsTest(tokens)) problems.push("no test( or it( call");
-  if (!usesAssert(tokens)) problems.push("assert is never used");
+  const assertion = assertionProblem(tokens, runner);
+  if (assertion) problems.push(assertion);
   return { ok: problems.length === 0, problems: [...new Set(problems)] };
 }

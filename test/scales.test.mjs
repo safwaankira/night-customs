@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadControls } from "../src/controls.mjs";
 import { checkExhibitSource } from "../src/exhibit-policy.mjs";
 import exhibitReporter from "../src/exhibit-reporter.mjs";
+import { runProcess } from "../src/process.mjs";
+import { runnerFor } from "../src/runners.mjs";
 import { weighExhibit } from "../src/scales.mjs";
+import VitestReporter from "../src/vitest-reporter.mjs";
 import { unpackParcel } from "../src/workcopy.mjs";
 
 const head = "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\n";
@@ -121,17 +124,26 @@ test("files are removed when the runner throws", async () => {
   assert.ok(!existsSync(join(copies.get("pk-103").headDir, "night-customs-exhibit.test.mjs")));
 });
 
+const HARNESS = "night-customs: every imported name exists";
+const ok = { name: "a", ok: true, skipped: false, todo: false };
+const failed = (name, extra = {}) => ({
+  name, ok: false, failureType: "testCodeFailure", errorName: "AssertionError", errorCode: "ERR_ASSERTION",
+  hasExpected: true, hasActual: true, expected: "1", actual: "2", ...extra,
+});
+
+// Stands in for the reporter: writes the scripted lines where the scales will read them.
 function scripted(reports) {
   let call = 0;
-  return async () => {
+  return async (command, args, { cwd, env }) => {
     const tests = reports[call++];
-    const stdout = typeof tests === "string" ? tests : tests.map((entry) => JSON.stringify(entry)).join("\n");
-    return { code: stdout.includes('"ok":false') ? 1 : 0, signal: null, timedOut: false, stdout, stderr: "", durationMs: 1 };
+    const file = join(cwd, "night-customs-exhibit.test.mjs");
+    const text = typeof tests === "string"
+      ? tests
+      : [{ ...ok, name: HARNESS }, ...tests].map((entry) => JSON.stringify({ file, ...entry })).join("\n");
+    await writeFile(env.NC_REPORT_FILE, text);
+    return { code: text.includes('"ok":false') ? 1 : 0, signal: null, timedOut: false, stdout: "", stderr: "", durationMs: 1 };
   };
 }
-
-const ok = { name: "a", ok: true, skipped: false, todo: false };
-const failed = (name) => ({ name, ok: false, failureType: "testCodeFailure", errorName: "AssertionError", errorCode: "ERR_ASSERTION" });
 
 test("unstable or unreadable results are void", async () => {
   const cases = [
@@ -139,6 +151,12 @@ test("unstable or unreadable results are void", async () => {
     [[[ok], [{ ...ok, skipped: true }], [failed("a")], [failed("a")]], /base/],
     [[[ok], "not json", [failed("a")], [failed("a")]], /base/],
     [[[ok], [ok], [failed("a")], []], /clean assertion/],
+    [[[ok], [ok], [failed("a")], [failed("a", { actual: "3" })]], /different values/],
+    [[[ok], [ok], [failed("a", { hasActual: false })], [failed("a")]], /instead of failing an assertion/],
+    [[[ok], [ok], [failed("a", { actual: "1" })], [failed("a")]], /instead of failing an assertion/],
+    [[[ok, { ...ok, name: "b" }], [ok, { ...ok, name: "b" }], [failed("a")], [failed("a")]], /same tests as base/],
+    [[[ok], [ok], [{ ...ok, name: "b" }, failed("a")], [failed("a")]], /same tests as base/],
+    [[[], [ok], [failed("a")], [failed("a")]], /base/],
   ];
   for (const [reports, reason] of cases) {
     const result = await weigh("pk-103", EXHIBITS["pk-103"], { run: scripted(reports) });
@@ -176,6 +194,183 @@ test("policy needs a test, an assertion, text and at most 200 lines", () => {
   assert.equal(checkExhibitSource(undefined).ok, false);
   const long = exhibit("", `assert.ok(1);\n${"\n".repeat(200)}`);
   assert.deepEqual(checkExhibitSource(long).problems, ["more than 200 lines"]);
+});
+
+async function copyPair(name, base, head) {
+  const dirs = {};
+  for (const [side, files] of [["baseDir", base], ["headDir", { ...base, ...head }]]) {
+    dirs[side] = join(root, name, side);
+    for (const [path, text] of Object.entries(files)) {
+      await mkdir(dirname(join(dirs[side], path)), { recursive: true });
+      await writeFile(join(dirs[side], path), text);
+    }
+  }
+  return dirs;
+}
+
+const VALUE = "import { value } from './src/index.mjs';";
+const valueCopies = (name, headText, baseText = "export const value = () => 'old value';\n") =>
+  copyPair(name, { "src/index.mjs": baseText }, { "src/index.mjs": headText });
+
+test("a crash wrapped in an assertion is void", async () => {
+  const dirs = await valueCopies("wrapped", "export const value = () => null.x;\n");
+  const body = "let error = null;\n  try { value(); } catch (caught) { error = caught; }\n  assert.equal(error, null);";
+  const result = await weighExhibit({ source: exhibit(VALUE, body), ...dirs, runs: 2 });
+  assert.equal(result.accepted, false);
+  assert.match(result.voidReason, /TypeError instead of failing an assertion/);
+});
+
+test("a missing export never looks like a change", async () => {
+  const dirs = await valueCopies("missing", "export const other = 1;\n");
+  const source = exhibit("import * as lib from './src/index.mjs';", "assert.equal(typeof lib.value, 'function');");
+  const result = await weighExhibit({ source, ...dirs, runs: 2 });
+  assert.deepEqual([result.accepted, result.voidReason], [false, "a name the exhibit imports is missing on one side"]);
+  const named = await weighExhibit({ source: exhibit(VALUE, "assert.equal(value(), 'old value');"), ...dirs, runs: 2 });
+  assert.equal(named.accepted, false);
+});
+
+test("own tests that expect the new value void the exhibit; failures are returned", async () => {
+  const dirs = await valueCopies("own", "export const value = () => 'new value';\n");
+  const source = exhibit(VALUE, "assert.equal(value(), 'old value');");
+  const plain = await weighExhibit({ source, ...dirs, runs: 2 });
+  assert.equal(plain.accepted, true, plain.voidReason);
+  assert.deepEqual(plain.failures, [{ name: "behaviour", expected: "'old value'", actual: "'new value'" }]);
+  const testDiff = "diff --git a/base/a.test.mjs b/head/a.test.mjs\n+  assert.equal(value(), \"new value\");\n";
+  const expected = await weighExhibit({ source, ...dirs, runs: 2, testDiff });
+  assert.deepEqual([expected.accepted, expected.voidReason], [false, "the PR's own tests expect the new behaviour"]);
+});
+
+const passThrough = (command, args) => ({ command, args, confined: true });
+
+test("a node-test runner works from its own folder, and a killed run's leftover is cleared", async () => {
+  const { runner } = runnerFor({ repo: "markedjs/marked" });
+  const lib = (text) => `export const marked = () => '${text}';\n`;
+  const files = { "package.json": '{"type":"module"}', "lib/marked.esm.js": lib("<p>one</p>"), "test/unit/keep.txt": "" };
+  const dirs = await copyPair("marked", files, { "lib/marked.esm.js": lib("<p>two</p>") });
+  const source = exhibit("import { marked } from '../../lib/marked.esm.js';", "assert.equal(marked(), '<p>one</p>');");
+  let written;
+  const spy = async (...words) => {
+    written = await readFile(join(dirs.headDir, "test/unit", runner.exhibitFile), "utf8").catch(() => written);
+    return runProcess(...words);
+  };
+  const result = await weighExhibit({ source, ...dirs, runner, runs: 2, confine: passThrough, run: spy });
+  assert.equal(result.accepted, true, `${result.voidReason} ${JSON.stringify(result.head[0])}`);
+  await writeFile(join(dirs.headDir, "test/unit", runner.exhibitFile), written);
+  const again = await weighExhibit({ source, ...dirs, runner, runs: 1, confine: passThrough });
+  assert.equal(again.accepted, true, again.voidReason);
+});
+
+// A stand-in for vitest: reports what plan.json of its copy says, through the file it is given.
+const FAKE_VITEST = `
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+const args = process.argv.slice(2);
+const file = resolve(args[0]);
+const { tests, code } = JSON.parse(readFileSync("plan.json", "utf8"));
+writeFileSync("seen.json", JSON.stringify({ args, source: readFileSync(file, "utf8"), env: process.env }));
+const lines = tests.map((entry) => JSON.stringify({ file, ...entry }) + "\\n");
+writeFileSync(process.env.NC_REPORT_FILE, lines.join(""));
+process.exitCode = code;
+`;
+
+const fakeRunner = {
+  kind: "vitest", cwd: "library", command: ["node", "fake.mjs"], args: ["--project", "main"],
+  exhibitDir: "library/src", exhibitFile: "night-customs-exhibit.test.ts", public: ["library/src/index.ts"],
+};
+const VITEST_SOURCE = "import { expect, test } from 'vitest';\nimport { value } from './index.ts';\ntest('a', () => { expect(value).toBe(1); });\n";
+
+async function fakeVitest(name, headPlan) {
+  const harness = { name: HARNESS, ok: true };
+  const plan = (code, ...tests) => JSON.stringify({ code, tests: [...tests, harness] });
+  const base = { "library/fake.mjs": FAKE_VITEST, "library/plan.json": plan(0, ok), "library/src/index.ts": "" };
+  return copyPair(name, base, { "library/plan.json": plan(headPlan.code, ...headPlan.tests) });
+}
+
+const weighFake = (dirs, extra = {}) =>
+  weighExhibit({ source: VITEST_SOURCE, ...dirs, runner: fakeRunner, runs: 2, confine: passThrough, cacheDir: "/c", ...extra });
+
+test("a vitest runner gets the harness, its flags and the parcel's environment", async () => {
+  const dirs = await fakeVitest("v-ok", { code: 1, tests: [failed("a")] });
+  let seen;
+  const run = async (command, args, options) => {
+    const result = await runProcess(command, args, options);
+    seen = JSON.parse(await readFile(join(options.cwd, "seen.json"), "utf8"));
+    return result;
+  };
+  const result = await weighFake(dirs, { run });
+  assert.equal(result.accepted, true, `${result.voidReason} ${JSON.stringify(result.base[0])}`);
+  assert.deepEqual(seen.args.slice(0, 3), ["src/night-customs-exhibit.test.ts", "--project", "main"]);
+  assert.match(seen.args[3], /^--reporter=\/.*vitest-reporter\.mjs$/);
+  assert.deepEqual(seen.args.slice(4), ["--coverage.enabled=false", "--typecheck.enabled=false", "--retry=0"]);
+  assert.ok(seen.source.includes('__ncExpect(typeof value, "value")'));
+  assert.deepEqual([seen.env.COREPACK_HOME, seen.env.YARN_ENABLE_SCRIPTS], ["/c/corepack", "false"]);
+  assert.ok(seen.env.PATH.startsWith(dirname(process.execPath)));
+});
+
+test("skips, missing tests, exit 0 and disguised crashes on head are void", async () => {
+  const cases = [
+    [{ code: 1, tests: [{ ...ok, skipped: true }] }, /clean assertion/],
+    [{ code: 1, tests: [failed("b")] }, /same tests as base/],
+    [{ code: 0, tests: [failed("a")] }, /clean assertion/],
+    [{ code: 1, tests: [failed("a", { actual: "[TypeError: x is not a function]" })] }, /TypeError/],
+    [{ code: 1, tests: [failed("a", { message: "Test timed out in 5000ms" })] }, /timed out/],
+  ];
+  for (const [index, [plan, reason]] of cases.entries()) {
+    const result = await weighFake(await fakeVitest(`v-${index}`, plan));
+    assert.equal(result.accepted, false);
+    assert.match(result.voidReason, reason);
+  }
+});
+
+test("an unknown repo, an unconfined stranger and a folder leading outside are void", async () => {
+  const dirs = await fakeVitest("v-refused", { code: 1, tests: [failed("a")] });
+  const never = () => assert.fail("ran");
+  const unknown = runnerFor({ repo: "nobody/nothing" });
+  assert.match((await weighFake(dirs, { runner: unknown.runner, run: never })).voidReason, /No test runner/);
+  const open = (command, args) => ({ command, args, confined: false });
+  assert.match((await weighFake(dirs, { confine: open, run: never })).voidReason, /sandbox is not available/);
+  await rm(join(dirs.headDir, "library/src"), { recursive: true });
+  await symlink(root, join(dirs.headDir, "library/src"));
+  assert.match((await weighFake(dirs, { run: never })).voidReason, /leads outside/);
+});
+
+test("the vitest reporter writes a line per test, and for errors outside tests", async () => {
+  const assertion = { name: "AssertionError", message: "expected", expected: "a", actual: 2 };
+  const testCase = (fullName, result, mode) => ({ fullName, result: () => result, options: { mode } });
+  const testModule = {
+    moduleId: "/x/e.test.ts",
+    errors: () => [{ name: "SyntaxError", message: "Unexpected token" }],
+    children: {
+      allTests: () => [
+        testCase("s > passes", { state: "passed" }),
+        testCase("skips", { state: "skipped" }),
+        testCase("later", { state: "skipped" }, "todo"),
+        testCase("fails", { state: "failed", errors: [assertion] }),
+        testCase("hangs", { state: "pending" }),
+      ],
+      allSuites: () => [{ errors: () => [{ name: "Error", message: "hook" }] }],
+    },
+  };
+  const file = join(root, "vitest.jsonl");
+  process.env.NC_REPORT_FILE = file;
+  const unhandled = [{ name: "Error", message: "x".repeat(900) + " TypeError" }];
+  new VitestReporter().onTestRunEnd([testModule], unhandled);
+  delete process.env.NC_REPORT_FILE;
+  const lines = (await readFile(file, "utf8")).trim().split("\n").map((line) => JSON.parse(line));
+  assert.deepEqual(lines.map((line) => [line.name, line.ok, line.skipped, line.todo, line.failureType]), [
+    ["s > passes", true, false, false, null],
+    ["skips", true, true, false, null],
+    ["later", true, true, true, null],
+    ["fails", false, false, false, "testCodeFailure"],
+    ["hangs", false, false, false, "unfinished"],
+    ["night-customs: error outside a test", false, false, false, "moduleError"],
+    ["night-customs: error outside a test", false, false, false, "moduleError"],
+    ["night-customs: unhandled error", false, false, false, "unhandledError"],
+  ]);
+  assert.deepEqual([lines[3].hasExpected, lines[3].hasActual, lines[3].expected, lines[3].actual], [true, true, "a", "2"]);
+  assert.ok(lines.at(-1).message.length <= 500);
+  assert.ok(lines.at(-1).message.endsWith("TypeError"));
+  new VitestReporter().onTestRunEnd([], []);
 });
 
 test("the reporter keeps leaves and a parent's own failures", async () => {

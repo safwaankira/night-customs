@@ -1,0 +1,84 @@
+{
+  "toss/es-toolkit": {
+    "kind": "vitest",
+    "cwd": ".",
+    "command": ["yarn", "vitest", "run"],
+    "args": [],
+    "exhibitDir": "src",
+    "exhibitFile": "night-customs-exhibit.spec.js",
+    "public": [
+      "src/index.ts", "src/*/index.ts", "src/array/*.ts", "src/bigint/*.ts", "src/error/*.ts", "src/function/*.ts",
+      "src/iterator/*.ts", "src/map/*.ts", "src/math/*.ts", "src/object/*.ts", "src/predicate/*.ts", "src/promise/*.ts",
+      "src/set/*.ts", "src/string/*.ts", "src/util/*.ts"
+    ],
+    "importHint": "From src, the main entry is \"./index.ts\" and one group is \"./array/index.ts\"."
+  },
+  "fabian-hiller/valibot": {
+    "kind": "vitest",
+    "cwd": "library",
+    "command": ["node_modules/.bin/vitest", "run"],
+    "args": [],
+    "exhibitDir": "library/src",
+    "exhibitFile": "night-customs-exhibit.test.js",
+    "public": ["library/src/index.ts"],
+    "importHint": "From library/src, import named functions from \"./index.ts\"."
+  },
+  "open-circle/valibot": {
+    "kind": "vitest",
+    "cwd": "library",
+    "command": ["node_modules/.bin/vitest", "run"],
+    "args": [],
+    "exhibitDir": "library/src",
+    "exhibitFile": "night-customs-exhibit.test.js",
+    "public": ["library/src/index.ts"],
+    "importHint": "From library/src, import named functions from \"./index.ts\"."
+  },
+  "colinhacks/zod": {
+    "kind": "vitest",
+    "cwd": ".",
+    "command": ["node_modules/.bin/vitest", "run"],
+    "args": [],
+    "exhibitDir": "packages/zod/src",
+    "exhibitFile": "night-customs-exhibit.test.js",
+    "public": [
+      "packages/zod/src/index.ts", "packages/zod/src/v3/index.ts", "packages/zod/src/v4/index.ts",
+      "packages/zod/src/v4/mini/index.ts", "packages/zod/src/v4/core/index.ts", "packages/zod/src/v4/locales/index.ts",
+      "packages/zod/src/locales/index.ts"
+    ],
+    "importHint": "From packages/zod/src, the main entry is \"./index.ts\" and v4 is \"./v4/index.ts\"."
+  },
+  "cheeriojs/cheerio": {
+    "kind": "vitest",
+    "cwd": ".",
+    "command": ["node_modules/.bin/vitest", "run"],
+    "args": [],
+    "exhibitDir": "src",
+    "exhibitFile": "night-customs-exhibit.spec.js",
+    "public": ["src/index.ts", "src/slim.ts", "src/utils.ts"],
+    "importHint": "From src, import from \"./index.ts\" or \"./slim.ts\"."
+  },
+  "honojs/hono": {
+    "kind": "vitest",
+    "cwd": ".",
+    "command": ["node_modules/.bin/vp", "test", "--run"],
+    "args": ["--project", "main"],
+    "exhibitDir": "src",
+    "exhibitFile": "night-customs-exhibit.test.js",
+    "public": [
+      "src/index.ts", "src/hono.ts", "src/hono-base.ts", "src/request.ts", "src/http-exception.ts", "src/client/index.ts",
+      "src/helper/*/index.ts", "src/middleware/*/index.ts", "src/router/*/index.ts", "src/utils/*.ts", "src/jsx/index.ts",
+      "src/validator/index.ts"
+    ],
+    "importHint": "From src, import { Hono } from \"./index.ts\"."
+  },
+  "markedjs/marked": {
+    "kind": "node-test",
+    "cwd": ".",
+    "command": ["node", "--test"],
+    "args": [],
+    "exhibitDir": "test/unit",
+    "exhibitFile": "night-customs-exhibit.test.js",
+    "public": ["lib/marked.esm.js"],
+    "importHint": "From test/unit, import from \"../../lib/marked.esm.js\"."
+  }
+}

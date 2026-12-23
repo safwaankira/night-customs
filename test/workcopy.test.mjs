@@ -12,7 +12,9 @@ let root;
 let fixture;
 
 // Every call gets a temp cache, so no test can touch the real one under work/.
-const unpackParcel = (target, work, options) => unpackWithDefaults(target, work, { cacheDir: join(root, "cache"), ...options });
+// The sandbox is reported present so that the results do not depend on the machine.
+const unpackParcel = (target, work, options) =>
+  unpackWithDefaults(target, work, { cacheDir: join(root, "cache"), canConfine: () => true, ...options });
 
 async function tree(name, files) {
   const dir = join(root, name);
@@ -261,6 +263,20 @@ test("the parcel's Node comes first on PATH for every step", async () => {
   assert.match(result.head.stdout, /fake-node/);
   assert.equal(result.nodeBin, join(binDir, "node"));
   assert.deepEqual(asked, ["22"]);
+});
+
+test("a real parcel is not even fetched without the OS sandbox; a fixture still runs", async () => {
+  const calls = [];
+  const options = { run: fakeRun(calls), canConfine: () => false };
+  const held = await unpackParcel(real, join(root, "n1"), options);
+  assert.deepEqual([held.ok, held.reason, calls.length], [false, "the OS sandbox is not available, so third-party code was not run", 0]);
+  assert.equal(held.cacheDir, null);
+  const allowed = await unpackParcel(real, join(root, "n2"), { ...options, requireConfinement: false });
+  assert.equal(allowed.ok, true, allowed.error);
+  assert.equal(allowed.cacheDir, join(root, "cache"));
+  const own = await unpackParcel(parcel(), join(root, "n3"), { canConfine: () => false });
+  assert.equal(own.ok, true, own.error);
+  assert.equal(typeof own.confined, "boolean");
 });
 
 test("a Node that is not installed holds the parcel before anything runs", async () => {

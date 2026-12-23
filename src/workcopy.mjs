@@ -1,7 +1,7 @@
 import { cp, mkdir, rm } from "node:fs/promises";
 import { basename, delimiter, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { confine as sandbox, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
+import { canConfine as sandboxAvailable, confine as sandbox, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
 import { nodeBinFor } from "./toolchain.mjs";
 
 const STEP_TIMEOUT_MS = 5 * 60 * 1000;
@@ -17,6 +17,7 @@ const SHELL_CHARS = /[;&|<>`$()\\'"*?{}[\]\n\r]/;
 const SCRIPTS_BACK_ON = /--no-ignore-scripts|ignore[-_]scripts[= ]["']?false|enable_?scripts[= ]["']?true/i;
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn"]);
 const UNOPENED = "could not open the parcel";
+const UNCONFINED = "the OS sandbox is not available, so third-party code was not run";
 
 /** Returns an argv array, or null when the command is missing or malformed. */
 function parseCommand(command) {
@@ -122,15 +123,21 @@ function cacheEnv(cacheDir) {
   };
 }
 
+/** The environment a parcel's own code runs in, for its test suite and for an exhibit alike. */
+export function parcelEnv({ home, binDir, cacheDir }) {
+  const path = [binDir, process.env.PATH].filter(Boolean).join(delimiter);
+  // pnpm 11 no longer reads npm_config_*, so it needs its own switch.
+  const switches = { PATH: path, YARN_ENABLE_SCRIPTS: "false", pnpm_config_ignore_scripts: "true" };
+  return scrubbedEnv(home, { ...switches, ...cacheEnv(cacheDir) });
+}
+
 async function runStep(step, dir, { home, binDir, cacheDir, run, confine }) {
   const [command, ...args] = step.argv;
   const install = step.name === "install";
   // Build and test run the PR's own code: writing the shared cache there would let one parcel poison another.
   const readWrite = install ? [dir, home, cacheDir] : [dir, home];
   const wrapped = confine(command, args, { readWrite, denyRead: secretDirs(), network: install });
-  const path = [binDir, process.env.PATH].filter(Boolean).join(delimiter);
-  // pnpm 11 no longer reads npm_config_*, so it needs its own switch.
-  const env = scrubbedEnv(home, { PATH: path, YARN_ENABLE_SCRIPTS: "false", pnpm_config_ignore_scripts: "true", ...cacheEnv(cacheDir) });
+  const env = parcelEnv({ home, binDir, cacheDir });
   const timeoutMs = install ? INSTALL_TIMEOUT_MS : STEP_TIMEOUT_MS;
   const result = await run(wrapped.command, wrapped.args, { cwd: dir, env, timeoutMs });
   return { ...result, confined: wrapped.confined };
@@ -179,6 +186,7 @@ async function inspectCopies(parcel, workDir, { run, resolveNode, cacheDir, conf
   if (!parcel.fixture || steps.some((step) => step.name === "install")) {
     context.cacheDir = resolve(cacheDir);
     await mkdir(context.cacheDir, { recursive: true });
+    outcome.cacheDir = context.cacheDir;
   }
   await prepare(parcel, paths, run);
   const { diff, capped } = await diffCopies(workDir, paths.home, run);
@@ -194,9 +202,13 @@ async function inspectCopies(parcel, workDir, { run, resolveNode, cacheDir, conf
 
 export async function unpackParcel(parcel, workDir, options = {}) {
   const { run = runProcess, resolveNode = nodeBinFor, cacheDir = DEFAULT_CACHE_DIR, confine = sandbox } = options;
+  const { requireConfinement = !parcel.fixture, canConfine = sandboxAvailable } = options;
   const outcome = {
     ok: false, reason: null, baseDir: null, headDir: null, diff: "", base: null, head: null, confined: false, nodeBin: null,
+    cacheDir: null,
   };
+  // Not even fetched: nothing of a stranger's is wanted on a machine that cannot hold it.
+  if (requireConfinement && !canConfine()) return { ...outcome, reason: UNCONFINED };
   try {
     outcome.reason = await inspectCopies(parcel, resolve(workDir), { run, resolveNode, cacheDir, confine }, outcome);
     outcome.ok = outcome.reason === null;
