@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "mergeConfig no longer concatenates arrays present in both defaults and overrides; the override array replaces the default array.",
+  "before": "mergeConfig({tags:[\"a\",\"b\"]}, {tags:[\"c\"]}).tags is [\"a\",\"b\",\"c\"].",
+  "after": "The same call returns tags equal to [\"c\"]."
+}
