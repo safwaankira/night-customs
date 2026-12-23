@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -60,6 +60,25 @@ test("a failed step, a failed head and a thrown error each fail with an indented
   assert.equal(await thrown.code, 1);
   assert.deepEqual(thrown.lines.slice(0, 2), ["FAIL o/a a-1 step=none exit=none 0.0s", "    no room at ~/x"]);
   assert.deepEqual(readdirSync(join(thrown.root, "work")), []);
+});
+
+test("old folders from killed runs are cleared at start, and a failed clear only prints a line", async (t) => {
+  const root = mkdtempSync(join(tmpdir(), "nc-opencheck-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const stale = join(root, "work", "opencheck-a1B2c3");
+  mkdirSync(stale, { recursive: true });
+  const old = new Date(Date.now() - 2 * 3_600_000);
+  utimesSync(stale, old, old);
+  const lines = [];
+  const options = {
+    root, load: async () => ({ parcels: [parcels[0]], rejected: [] }), unpack: async () => good,
+    canConfine: () => true, free: async () => 6 * GB, print: (line) => lines.push(line),
+  };
+  assert.equal(await main(options), 0);
+  assert.equal(existsSync(stale), false);
+  assert.deepEqual(lines, ["PASS o/a a-1 step=test exit=0 0.0s"]);
+  assert.equal(await main({ ...options, sweep: async () => { throw new Error("denied"); } }), 0);
+  assert.ok(lines.includes("opencheck could not clear old work folders: denied"));
 });
 
 test("it stops without a sandbox, without room, without parcels or without a manifest", async (t) => {

@@ -170,7 +170,7 @@ async function trimCache(ctx) {
 async function sweepStart(ctx) {
   try {
     const { failed = [] } = (await ctx.housekeeping.sweepLeftovers({
-      shiftsDir: ctx.options.runsDir, tmpDir: tmpdir(), keepUnstamped: ctx.options.shiftId,
+      shiftsDir: ctx.options.runsDir, tmpDir: tmpdir(), workDir: join(ctx.rootDir, "work"), keepUnstamped: ctx.options.shiftId,
     })) ?? {};
     for (const { path, reason } of failed) incident(ctx, "sweep", `${path}: ${reason}`);
   } catch (error) {

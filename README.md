@@ -18,7 +18,7 @@ A parcel is one merged, AI-co-authored PR.
 
 | Step | Who | Sees | Hands on |
 | --- | --- | --- | --- |
-| Unpack | code, [workcopy](src/workcopy.mjs) | the repo before and after the PR | two copies whose own tests pass |
+| Unpack | code, [workcopy](src/workcopy.mjs) | the repo before and after the PR | two copies; the one before the PR must pass its own tests |
 | Desk Officer | Omega agent, [desk](src/desk.mjs) | title and description only | what the PR declares |
 | Inspector | Tirion, supervised by Omega, [inspect](src/inspect.mjs) | both copies, the diff, the declared list | one test (the exhibit) and a claim, or nothing |
 | Scales | code, [scales](src/scales.mjs) | the exhibit | 5/5 passes before and 5/5 assertion failures after, in the repo's own test runner, or void |

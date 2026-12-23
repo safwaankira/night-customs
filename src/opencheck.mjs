@@ -2,7 +2,7 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { freeBytes } from "./housekeeping.mjs";
+import { freeBytes, sweepWork } from "./housekeeping.mjs";
 import { loadManifest } from "./manifest.mjs";
 import { canConfine as sandboxAvailable } from "./process.mjs";
 import { scrub } from "./scrub.mjs";
@@ -65,9 +65,19 @@ async function checkAll(parcels, deps) {
   return failed > 0 ? 1 : 0;
 }
 
+/** A failed clear only prints a line: the parcels can still be checked. */
+async function clearOldWork(sweep, workDir, print) {
+  try {
+    const { failed } = await sweep({ workDir });
+    for (const { path, reason } of failed) print(`opencheck could not clear ${path}: ${reason}`);
+  } catch (error) {
+    print(`opencheck could not clear old work folders: ${scrub(error.message)}`);
+  }
+}
+
 export async function main(options) {
   const {
-    root = ROOT, load = loadManifest, unpack = unpackParcel, canConfine = sandboxAvailable, free = freeBytes,
+    root = ROOT, load = loadManifest, unpack = unpackParcel, canConfine = sandboxAvailable, free = freeBytes, sweep = sweepWork,
     now = () => performance.now(), print = console.log,
   } = options ?? {};
   if (!canConfine()) {
@@ -83,6 +93,7 @@ export async function main(options) {
     }
     const workDir = resolve(root, "work");
     await mkdir(workDir, { recursive: true });
+    await clearOldWork(sweep, workDir, print);
     const code = await checkAll(firstPerRepo(parcels), { workDir, unpack, canConfine, free, now, print });
     return rejected.length > 0 ? 1 : code;
   } catch (error) {

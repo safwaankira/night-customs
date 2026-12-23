@@ -59,6 +59,24 @@ test("a failing head is recorded, not fatal; no overlay means an empty diff", as
   assert.equal(same.diff, "");
 });
 
+test("an after copy whose install or build fails is not opened", async () => {
+  const base = await tree("gate-base", {
+    "v.mjs": "export const v = 1;\n",
+    "v.test.mjs": passing,
+    "check.mjs": "import { existsSync } from 'node:fs';\nprocess.exitCode = existsSync('broken.flag') ? 1 : 0;\n",
+  });
+  const overlay = await tree("gate-overlay", { "broken.flag": "x" });
+  const gated = { id: "g", fixture: { base, overlay }, testCommand: ["node", "--test"] };
+  const build = await unpackParcel({ ...gated, buildCommand: ["node", "check.mjs"] }, join(root, "g1"));
+  assert.deepEqual([build.ok, build.reason], [false, "could not open the parcel: build step of the after copy ended with exit 1"]);
+  assert.deepEqual(build.failure, { side: "after", step: "build", code: 1, timedOut: false, tail: "" });
+  const install = await unpackParcel({ ...gated, installCommand: ["node", "check.mjs"] }, join(root, "g2"));
+  assert.deepEqual([install.ok, install.reason], [false, "could not open the parcel: install step of the after copy ended with exit 1"]);
+  assert.equal(install.failure.side, "after");
+  const clean = await unpackParcel({ ...gated, fixture: { base, overlay: null }, buildCommand: ["node", "check.mjs"] }, join(root, "g3"));
+  assert.equal(clean.ok, true, JSON.stringify(clean));
+});
+
 test("a base that does not pass is not opened", async () => {
   const result = await unpackParcel(parcel({ buildCommand: ["node", "-e", "process.exit(1)"] }), join(root, "w4"));
   const reason = "could not open the parcel: build step of the before copy ended with exit 1";

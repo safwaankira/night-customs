@@ -12,6 +12,8 @@ const FLOOR_BYTES = 3 * GB;
 const PAUSE_MS = 5 * 60_000;
 const STALE_MS = 3_600_000;
 const TEMP_DIR = /^nc-(?:scales|ask|unplug)-/;
+// Work folders a killed opencheck or unplug run leaves behind; the cache and publish-* stay out of this.
+const WORK_DIR = /^(?:opencheck|unplug)-[A-Za-z0-9]{6}$/;
 
 async function statOrNull(fs, path) {
   try {
@@ -75,10 +77,11 @@ async function sweepShift(fs, shiftDir, keepUnstamped, result) {
   }
 }
 
-async function sweepTemp(fs, tmpDir, time, result) {
-  for (const name of await namesIn(fs, tmpDir)) {
-    if (!TEMP_DIR.test(name)) continue;
-    const path = join(tmpDir, name);
+/** Removes real folders in `dir` whose whole name matches `pattern` and that have not changed for STALE_MS. */
+async function sweepStale(fs, dir, pattern, time, result) {
+  for (const name of await namesIn(fs, dir)) {
+    if (!pattern.test(name)) continue;
+    const path = join(dir, name);
     try {
       const stat = await statOrNull(fs, path);
       if (!stat?.isDirectory() || !(time - stat.mtimeMs > STALE_MS)) continue;
@@ -90,14 +93,23 @@ async function sweepTemp(fs, tmpDir, time, result) {
   }
 }
 
-/** At start: clears what earlier shifts left. `keepUnstamped` is the id or folder of a shift being resumed. */
-export async function sweepLeftovers({ shiftsDir, tmpDir, now = Date.now, keepUnstamped, fs = REAL_FS }) {
+/** At start: clears what earlier shifts left. `keepUnstamped` is the id or folder of a shift being resumed; `workDir` also gets its killed-run folders cleared. */
+export async function sweepLeftovers({ shiftsDir, tmpDir, workDir, now = Date.now, keepUnstamped, fs = REAL_FS }) {
   const result = { removed: [], failed: [] };
   const kept = keepUnstamped ? basename(keepUnstamped) : null;
+  const time = Number(now());
   for (const shift of await namesIn(fs, shiftsDir)) {
     await sweepShift(fs, join(shiftsDir, shift), shift === kept, result);
   }
-  await sweepTemp(fs, tmpDir, Number(now()), result);
+  await sweepStale(fs, tmpDir, TEMP_DIR, time, result);
+  if (workDir) await sweepStale(fs, workDir, WORK_DIR, time, result);
+  return result;
+}
+
+/** Clears the stale opencheck and unplug folders in `workDir`; the cache, publish-* folders, files and links stay. */
+export async function sweepWork({ workDir, now = Date.now, fs = REAL_FS }) {
+  const result = { removed: [], failed: [] };
+  await sweepStale(fs, workDir, WORK_DIR, Number(now()), result);
   return result;
 }
 

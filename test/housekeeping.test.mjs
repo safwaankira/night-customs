@@ -4,7 +4,7 @@ import * as fsp from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { freeBytes, guardDisk, pruneCache, sweepLeftovers, sweepRun } from "../src/housekeeping.mjs";
+import { freeBytes, guardDisk, pruneCache, sweepLeftovers, sweepRun, sweepWork } from "../src/housekeeping.mjs";
 
 const GB = 1024 ** 3;
 const HOUR = 3_600_000;
@@ -162,4 +162,39 @@ test("guardDisk prunes the cache before giving up, and survives a failed prune",
   const broken = guard([2 * GB], { cacheDir: dir, fs });
   assert.equal(await broken.run, "stop");
   assert.match(broken.logged[0], /could not prune/);
+});
+
+test("sweepLeftovers clears stale opencheck and unplug folders in work, and nothing else there", async (t) => {
+  const root = await temp(t);
+  const workDir = join(root, "work");
+  const time = Date.now();
+  const old = new Date(time - 2 * HOUR);
+  for (const name of ["opencheck-a1B2c3", "unplug-XYZ789", "cache", "publish-2026-01-01", "opencheck-abc12", "unplug-abc1234"]) {
+    await mkdir(join(workDir, name), { recursive: true });
+    await utimes(join(workDir, name), old, old);
+  }
+  await mkdir(join(workDir, "opencheck-fresh1"), { recursive: true });
+  await put(join(workDir, "unplug-fil001"), "x");
+  await utimes(join(workDir, "unplug-fil001"), old, old);
+  await put(join(root, "victim", "f"));
+  await symlink(join(root, "victim"), join(workDir, "unplug-abcdef"));
+
+  const result = await sweepLeftovers({ shiftsDir: join(root, "runs"), tmpDir: join(root, "tmp"), workDir, now: () => time });
+  assert.deepEqual(result.failed, []);
+  assert.deepEqual(result.removed.sort(), [join(workDir, "opencheck-a1B2c3"), join(workDir, "unplug-XYZ789")]);
+  assert.deepEqual((await readdir(workDir)).sort(), [
+    "cache", "opencheck-abc12", "opencheck-fresh1", "publish-2026-01-01", "unplug-abc1234", "unplug-abcdef", "unplug-fil001",
+  ]);
+  assert.ok(await exists(join(root, "victim", "f")));
+});
+
+test("sweepWork reports a folder it cannot delete and carries on", async (t) => {
+  const workDir = await temp(t);
+  await mkdir(join(workDir, "unplug-aaaaaa"));
+  await mkdir(join(workDir, "opencheck-bbbbbb"));
+  const fs = { ...fsp, rm: async () => { throw new Error("busy"); } };
+  const result = await sweepWork({ workDir, now: () => Date.now() + 2 * HOUR, fs });
+  assert.deepEqual(result.failed.map((item) => item.reason), ["busy", "busy"]);
+  assert.deepEqual(result.removed, []);
+  assert.deepEqual(await sweepWork({ workDir: join(workDir, "absent") }), { removed: [], failed: [] });
 });

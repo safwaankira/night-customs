@@ -220,6 +220,11 @@ async function inspectCopies(parcel, workDir, { run, resolveNode, cacheDir, conf
   }
   outcome.head = await runSuite(steps, paths.headDir, context);
   outcome.confined &&= outcome.head.confined;
+  // A PR whose install or build breaks is not opened; its tests failing is still the finding.
+  if (!outcome.head.ok && outcome.head.step !== "test") {
+    outcome.failure = failureOf("after", outcome.head.step, outcome.head);
+    return reasonFor(outcome.failure);
+  }
   return null;
 }
 
