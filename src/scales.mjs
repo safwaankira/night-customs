@@ -7,6 +7,11 @@ import { confine, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
 
 const EXHIBIT_FILE = "night-customs-exhibit.test.mjs";
 const REPORTER = fileURLToPath(new URL("exhibit-reporter.mjs", import.meta.url));
+// Real parcels are TypeScript. node:test hands these on to the process that runs the exhibit.
+const TYPESCRIPT_FLAGS = [
+  "--import", fileURLToPath(new URL("ts-resolver.mjs", import.meta.url)),
+  "--experimental-transform-types", "--disable-warning=ExperimentalWarning",
+];
 
 function parseReport(stdout) {
   try {
@@ -30,7 +35,7 @@ function classify(result, tests) {
 }
 
 async function runOnce(dir, home, { timeoutMs, run }) {
-  const args = ["--test", `--test-reporter=${REPORTER}`, EXHIBIT_FILE];
+  const args = [...TYPESCRIPT_FLAGS, "--test", `--test-reporter=${REPORTER}`, EXHIBIT_FILE];
   const wrapped = confine(process.execPath, args, { readWrite: [dir, home], denyRead: secretDirs() });
   const result = await run(wrapped.command, wrapped.args, { cwd: dir, env: scrubbedEnv(home), timeoutMs });
   const tests = parseReport(result.stdout);

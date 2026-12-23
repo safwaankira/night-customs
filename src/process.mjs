@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 const SANDBOX_EXEC = "/usr/bin/sandbox-exec";
 const PASSED_THROUGH = ["PATH", "LANG", "TMPDIR"];
 const ALWAYS_WRITABLE = ["/private/tmp", "/private/var/folders", "/dev"];
-const SECRET_PATHS = [".ssh", ".aws", ".gnupg", ".config", ".netrc", ".npmrc", ".git-credentials", ".docker", ".tirion", "Library/Keychains"];
+const SECRET_PATHS = [".ssh", ".aws", ".gnupg", ".config", ".netrc", ".npmrc", ".git-credentials", ".docker", ".tirion", "Library/Keychains", ".claude"];
 const DRAIN_MS = 500;
 
 /** An allowlist, so a credential added to the parent env later cannot leak by default. */
