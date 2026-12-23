@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { appealsAgentSpec, appealsInput, judgeAppeal } from "../src/appeals.mjs";
+import { appealsAgentSpec, appealsInput, combineAppeals, judgeAppeal, tooShortToJudge } from "../src/appeals.mjs";
 import { sha256 } from "../src/json-reply.mjs";
 
 const pr = { title: "Cap the page size", body: "Pages are now capped at 50 items.\r\nAlso returns totalPages." };
-const say = (verdict, quote, reason = "because") => JSON.stringify({ verdict, quote, reason });
+const say = (verdict, quote, reason = "because", ownTestsExpectIt = false) =>
+  JSON.stringify({ verdict, quote, reason, ownTestsExpectIt });
 
 test("appeals spec", () => {
   const spec = appealsAgentSpec("m");
@@ -41,20 +42,54 @@ test("a verified quote stands, from title or body, across CRLF", () => {
 
 test("an unverifiable quote becomes unsure", () => {
   const quotes = ["", "capped at", "pages are now capped at 50", "Pages are now capped at 100", "page sizePages are", "            "];
-  for (const verdict of ["declared", "undeclared"]) {
-    for (const quote of quotes) {
-      const result = judgeAppeal(say(verdict, quote), pr);
-      assert.equal(result.verdict, "unsure", `${verdict} ${quote}`);
-      assert.equal(result.quote, "");
-    }
+  for (const quote of quotes) {
+    const declared = judgeAppeal(say("declared", quote), pr);
+    assert.deepEqual([declared.verdict, declared.quote], ["unsure", ""], quote);
+    const undeclared = judgeAppeal(say("undeclared", quote), pr);
+    assert.deepEqual([undeclared.verdict, undeclared.quote], ["undeclared", ""], quote);
   }
 });
 
-test("an empty quote is allowed only for undeclared with effectively no PR text", () => {
-  const empty = { title: "wip", body: null };
-  assert.equal(judgeAppeal(say("undeclared", ""), empty).verdict, "undeclared");
-  assert.equal(judgeAppeal(say("declared", ""), empty).verdict, "unsure");
-  assert.equal(judgeAppeal(say("undeclared", "made up sentence here"), empty).verdict, "unsure");
+test("a short description or the PR's own tests make the answer unsure", () => {
+  const short = { title: "wip", body: null };
+  assert.equal(judgeAppeal(say("undeclared", ""), short).reason, "the description is too short to judge");
+  assert.equal(judgeAppeal("junk", short).verdict, "unsure");
+  for (const verdict of ["declared", "undeclared"]) {
+    const result = judgeAppeal(say(verdict, "Cap the page size", "r", true), pr);
+    assert.deepEqual([result.verdict, result.reason], ["unsure", "the PR's own tests expect the new behaviour"]);
+  }
+});
+
+test("noise does not count towards a description", () => {
+  const noise = "<!-- a long template comment that says nothing at all -->\n- [x] https://example.com/a/very/long/path/to/somewhere\n"
+    + "closes #12, fixes org/repo#3 **##**\n<!-- <!-- never closed, and long enough to count if kept";
+  assert.equal(tooShortToJudge({ title: "Fix", body: noise }), true);
+  assert.equal(tooShortToJudge({ title: "x".repeat(39), body: "" }), true);
+  assert.equal(tooShortToJudge({ title: "x".repeat(40) }), false);
+  assert.equal(tooShortToJudge(pr), false);
+});
+
+test("two readings get the same facts in another order, with the test changes capped", () => {
+  const facts = { ...pr, claim: {}, exhibitSource: "e", testDiff: `${"t".repeat(20000)}OVERFLOW` };
+  const [first, second] = [1, 2].map((reading) => appealsInput({ ...facts, reading }));
+  assert.ok(!first.includes("OVERFLOW") && first.includes("cut off"));
+  assert.match(second, /best case that the change WAS declared/);
+  assert.doesNotMatch(first, /best case/);
+  assert.ok(first.indexOf("<<<UNTRUSTED PR TITLE") < first.indexOf("<<<UNTRUSTED EXHIBIT"));
+  assert.ok(second.indexOf("<<<UNTRUSTED PR TITLE") > second.indexOf("<<<UNTRUSTED EXHIBIT"));
+  const blocks = (text) => text.split("\n\n").slice(2).sort();
+  assert.deepEqual(blocks(first), blocks(second));
+});
+
+test("only two agreeing readings give a verdict", () => {
+  const of = (verdict, reason = "r") => ({ verdict, quote: "", reason });
+  assert.equal(combineAppeals([of("undeclared"), of("undeclared")]).verdict, "undeclared");
+  assert.equal(combineAppeals([of("declared"), of("declared")]).verdict, "declared");
+  assert.equal(combineAppeals([of("declared"), of("undeclared")]).reason, "the two readings disagree");
+  assert.equal(combineAppeals([of("undeclared"), of("unsure", "vague")]).reason, "vague");
+  for (const few of [undefined, [], [of("undeclared")], [of("declared"), of("declared"), of("declared")]]) {
+    assert.equal(combineAppeals(few).verdict, "unsure");
+  }
 });
 
 test("unsure keeps only a verified quote", () => {
@@ -66,6 +101,7 @@ test("malformed replies are unsure", () => {
   const bad = [
     "declared", say("yes", "Cap the page size"), '{"verdict":"declared","quote":"Cap the page size"}',
     '{"verdict":"declared","quote":1,"reason":"r"}', '{"verdict":"declared","quote":"q","reason":"r","x":1}',
+    '{"verdict":"undeclared","quote":"","reason":"r","ownTestsExpectIt":"no"}',
   ];
   for (const text of bad) assert.equal(judgeAppeal(text, pr).verdict, "unsure", text);
 });

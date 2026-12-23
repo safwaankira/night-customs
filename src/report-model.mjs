@@ -1,3 +1,5 @@
+import { neutralClaim, neutralSentences, withoutMentions } from "./neutral.mjs";
+
 const OUTCOMES = new Set(["SEIZED", "HELD", "GREEN CHANNEL", "DECLARED"]);
 const GREEN = "GREEN CHANNEL";
 const GITHUB = "https://github.com/";
@@ -9,6 +11,8 @@ export const COPY = {
   recorded: "RECORDED REPLIES: the agents did not run live. These are replayed answers.",
   needs: "What needs you",
   noNeeds: "Nothing needs you this morning. Drink the coffee anyway.",
+  openQuestions: "These are open questions for a maintainer, not verdicts on anyone's work.",
+  seized: "Behaviour change the description doesn't mention",
   wrong: "What went wrong tonight",
   noWrong: "Nothing went wrong that we noticed.",
   rest: "Everything else",
@@ -29,13 +33,24 @@ export const money = (value) => (Number.isFinite(value) ? `$${value.toFixed(2)}`
 
 export function seizureFields(parcel) {
   return [
-    ["Goods found (changed behaviour)", parcel.claim?.changedBehaviour || "not recorded"],
+    ["Changed behaviour", parcel.claim?.changedBehaviour || "not recorded"],
     ["Before", parcel.claim?.before || "not recorded"],
     ["After", parcel.claim?.after || "not recorded"],
-    ["What the traveller declared", parcel.quote || "nothing"],
+    ["What the description says", parcel.quote || "nothing on this"],
     ["Proof", `${parcel.exhibitFile}: 5/5 pass on base, 5/5 fail on head`],
   ];
 }
+
+export const declaredFields = (parcel) => [
+  ["Changed behaviour", parcel.claim?.changedBehaviour || "not recorded"],
+  ["What the description says", parcel.quote || "not recorded"],
+];
+
+export const parcelFields = (parcel) => [
+  ["Parcel", parcel.id],
+  ["Repository", parcel.repo || "not recorded"],
+  ...(typeof parcel.licence === "string" && parcel.licence ? [["Licence", parcel.licence]] : []),
+];
 
 export function costFields({ totalUsd, capUsd, source }) {
   return [
@@ -50,8 +65,17 @@ export const resumedText = ({ id, reused }) =>
 
 export const restartText = (count) => `Restarts: ${count}.`;
 
-export const controlLabel = (item) =>
-  `Control (${item.control}), judged ${item.correct ? "correctly" : "wrongly"}`;
+const WAITING = "proven, waiting for an x-ray";
+
+export function controlLabel(item) {
+  const judged = item.correct ? "judged correctly" : "judged wrongly";
+  return `Control (${item.control}), ${item.waiting ? WAITING : judged}`;
+}
+
+export function controlSummary({ correct, waiting, total }) {
+  const judged = `${correct} of ${total} controls judged correctly.`;
+  return waiting > 0 ? `${judged} ${waiting} ${WAITING}.` : judged;
+}
 
 const plural = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
@@ -86,7 +110,7 @@ function newState() {
   };
 }
 
-const note = (state, text) => state.wrong.push(text);
+const note = (state, text) => state.wrong.push(withoutMentions(text));
 
 function recordStamp(state, data, replaces) {
   const { id, pass } = data;
@@ -169,10 +193,24 @@ function controlItem(state, stamp) {
   const control = state.controls.get(stamp.id);
   const seizedEmpty = control === "empty" && stamp.outcome === "SEIZED";
   const correct = stamp.controlCorrect === true && !seizedEmpty;
-  if (!correct) {
+  const waiting = !correct && control === "planted" && stamp.outcome === "HELD"
+    && String(stamp.reason).startsWith("x-ray:");
+  if (!correct && !waiting) {
     note(state, `Control ${stamp.id} (${control}) was judged wrongly: stamped ${stamp.outcome}.`);
   }
-  return { ...stamp, control, correct };
+  return { ...neutralStamp(stamp), control, correct, waiting };
+}
+
+// Titles and quotes are the PR's own words, so they are only stripped of mentions, never rewritten.
+function neutralStamp(stamp) {
+  const reason = stamp.reason && (neutralSentences(withoutMentions(stamp.reason)) || "see events.jsonl");
+  return {
+    ...stamp,
+    title: withoutMentions(stamp.title),
+    quote: withoutMentions(stamp.quote),
+    claim: neutralClaim(stamp.claim),
+    reason,
+  };
 }
 
 function sortParcels(state) {
@@ -184,7 +222,7 @@ function sortParcels(state) {
     }
     const parcel = judge(state, stamp);
     const pile = { SEIZED: piles.seized, HELD: piles.held }[parcel.outcome] ?? piles.rest;
-    pile.push(parcel);
+    pile.push(neutralStamp(parcel));
   }
   return piles;
 }
@@ -238,6 +276,7 @@ export function buildReportModel(events, chain) {
     rest,
     controls: {
       correct: controls.filter((item) => item.correct).length,
+      waiting: controls.filter((item) => item.waiting).length,
       total: controls.length,
       items: controls,
     },

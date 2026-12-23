@@ -80,6 +80,33 @@ test("uses a supplied empty directory", async (t) => {
   assert.equal(existsSync(dir), true);
 });
 
+const offered = [{ name: "read_xray", description: "Reads the x-ray.", inputSchema: { type: "object" } }];
+
+test("tool calls go through the text door and results come back with their tool name", async () => {
+  const prompts = [];
+  const replies = ['{"tool":"read_xray","arguments":{}}', '{"tool":"rm","arguments":{}}', '{"action":"clean"}'];
+  const tirion = { model: "m", call: async ({ prompt }) => { prompts.push(prompt); return { ok: true, text: replies.shift() }; } };
+  const provider = createTirionProvider({ tirion });
+  const first = await provider.generate(request("go", { tools: offered }));
+  assert.deepEqual([first.content, first.toolCalls], ["", [{ id: "call-1", name: "read_xray", arguments: {} }]]);
+  assert.match(prompts[0], /read_xray: Reads the x-ray\.\n {2}inputSchema: \{"type":"object"\}[\s\S]*nothing else/);
+  const messages = [
+    { role: "assistant", content: "", toolCalls: first.toolCalls },
+    { role: "tool", name: "read_xray", toolCallId: "call-1", content: '{"status":"clean"}' },
+  ];
+  await assert.rejects(provider.generate(request("x", { messages, tools: offered })), /unknown tool: rm/);
+  assert.match(prompts[1], /## assistant\n\{"tool":"read_xray"[\s\S]*## tool read_xray\n[\s\S]*"status":"clean"/);
+  const last = await provider.generate(request("x", { tools: offered }));
+  assert.deepEqual([last.content, last.toolCalls], ['{"action":"clean"}', []]);
+});
+
+test("a recorded tool object becomes a call only for an offered tool", async () => {
+  const reply = { tool: "read_xray", arguments: {} };
+  const provider = createRecordedProvider({ replies: { "desk-officer": reply } });
+  assert.equal((await provider.generate(request("x", { tools: offered }))).toolCalls[0].name, "read_xray");
+  await assert.rejects(provider.generate(request("x")), /unknown tool/);
+});
+
 test("recorded replies drive runAgent in order and are marked recorded", async () => {
   const provider = createRecordedProvider({ replies: { "desk-officer": ["one", "two"] } });
   const ask = () => runAgent(spec(provider.id), "go", { providers: [provider] });

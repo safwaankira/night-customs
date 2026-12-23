@@ -1,8 +1,11 @@
 import {
   COPY,
   controlLabel,
+  controlSummary,
   costFields,
+  declaredFields,
   githubUrl,
+  parcelFields,
   restartText,
   resumedText,
   seizureFields,
@@ -64,23 +67,17 @@ function link(url) {
 function notice(parcel, kind, body) {
   return `<article class="notice">${stamp(parcel.outcome)}
 <h3>${escapeHtml(kind)}: ${escapeHtml(parcel.title || parcel.id)}</h3>
-${boxes([["Parcel", parcel.id], ["Repository", parcel.repo || "not recorded"]])}
+${boxes(parcelFields(parcel))}
 ${body}${link(parcel.url)}</article>`;
 }
 
-const seizedNotice = (parcel) => notice(parcel, "Seizure notice", boxes(seizureFields(parcel)));
+const seizedNotice = (parcel) => notice(parcel, COPY.seized, boxes(seizureFields(parcel)));
 
 const heldNotice = (parcel) =>
   notice(parcel, "Held", boxes([["Reason", parcel.reason || "no reason recorded"]]));
 
 function restNotice(parcel) {
-  if (parcel.outcome === "DECLARED") {
-    const fields = [
-      ["Goods declared", parcel.claim?.changedBehaviour || "not recorded"],
-      ["What the traveller declared", parcel.quote || "not recorded"],
-    ];
-    return notice(parcel, "Declared", boxes(fields));
-  }
+  if (parcel.outcome === "DECLARED") return notice(parcel, "Declared", boxes(declaredFields(parcel)));
   return notice(parcel, "Passed", "<p>nothing found</p>");
 }
 
@@ -98,11 +95,11 @@ function sections(model) {
   const needs = [...seized.map(seizedNotice), ...held.map(heldNotice)];
   const wrongBody = wrong.length > 0 ? `<ul>${bullets(wrong)}</ul>` : `<p>${COPY.noWrong}</p>`;
   const controlBody = `<p>${COPY.controlsNote}</p>
-<p>${controls.correct} of ${controls.total} controls judged correctly.</p>
+<p>${controlSummary(controls)}</p>
 ${orElse(controls.items.map(controlNotice), COPY.noControls)}`;
   const restartBody = `<p>${restartText(restarts.count)}</p><ul>${bullets(restarts.resumed.map(resumedText))}</ul>`;
   return [
-    section("needs", COPY.needs, orElse(needs, COPY.noNeeds)),
+    section("needs", COPY.needs, `<p>${escapeHtml(COPY.openQuestions)}</p>\n${orElse(needs, COPY.noNeeds)}`),
     section("wrong", COPY.wrong, wrongBody),
     section("rest", COPY.rest, orElse(rest.map(restNotice), COPY.noRest)),
     section("controls", COPY.controls, controlBody),

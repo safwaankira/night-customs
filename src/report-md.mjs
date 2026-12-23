@@ -1,8 +1,11 @@
 import {
   COPY,
   controlLabel,
+  controlSummary,
   costFields,
+  declaredFields,
   githubUrl,
+  parcelFields,
   restartText,
   resumedText,
   seizureFields,
@@ -37,23 +40,18 @@ function notice(parcel, kind, fields) {
     "",
     `**${escapeMd(parcel.outcome)}**`,
     "",
-    ...fieldLines([["Parcel", parcel.id], ["Repository", parcel.repo || "not recorded"], ...fields]),
+    ...fieldLines([...parcelFields(parcel), ...fields]),
     link(parcel.url),
   ].join("\n");
 }
 
-const seizedNotice = (parcel) => notice(parcel, "Seizure notice", seizureFields(parcel));
+const seizedNotice = (parcel) => notice(parcel, COPY.seized, seizureFields(parcel));
 
 const heldNotice = (parcel) =>
   notice(parcel, "Held", [["Reason", parcel.reason || "no reason recorded"]]);
 
 function restNotice(parcel) {
-  if (parcel.outcome === "DECLARED") {
-    return notice(parcel, "Declared", [
-      ["Goods declared", parcel.claim?.changedBehaviour || "not recorded"],
-      ["What the traveller declared", parcel.quote || "not recorded"],
-    ]);
-  }
+  if (parcel.outcome === "DECLARED") return notice(parcel, "Declared", declaredFields(parcel));
   return notice(parcel, "Passed", [["Result", "nothing found"]]);
 }
 
@@ -70,7 +68,7 @@ export function renderMarkdown(model) {
   const needs = [...seized.map(seizedNotice), ...held.map(heldNotice)];
   const controlBody = [
     COPY.controlsNote,
-    `${controls.correct} of ${controls.total} controls judged correctly.`,
+    controlSummary(controls),
     orElse(controls.items.map(controlNotice), COPY.noControls),
   ].join("\n\n");
   const restartBody = [restartText(restarts.count), bullets(restarts.resumed.map(resumedText))];
@@ -85,7 +83,7 @@ export function renderMarkdown(model) {
     meta.recorded ? `> **${COPY.recorded}**` : "",
     header,
     `**${escapeMd(model.verdict)}**`,
-    section(COPY.needs, orElse(needs, COPY.noNeeds)),
+    section(COPY.needs, `${COPY.openQuestions}\n\n${orElse(needs, COPY.noNeeds)}`),
     section(COPY.wrong, wrong.length > 0 ? bullets(wrong) : COPY.noWrong),
     section(COPY.rest, orElse(rest.map(restNotice), COPY.noRest)),
     section(COPY.controls, controlBody),

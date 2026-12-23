@@ -107,6 +107,40 @@ test("controls stay in their own section and out of the verdict", () => {
   assert.match(renderHtml(model), /Control \(empty\), judged correctly/);
 });
 
+test("a planted control held by the x-ray alone is waiting, not wrong", () => {
+  const planted = { control: "planted", controlCorrect: false };
+  const model = night(
+    stamped("k1", "HELD", { ...planted, reason: "x-ray: not-scanned" }),
+    stamped("k2", "HELD", { ...planted, reason: "the desk gave no readable answer" }),
+  );
+  assert.deepEqual([model.controls.correct, model.controls.waiting, model.controls.total], [0, 1, 2]);
+  assert.doesNotMatch(model.wrong.join(), /k1/);
+  assert.match(model.wrong.join(), /k2/);
+  for (const text of [renderHtml(model), renderMarkdown(model)]) {
+    assert.match(text, /1 proven, waiting for an x-ray\./);
+  }
+});
+
+test("real PRs are described neutrally, without mentions, with their licence", () => {
+  const model = night(
+    stamped("a", "SEIZED", {
+      title: "Thanks @alice",
+      licence: "MIT",
+      claim: { changedBehaviour: "introduces a bug", before: "Rounds up.", after: "Sloppy. Rounds down." },
+    }),
+    stamped("b", "HELD", { reason: "This is a mistake by @bob.", quote: "" }),
+  );
+  assert.equal(model.held[0].reason, "see events.jsonl");
+  for (const text of [renderHtml(model), renderMarkdown(model)]) {
+    assert.doesNotMatch(text, /@alice|@bob|introduces a bug|Sloppy|traveller/);
+    assert.match(text, /open questions for a maintainer, not verdicts/);
+    assert.match(text, /Behaviour change the description doesn/);
+    assert.match(text, /nothing on this/);
+    assert.match(text, /Licence.*MIT/);
+    assert.match(text, /Rounds down\./);
+  }
+});
+
 test("later passes replace a stamp unless they are green; restamps always do", () => {
   const model = night(
     stamped("a", "HELD"),
@@ -181,7 +215,7 @@ test("hostile values are escaped and only GitHub urls are linked", () => {
 test("both formats keep the section order, notices and form rules", () => {
   const model = buildReportModel(everything(), OK);
   const marks = [
-    "RECORDED REPLIES", model.verdict, "What needs you", "Seizure notice", "Held: Title b",
+    "RECORDED REPLIES", model.verdict, "What needs you", "Behaviour change the description doesn", "Held: Title b",
     "What went wrong tonight", "Everything else", ">Controls<", ">Cost<", ">Restarts<",
   ];
   const html = renderHtml(model);
