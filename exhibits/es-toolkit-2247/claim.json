@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "compat debounce now treats an options object that has a maxWait key set to undefined as having maxWait equal to wait, instead of having no maxWait.",
+  "before": "With wait 0 and { maxWait: undefined }, two back-to-back calls do not run the function synchronously; both return undefined.",
+  "after": "With the same input, the second call runs the function synchronously with its argument and returns its result."
+}
