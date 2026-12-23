@@ -2,6 +2,7 @@ import { cp, mkdir, rm } from "node:fs/promises";
 import { basename, delimiter, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canConfine as sandboxAvailable, confine as sandbox, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
+import { outputTail, scrub } from "./scrub.mjs";
 import { nodeBinFor } from "./toolchain.mjs";
 
 const STEP_TIMEOUT_MS = 5 * 60 * 1000;
@@ -12,6 +13,8 @@ const DIFF_CAP = 200 * 1024;
 // Room to drop node_modules sections before the real cap is applied.
 const RAW_DIFF_CAP = 5 * 1024 * 1024;
 const OUTPUT_KEPT = 4000;
+// The capture keeps the start of a stream, so it must be roomy for the end of a long log to be in it.
+const STEP_MAX_OUTPUT = 5 * 1024 * 1024;
 const SHELL_CHARS = /[;&|<>`$()\\'"*?{}[\]\n\r]/;
 // Text that would switch install scripts back on; a shell line cannot be rewritten safely, so it is refused.
 const SCRIPTS_BACK_ON = /--no-ignore-scripts|ignore[-_]scripts[= ]["']?false|enable_?scripts[= ]["']?true/i;
@@ -70,7 +73,22 @@ async function copyFixture(fixture, { baseDir, headDir }) {
   if (fixture.overlay) await cp(resolve(fixture.overlay), headDir, { ...options, force: true });
 }
 
-async function checkout({ url, sha, dir, home }, run) {
+function failureOf(side, step, { code, timedOut, tail }) {
+  return { side, step, code, timedOut, tail };
+}
+
+function reasonFor({ side, step, code, timedOut }) {
+  const exit = code === null ? "did not run" : `ended with exit ${code}`;
+  return `${UNOPENED}: ${step} step of the ${side} copy ${timedOut ? "timed out" : exit}`;
+}
+
+function gitTrouble(side, step, result) {
+  const error = new Error(`git ${step} failed: ${result.stderr.trim()}`);
+  error.failure = failureOf(side, step, { ...result, tail: outputTail(result) });
+  return error;
+}
+
+async function checkout({ url, sha, side, dir, home }, run) {
   await mkdir(dir, { recursive: true });
   const commands = [
     ["init", "--quiet"],
@@ -79,7 +97,7 @@ async function checkout({ url, sha, dir, home }, run) {
   ];
   for (const args of commands) {
     const result = await run("git", args, { cwd: dir, env: gitEnv(home), timeoutMs: STEP_TIMEOUT_MS });
-    if (result.code !== 0) throw new Error(`git failed: ${result.stderr.trim()}`);
+    if (result.code !== 0) throw gitTrouble(side, "fetch", result);
   }
   await rm(join(dir, ".git"), { recursive: true, force: true });
 }
@@ -91,15 +109,15 @@ async function fetchReal(parcel, { baseDir, headDir, home }, run) {
   if (rest.length > 0 || !safe(owner) || !safe(name)) throw new Error("repo is not owner/name");
   if (![baseSha, headSha].every((sha) => /^[0-9a-f]{40}$/i.test(sha ?? ""))) throw new Error("sha is not 40 hex characters");
   const url = `https://github.com/${owner}/${name}.git`;
-  await checkout({ url, sha: baseSha, dir: baseDir, home }, run);
-  await checkout({ url, sha: headSha, dir: headDir, home }, run);
+  await checkout({ url, sha: baseSha, side: "before", dir: baseDir, home }, run);
+  await checkout({ url, sha: headSha, side: "after", dir: headDir, home }, run);
 }
 
 /** Taken before install so dependencies and build output never show up as the PR's changes. */
 async function diffCopies(workDir, home, run) {
   const args = ["diff", "--no-index", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", "--", "base", "head"];
   const result = await run("git", args, { cwd: workDir, env: gitEnv(home), timeoutMs: STEP_TIMEOUT_MS, maxOutput: RAW_DIFF_CAP + 1 });
-  if (result.code !== 0 && result.code !== 1) throw new Error(`git diff failed: ${result.stderr.trim()}`);
+  if (result.code !== 0 && result.code !== 1) throw gitTrouble("after", "diff", result);
   const diff = result.stdout
     .split(/^(?=diff --git )/m)
     .filter((section) => !section.split("\n", 1)[0].includes("/node_modules/"))
@@ -139,7 +157,7 @@ async function runStep(step, dir, { home, binDir, cacheDir, run, confine }) {
   const wrapped = confine(command, args, { readWrite, denyRead: secretDirs(), network: install });
   const env = parcelEnv({ home, binDir, cacheDir });
   const timeoutMs = install ? INSTALL_TIMEOUT_MS : STEP_TIMEOUT_MS;
-  const result = await run(wrapped.command, wrapped.args, { cwd: dir, env, timeoutMs });
+  const result = await run(wrapped.command, wrapped.args, { cwd: dir, env, timeoutMs, maxOutput: STEP_MAX_OUTPUT });
   return { ...result, confined: wrapped.confined };
 }
 
@@ -154,8 +172,10 @@ async function runSuite(steps, dir, context) {
     last = { ...result, step: step.name };
     if (result.code !== 0 || result.timedOut) break;
   }
+  const ok = last.code === 0 && !last.timedOut;
   return {
-    ok: last.code === 0 && !last.timedOut,
+    ok,
+    ...(!ok && { tail: outputTail(last) }),
     step: last.step,
     code: last.code,
     timedOut: last.timedOut,
@@ -194,7 +214,10 @@ async function inspectCopies(parcel, workDir, { run, resolveNode, cacheDir, conf
   if (capped) return "parcel too big to inspect";
   outcome.base = await runSuite(steps, paths.baseDir, context);
   outcome.confined = outcome.base.confined;
-  if (!outcome.base.ok) return UNOPENED;
+  if (!outcome.base.ok) {
+    outcome.failure = failureOf("before", outcome.base.step, outcome.base);
+    return reasonFor(outcome.failure);
+  }
   outcome.head = await runSuite(steps, paths.headDir, context);
   outcome.confined &&= outcome.head.confined;
   return null;
@@ -205,7 +228,7 @@ export async function unpackParcel(parcel, workDir, options = {}) {
   const { requireConfinement = !parcel.fixture, canConfine = sandboxAvailable } = options;
   const outcome = {
     ok: false, reason: null, baseDir: null, headDir: null, diff: "", base: null, head: null, confined: false, nodeBin: null,
-    cacheDir: null,
+    cacheDir: null, failure: null,
   };
   // Not even fetched: nothing of a stranger's is wanted on a machine that cannot hold it.
   if (requireConfinement && !canConfine()) return { ...outcome, reason: UNCONFINED };
@@ -213,8 +236,9 @@ export async function unpackParcel(parcel, workDir, options = {}) {
     outcome.reason = await inspectCopies(parcel, resolve(workDir), { run, resolveNode, cacheDir, confine }, outcome);
     outcome.ok = outcome.reason === null;
   } catch (error) {
-    outcome.reason = UNOPENED;
-    outcome.error = error.message;
+    outcome.failure = error.failure ?? null;
+    outcome.reason = outcome.failure ? reasonFor(outcome.failure) : UNOPENED;
+    outcome.error = scrub(error.message);
   }
   return outcome;
 }

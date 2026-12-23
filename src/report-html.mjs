@@ -4,6 +4,7 @@ import {
   controlSummary,
   costFields,
   declaredFields,
+  failureFields,
   githubUrl,
   parcelFields,
   restartText,
@@ -35,6 +36,7 @@ h3{margin:0 0 8px;font-size:17px}
 .boxes div{padding:4px 8px;border-right:1px solid #1f1d1a;border-bottom:1px solid #1f1d1a}
 dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#4f4a43}
 dd{margin:0;white-space:pre-wrap}
+pre{margin:8px 0;padding:8px;border:1px solid #6f6a60;white-space:pre-wrap;font-size:12px}
 .verdict{margin:16px 0;padding:10px;border:3px double #1f1d1a;font-size:19px;font-family:Georgia,"Times New Roman",serif}
 .recorded{margin:0 0 12px;padding:8px;border:3px solid #9b1c1c;color:#9b1c1c;font-weight:bold}
 .notice{margin:0 0 16px;padding:10px;border:1px solid #1f1d1a}
@@ -73,8 +75,12 @@ ${body}${link(parcel.url)}</article>`;
 
 const seizedNotice = (parcel) => notice(parcel, COPY.seized, boxes(seizureFields(parcel)));
 
-const heldNotice = (parcel) =>
-  notice(parcel, "Held", boxes([["Reason", parcel.reason || "no reason recorded"]]));
+function heldNotice(parcel) {
+  const { failure } = parcel;
+  const fields = [["Reason", parcel.reason || "no reason recorded"], ...(failure ? failureFields(failure) : [])];
+  const tail = failure?.tail ? `<pre><code>${escapeHtml(failure.tail)}</code></pre>` : "";
+  return notice(parcel, "Held", `${boxes(fields)}${tail}`);
+}
 
 function restNotice(parcel) {
   if (parcel.outcome === "DECLARED") return notice(parcel, "Declared", boxes(declaredFields(parcel)));

@@ -41,6 +41,27 @@ test("mentions and addresses go, evidence and package names stay", () => {
   ]);
 });
 
+const SPECS = { "o/r": { exclude: "--exclude a.spec.ts", reason: "needs a server" }, _checked: "others read" };
+
+test("a repo with a local server spec gets it excluded and noted, once", () => {
+  const input = [
+    entry("a", { repo: "o/r", test: "vitest run", notes: "" }),
+    entry("b", { repo: "o/r", testCommand: "vitest run", notes: "Old." }),
+    entry("c", { repo: "o/other", test: "vitest run" }),
+  ];
+  const once = curate(input, [], SPECS);
+  assert.deepEqual([once[0].test, once[0].notes], ["vitest run --exclude a.spec.ts", "needs a server"]);
+  assert.deepEqual([once[1].testCommand, once[1].notes], ["vitest run --exclude a.spec.ts", "Old. needs a server"]);
+  assert.deepEqual([once[2].test, once[2].notes], ["vitest run", undefined]);
+  assert.deepEqual(curate(once, [], SPECS), once);
+});
+
+test("a bad rule or a test command that cannot be changed is refused", () => {
+  assert.throws(() => curate([], [], []), /keyed by repo/);
+  assert.throws(() => curate([], [], { "o/r": { exclude: "x" } }), /no exclude or no reason/);
+  assert.throws(() => curate([entry("a", { repo: "o/r", test: ["vitest"] })], [], SPECS), /no test command text/);
+});
+
 test("a missing body stays missing", () => {
   assert.equal(curate([entry("a", { body: null })], [])[0].body, null);
   assert.equal("body" in curate([{ id: "a", title: "t", aiEvidence: [] }], [])[0], false);

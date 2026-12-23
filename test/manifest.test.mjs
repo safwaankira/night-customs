@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { loadManifest } from "../src/manifest.mjs";
 
 let root;
@@ -55,6 +56,15 @@ test("a renamed repo keeps its new url", async () => {
   const { parcels, rejected } = await load([entry({ repo: "fabian-hiller/valibot", prNumber: 1676, url })]);
   assert.deepEqual(rejected, []);
   assert.deepEqual([parcels[0].repo, parcels[0].url], ["fabian-hiller/valibot", url]);
+});
+
+test("the repository's manifest excludes the local server spec for every cheerio parcel and no other", async () => {
+  const { parcels } = await loadManifest(fileURLToPath(new URL("../data/manifest.json", import.meta.url)));
+  const cheerio = parcels.filter((parcel) => parcel.repo === "cheeriojs/cheerio");
+  const excluded = parcels.filter((parcel) => String(parcel.testCommand).includes("--exclude src/index.spec.ts"));
+  assert.equal(cheerio.length, 6);
+  assert.deepEqual(excluded, cheerio);
+  assert.ok(cheerio.every((parcel) => parcel.notes.includes("the sandbox allows no network")));
 });
 
 test("the long command names are accepted too", async () => {

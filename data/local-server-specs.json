@@ -1,0 +1,8 @@
+{
+  "cheeriojs/cheerio": {
+    "spec": "src/index.spec.ts",
+    "exclude": "--exclude src/index.spec.ts",
+    "reason": "src/index.spec.ts is left out of the test command: it opens a local server, and the sandbox allows no network"
+  },
+  "_checked": "The specs of the other five repos were read: none of their test commands reach a spec that opens a socket."
+}

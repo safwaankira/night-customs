@@ -114,6 +114,17 @@ test("every not-ok branch goes straight to the stamp", async () => {
   }
 });
 
+test("why a parcel would not open reaches the unpack fact, its step event and the stamp", async () => {
+  const failure = { side: "before", step: "test", code: 1, timedOut: false, tail: "boom" };
+  const job = quick({ unpack: async () => ({ ok: false, reason: "could not open the parcel", diff: "", failure }) });
+  const result = await runParcel(job);
+  assert.deepEqual(result.failure, failure);
+  assert.deepEqual(loadFact(job.runDir, "unpack").failure, failure);
+  const done = job.events().find((event) => event.type === "step.finished" && event.data.step === "unpack");
+  assert.deepEqual(done.data.result, { ok: false, failure });
+  assert.equal((await runParcel(quick())).failure, null);
+});
+
 test("a declared change is DECLARED and never x-rayed", async () => {
   const job = quick();
   const { provider } = job.officers;

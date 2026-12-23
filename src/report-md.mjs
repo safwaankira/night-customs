@@ -4,6 +4,7 @@ import {
   controlSummary,
   costFields,
   declaredFields,
+  failureFields,
   githubUrl,
   parcelFields,
   restartText,
@@ -47,8 +48,19 @@ function notice(parcel, kind, fields) {
 
 const seizedNotice = (parcel) => notice(parcel, COPY.seized, seizureFields(parcel));
 
-const heldNotice = (parcel) =>
-  notice(parcel, "Held", [["Reason", parcel.reason || "no reason recorded"]]);
+// Nothing inside a fence is markup, as long as the fence is longer than any run of backticks in the text.
+function codeBlock(text) {
+  const longest = Math.max(2, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const fence = "`".repeat(longest + 1);
+  return `${fence}text\n${text}\n${fence}`;
+}
+
+function heldNotice(parcel) {
+  const { failure } = parcel;
+  const fields = [["Reason", parcel.reason || "no reason recorded"], ...(failure ? failureFields(failure) : [])];
+  const text = notice(parcel, "Held", fields);
+  return failure?.tail ? `${text}\n\n${codeBlock(failure.tail)}` : text;
+}
 
 function restNotice(parcel) {
   if (parcel.outcome === "DECLARED") return notice(parcel, "Declared", declaredFields(parcel));

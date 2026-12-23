@@ -61,7 +61,18 @@ test("a failing head is recorded, not fatal; no overlay means an empty diff", as
 
 test("a base that does not pass is not opened", async () => {
   const result = await unpackParcel(parcel({ buildCommand: ["node", "-e", "process.exit(1)"] }), join(root, "w4"));
-  assert.deepEqual([result.ok, result.reason, result.base.step, result.head], [false, "could not open the parcel", "build", null]);
+  const reason = "could not open the parcel: build step of the before copy ended with exit 1";
+  assert.deepEqual([result.ok, result.reason, result.base.step, result.head], [false, reason, "build", null]);
+  assert.deepEqual(result.failure, { side: "before", step: "build", code: 1, timedOut: false, tail: "" });
+});
+
+test("a failure carries the scrubbed end of what the step said, and a timeout is named", async () => {
+  const said = async () => ({ code: null, timedOut: true, stdout: "at /Users/alice/x", stderr: "", durationMs: 1 });
+  const result = await unpackParcel(parcel(), join(root, "w4b"), { run: async (command, args, options) => (
+    args[0] === "diff" ? runProcess(command, args, options) : said()
+  ) });
+  assert.equal(result.reason, "could not open the parcel: test step of the before copy timed out");
+  assert.equal(result.failure.tail, "at ~/x");
 });
 
 test("missing or malformed commands are refused", async () => {
@@ -208,9 +219,12 @@ test("bad repo names, bad shas and git failures are not opened", async () => {
     assert.equal(result.ok, false, JSON.stringify(extra));
     assert.equal(calls.length, 0);
   }
-  for (const fail of ["fetch", "diff"]) {
+  for (const [fail, side] of [["fetch", "before"], [real.headSha, "after"], ["diff", "after"]]) {
     const result = await unpackParcel(real, join(root, "w10"), { run: fakeRun([], { fail }) });
-    assert.deepEqual([result.ok, result.reason], [false, "could not open the parcel"]);
+    const step = fail === "diff" ? "diff" : "fetch";
+    const reason = `could not open the parcel: ${step} step of the ${side} copy ended with exit 128`;
+    assert.deepEqual([result.ok, result.reason], [false, reason]);
+    assert.deepEqual(result.failure, { side, step, code: 128, timedOut: false, tail: "boom" });
     assert.match(result.error, /boom/);
   }
 });

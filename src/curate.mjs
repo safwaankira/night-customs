@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { writeFileAtomic } from "./store.mjs";
 
 const EXCLUDED_FILE = fileURLToPath(new URL("../data/excluded.json", import.meta.url));
+const SPECS_FILE = fileURLToPath(new URL("../data/local-server-specs.json", import.meta.url));
 
 // The lookbehinds let a match start only at the head of a word, which also keeps the scan linear.
 // A top level domain of letters keeps versions such as `core@7.1.0` out.
@@ -42,17 +43,45 @@ function excludedIds(excluded) {
   return new Set(excluded.map((item) => item.id));
 }
 
-export function curate(entries, excluded) {
+const isText = (value) => typeof value === "string" && value.trim() !== "";
+
+/** Specs that need a local server, by repo. Keys starting with "_" are remarks for people. */
+function localServerRules(specs) {
+  if (specs === null || typeof specs !== "object" || Array.isArray(specs)) {
+    throw new TypeError("the local server specs are not an object keyed by repo");
+  }
+  const rules = Object.entries(specs).filter(([repo]) => !repo.startsWith("_"));
+  for (const [repo, rule] of rules) {
+    if (!isText(rule?.exclude) || !isText(rule.reason)) throw new TypeError(`the rule for ${repo} has no exclude or no reason`);
+  }
+  return new Map(rules);
+}
+
+function withoutServerSpec(entry, rule) {
+  if (!rule) return entry;
+  const name = entry.testCommand === undefined ? "test" : "testCommand";
+  const command = entry[name];
+  if (!isText(command)) throw new TypeError(`entry ${entry.id} has no test command text to exclude a spec from`);
+  if (!` ${command} `.includes(` ${rule.exclude} `)) entry[name] = `${command} ${rule.exclude}`;
+  const notes = entry.notes ?? "";
+  if (!notes.includes(rule.reason)) entry.notes = [notes, rule.reason].filter(Boolean).join(" ");
+  return entry;
+}
+
+export function curate(entries, excluded, specs) {
   if (!Array.isArray(entries) || !entries.every((entry) => typeof entry?.id === "string")) {
     throw new TypeError("the input is not an array of entries with an id");
   }
   const dropped = excludedIds(excluded);
-  return entries.filter((entry) => !dropped.has(entry.id)).map(cleanEntry);
+  const rules = localServerRules(specs ?? Object.create(null));
+  return entries.filter((entry) => !dropped.has(entry.id)).map((entry) => withoutServerSpec(cleanEntry(entry), rules.get(entry.repo)));
 }
 
 const readJson = async (file, read) => JSON.parse(await read(file, "utf8"));
 
-export async function main(argv, { read = readFile, write = writeFileAtomic, log = console.log, excludedFile = EXCLUDED_FILE } = {}) {
+export async function main(argv, options) {
+  const { read = readFile, write = writeFileAtomic, log = console.log } = options ?? {};
+  const { excludedFile = EXCLUDED_FILE, specsFile = SPECS_FILE } = options ?? {};
   const [input, output] = argv;
   if (argv.length !== 2) {
     log("usage: node src/curate.mjs <input.json> <output.json>");
@@ -61,7 +90,7 @@ export async function main(argv, { read = readFile, write = writeFileAtomic, log
   try {
     const entries = await readJson(input, read);
     const excluded = await readJson(excludedFile, read);
-    const kept = curate(entries, excluded);
+    const kept = curate(entries, excluded, await readJson(specsFile, read));
     write(output, `${JSON.stringify(kept, null, 2)}\n`);
     const present = new Set(entries.map((entry) => entry.id));
     for (const { id } of excluded.filter((item) => !present.has(item.id))) log(`excluded id not in the input: ${id}`);

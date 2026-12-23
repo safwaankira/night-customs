@@ -21,7 +21,7 @@ import { unpackParcel } from "./workcopy.mjs";
 // The scales write the exhibit under this name; a killed weighing can leave it behind.
 const LEFTOVER = "night-customs-exhibit.test.mjs";
 const FACTS = ["unpack", "desk", "inspection", "scales", "appeal", "xray"];
-const SUMMARY_KEYS = ["ok", "exhibit", "verdict", "status", "outcome"];
+const SUMMARY_KEYS = ["ok", "exhibit", "verdict", "status", "outcome", "failure"];
 const UNLOGGED = new Set(["input", "final"]);
 
 const factPath = (runDir, name) => join(runDir, "facts", `${name}.json`);
@@ -115,9 +115,9 @@ export const rememberVoid = (job, reason) => remember(job, "void", `An earlier e
 
 export function saveUnpack(runDir, parcel, out) {
   writeFileAtomic(join(runDir, "diff.patch"), out.diff ?? "");
-  const { ok, reason, baseDir, headDir, confined, nodeBin, cacheDir } = out;
+  const { ok, reason, baseDir, headDir, confined, nodeBin, cacheDir, failure = null } = out;
   const { runner } = runnerFor(parcel);
-  saveFact(runDir, "unpack", { ok, reason, baseDir, headDir, confined, nodeBin, cacheDir, runner });
+  saveFact(runDir, "unpack", { ok, reason, baseDir, headDir, confined, nodeBin, cacheDir, runner, failure });
 }
 
 async function inspectionContext(job, folder) {
@@ -183,6 +183,7 @@ export function verdictFor(runDir, id, facts = factsOf(runDir)) {
     exhibitFile: accepted ? `exhibits/${id}/exhibit.test.mjs` : null,
     pending: facts.appeal?.verdict === "undeclared" && facts.xray?.pending === true,
     stagedSha: facts.xray?.commitSha ?? null,
+    failure: facts.unpack?.failure ?? null,
   };
 }
 
@@ -194,7 +195,7 @@ async function unpackStep(job) {
     const { kind, exhibitDir, exhibitFile } = runner;
     await remember(job, "convention", `Exhibits here run with ${kind} from the folder ${exhibitDir} as ${exhibitFile}.`);
   }
-  return { ok: out.ok };
+  return { ok: out.ok, ...(out.failure && { failure: out.failure }) };
 }
 
 function declareStep(job, { reply }) {
@@ -433,6 +434,7 @@ function refusalOf(parcel) {
 function holdFor(runDir, error) {
   const held = {
     outcome: OUTCOMES.held, reason: firstLine(error), claim: null, quote: "", exhibitFile: null, pending: false, stagedSha: null,
+    failure: null,
   };
   saveFact(runDir, "stamp", held);
   return held;

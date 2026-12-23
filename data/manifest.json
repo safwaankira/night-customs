@@ -853,10 +853,10 @@
     "packageManager": "npm",
     "nodeVersion": "22 (engines >=22.19)",
     "install": "npm ci --ignore-scripts",
-    "test": "node_modules/.bin/vitest run",
+    "test": "node_modules/.bin/vitest run --exclude src/index.spec.ts",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": ""
+    "notes": "src/index.spec.ts is left out of the test command: it opens a local server, and the sandbox allows no network"
   },
   {
     "id": "cheerio-5614",
@@ -886,10 +886,10 @@
     "packageManager": "npm",
     "nodeVersion": "22 (engines >=22.19)",
     "install": "npm ci --ignore-scripts",
-    "test": "node_modules/.bin/vitest run",
+    "test": "node_modules/.bin/vitest run --exclude src/index.spec.ts",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": ""
+    "notes": "src/index.spec.ts is left out of the test command: it opens a local server, and the sandbox allows no network"
   },
   {
     "id": "cheerio-5655",
@@ -918,10 +918,10 @@
     "packageManager": "npm",
     "nodeVersion": "22 (engines >=22.19)",
     "install": "npm ci --ignore-scripts",
-    "test": "node_modules/.bin/vitest run",
+    "test": "node_modules/.bin/vitest run --exclude src/index.spec.ts",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": ""
+    "notes": "src/index.spec.ts is left out of the test command: it opens a local server, and the sandbox allows no network"
   },
   {
     "id": "cheerio-5712",
@@ -950,10 +950,10 @@
     "packageManager": "npm",
     "nodeVersion": "22 (engines >=22.19)",
     "install": "npm ci --ignore-scripts",
-    "test": "node_modules/.bin/vitest run",
+    "test": "node_modules/.bin/vitest run --exclude src/index.spec.ts",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": ""
+    "notes": "src/index.spec.ts is left out of the test command: it opens a local server, and the sandbox allows no network"
   },
   {
     "id": "cheerio-5708",
@@ -982,10 +982,10 @@
     "packageManager": "npm",
     "nodeVersion": "22 (engines >=22.19)",
     "install": "npm ci --ignore-scripts",
-    "test": "node_modules/.bin/vitest run",
+    "test": "node_modules/.bin/vitest run --exclude src/index.spec.ts",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": ""
+    "notes": "src/index.spec.ts is left out of the test command: it opens a local server, and the sandbox allows no network"
   },
   {
     "id": "cheerio-5608",
@@ -1012,10 +1012,10 @@
     "packageManager": "npm",
     "nodeVersion": "22 (engines >=22.19)",
     "install": "npm ci --ignore-scripts",
-    "test": "node_modules/.bin/vitest run",
+    "test": "node_modules/.bin/vitest run --exclude src/index.spec.ts",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": ""
+    "notes": "src/index.spec.ts is left out of the test command: it opens a local server, and the sandbox allows no network"
   },
   {
     "id": "hono-5451",

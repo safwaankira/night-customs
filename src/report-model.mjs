@@ -1,4 +1,4 @@
-import { neutralClaim, neutralSentences, withoutMentions } from "./neutral.mjs";
+import { isNeutral, neutralClaim, neutralSentences, withoutMentions } from "./neutral.mjs";
 
 const OUTCOMES = new Set(["SEIZED", "HELD", "GREEN CHANNEL", "DECLARED"]);
 const GREEN = "GREEN CHANNEL";
@@ -40,6 +40,11 @@ export function seizureFields(parcel) {
     ["Proof", `${parcel.exhibitFile}: 5/5 pass on base, 5/5 fail on head`],
   ];
 }
+
+export const failureFields = ({ side, step, code, timedOut }) => [
+  ["Step", `${step} step of the ${side} copy`],
+  ["Exit code", timedOut ? "timed out" : String(code ?? "none")],
+];
 
 export const declaredFields = (parcel) => [
   ["Changed behaviour", parcel.claim?.changedBehaviour || "not recorded"],
@@ -201,6 +206,17 @@ function controlItem(state, stamp) {
   return { ...neutralStamp(stamp), control, correct, waiting };
 }
 
+const LEFT_OUT = "[line left out, see events.jsonl]";
+
+// A step's output is quoted line by line, so it pings nobody and repeats no blame.
+const neutralLine = (line) => (isNeutral(line) ? withoutMentions(line) : LEFT_OUT);
+
+function neutralFailure(failure) {
+  if (failure === null || typeof failure !== "object") return null;
+  const tail = String(failure.tail ?? "").split(/\r\n?|[\n\u2028\u2029]/).map(neutralLine).join("\n");
+  return { ...failure, tail };
+}
+
 // Titles and quotes are the PR's own words, so they are only stripped of mentions, never rewritten.
 function neutralStamp(stamp) {
   const reason = stamp.reason && (neutralSentences(withoutMentions(stamp.reason)) || "see events.jsonl");
@@ -210,6 +226,7 @@ function neutralStamp(stamp) {
     quote: withoutMentions(stamp.quote),
     claim: neutralClaim(stamp.claim),
     reason,
+    failure: neutralFailure(stamp.failure),
   };
 }
 

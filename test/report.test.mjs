@@ -212,6 +212,25 @@ test("hostile values are escaped and only GitHub urls are linked", () => {
   assert.equal(escapeMd("- item"), "\\- item");
 });
 
+test("a parcel that would not open shows its step, exit code and neutral, inert tail", () => {
+  const tail = "<script>x</script>\n```\nthanks @alice\nthis is a bug";
+  const failure = { side: "after", step: "fetch", code: 128, timedOut: false, tail };
+  const model = night(
+    stamped("a", "HELD", { failure }),
+    stamped("b", "HELD", { failure: { side: "before", step: "test", code: null, timedOut: true, tail: "" } }),
+  );
+  const html = renderHtml(model);
+  const md = renderMarkdown(model);
+  assert.match(html, /fetch step of the after copy.*128/);
+  assert.match(html, /<pre><code>&lt;script&gt;/);
+  assert.match(md, /````text\n<script>x<\/script>\n```\nthanks\n\[line left out, see events\.jsonl\]\n````/);
+  for (const text of [html, md]) {
+    assert.doesNotMatch(text, /@alice|a bug/);
+    assert.match(text, /timed out/);
+  }
+  assert.doesNotMatch(html, /<script/);
+});
+
 test("both formats keep the section order, notices and form rules", () => {
   const model = buildReportModel(everything(), OK);
   const marks = [

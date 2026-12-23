@@ -16,6 +16,7 @@
     "unplug": "node src/unplug.mjs",
     "report": "node src/report.mjs",
     "preflight": "node src/preflight.mjs",
+    "opencheck": "node src/opencheck.mjs",
     "curate": "node src/curate.mjs"
   },
   "dependencies": {
