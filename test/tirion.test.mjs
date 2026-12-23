@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { BudgetExceededError, createBudget } from "../src/budget.mjs";
+import { runProcess } from "../src/process.mjs";
+import { createTirion, parseTirionResult, recordTirionRun, sandboxMode, tirionArgs, tirionEnv } from "../src/tirion.mjs";
+
+const fake = fileURLToPath(new URL("helpers/fake-tirion.mjs", import.meta.url));
+const sample = (name) => readFileSync(new URL(`../docs/tirion/results/${name}`, import.meta.url), "utf8");
+const runFake = (_binary, args, options) => runProcess(process.execPath, [fake, ...args], options);
+
+function setup(t, options = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "nc-tirion-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const budget = createBudget({ file: join(dir, "ledger.jsonl"), capUsd: options.capUsd ?? 5 });
+  const tirion = createTirion({ budget, run: runFake, ...options });
+  const call = (prompt, extra) => tirion.call({ prompt, task: "desk", mode: "ask", cwd: dir, ...extra });
+  const entries = () => readFileSync(join(dir, "ledger.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line));
+  return { dir, budget, call, entries };
+}
+
+const valuesOf = (args, flag) => args.filter((_, index) => args[index - 1] === flag);
+
+test("tirionArgs builds the headless launch and never allows the network", () => {
+  const args = tirionArgs({
+    mode: "build", model: "m", cwd: "/w", timeoutSec: 60.2, sandbox: { flag: "best-effort" },
+    outputSchema: { type: "object" }, resultFile: "/r.json", denyTools: ["shell"],
+  });
+  const expected = {
+    "--prompt": "-", "--mode": "build", "--build-provider-profile": "anthropic", "--build-base-model": "m",
+    "--format": "result-json", "--prompt-permission-mode": "fail-on-ask", "--access": "workspace",
+    "--timeout": "61", "--shell-sandbox": "best-effort", "--deny-tool": "shell",
+    "--output-schema": '{"type":"object"}', "--result-file": "/r.json", "-C": "/w",
+  };
+  for (const [flag, value] of Object.entries(expected)) assert.deepEqual(valuesOf(args, flag), [value], flag);
+  assert.ok(args.includes("--no-memory-auto-save") && args.includes("--no-subagents"));
+  assert.ok(!args.some((arg) => arg.startsWith("--allow-network")));
+});
+
+test("tirionArgs denies all tools in ask mode, defaults to a required sandbox and rejects gaps", () => {
+  const args = tirionArgs({ mode: "ask", model: "m", cwd: "/w", outputSchema: "@s.json" });
+  assert.deepEqual(valuesOf(args, "--deny-tool"), ["*"]);
+  assert.deepEqual(valuesOf(args, "--shell-sandbox"), ["required"]);
+  assert.deepEqual(valuesOf(args, "--output-schema"), ["@s.json"]);
+  assert.deepEqual(valuesOf(tirionArgs({ mode: "ask", model: "m", cwd: "/w", sandbox: "off" }), "--shell-sandbox"), ["required"]);
+  assert.throws(() => tirionArgs({ mode: "ask", model: "m" }), TypeError);
+  assert.throws(() => tirionArgs({ mode: "ask", model: "m", cwd: "/w", timeoutSec: 0 }), TypeError);
+});
+
+test("tirionEnv passes only the allowlist", () => {
+  const source = { PATH: "p", HOME: "h", USER: "u", ANTHROPIC_API_KEY: "k", GITHUB_TOKEN: "t" };
+  assert.deepEqual(tirionEnv(source), { PATH: "p", HOME: "h", USER: "u", DO_NOT_TRACK: "1" });
+});
+
+test("sandboxMode is degraded unless confinement is proven", () => {
+  assert.deepEqual(sandboxMode({ canConfine: true }), { flag: "required", degraded: false });
+  assert.deepEqual(sandboxMode({ canConfine: () => true }), { flag: "required", degraded: false });
+  for (const canConfine of [false, undefined, () => false, "yes"]) {
+    assert.deepEqual(sandboxMode({ canConfine }), { flag: "best-effort", degraded: true });
+  }
+});
+
+test("parses the real result samples", () => {
+  const good = parseTirionResult(sample("T01.json"));
+  assert.equal(good.ok, true);
+  assert.equal(good.costUsd, 0.250782);
+  assert.equal(good.model, "claude-sonnet-5-6");
+  assert.equal(good.sessionId, "sess_5bded1395a2f32ad");
+  assert.equal(good.sandboxDegraded, true);
+  const schema = parseTirionResult(sample("sample-schema.json"));
+  assert.equal(schema.costUsd, 0.001914);
+  assert.ok(Array.isArray(schema.structured.declared));
+  const denied = parseTirionResult(sample("T08-denied.json"));
+  assert.equal(denied.ok, false);
+  assert.equal(denied.exitStatus, "failed");
+  assert.equal(denied.costUsd, 0.132971);
+  assert.match(denied.error, /permission/);
+});
+
+test("malformed or partial results fail without throwing", () => {
+  for (const text of ["", "{", "null", "[1]", "7", undefined]) {
+    const result = parseTirionResult(text);
+    assert.equal(result.ok, false, String(text));
+    assert.equal(result.costUsd, null);
+  }
+  assert.equal(parseTirionResult("{}").ok, false);
+  const unpriced = { usage: { session: { estimated_usd_micros: 0, pricing: [{ accounting_unavailable: true }] } } };
+  assert.equal(parseTirionResult(JSON.stringify(unpriced)).costUsd, null);
+});
+
+test("a successful call feeds stdin, scrubs the env and records the cost", async (t) => {
+  const { dir, budget, call, entries } = setup(t);
+  const result = await call("hello");
+  assert.equal(result.ok, true);
+  assert.equal(result.sandboxDegraded, false);
+  const seen = JSON.parse(result.text);
+  assert.equal(seen.prompt, "hello");
+  assert.ok(seen.cwd.endsWith(dir.split("/").at(-1)));
+  assert.ok(!seen.env.includes("NODE_TEST_CONTEXT"));
+  assert.equal(budget.totalUsd(), 0.25);
+  assert.equal(entries()[0].status, "completed");
+  assert.equal(entries()[0].task, "desk");
+});
+
+test("failed, garbled and hung runs are all recorded", async (t) => {
+  const hurried = (binary, args, options) => runFake(binary, args, { ...options, timeoutMs: 400 });
+  const { budget, call, entries } = setup(t, { sandbox: sandboxMode({ canConfine: false }) });
+  const failed = await call("FAKE:fail");
+  assert.deepEqual([failed.ok, failed.error, failed.sandboxDegraded], [false, "permission refused", true]);
+  const garbled = await call("FAKE:garbage");
+  assert.equal(garbled.ok, false);
+  assert.deepEqual(entries().map((entry) => entry.status), ["failed", "unreadable"]);
+  assert.equal(budget.totalUsd(), 0.75);
+
+  const slow = setup(t, { run: hurried });
+  const hung = await slow.call("FAKE:hang");
+  assert.deepEqual([hung.ok, hung.error], [false, "tirion timed out"]);
+  assert.equal(slow.entries()[0].status, "timeout");
+  assert.equal(slow.budget.totalUsd(), 0.5);
+});
+
+test("a good result from a process that failed is not a success", async (t) => {
+  const run = async (...spec) => ({ ...(await runFake(...spec)), code: 1 });
+  const { call, entries } = setup(t, { run });
+  const result = await call("hello");
+  assert.equal(result.ok, false);
+  assert.match(result.error, /exited with 1/);
+  assert.equal(entries()[0].status, "failed");
+});
+
+test("a run that rejects, or a binary that cannot run tirion flags, is a recorded failure", async (t) => {
+  const broken = setup(t, { run: async () => { throw new Error("spawn exploded"); } });
+  assert.match((await broken.call("x")).error, /spawn exploded/);
+  assert.equal(broken.budget.totalUsd(), 0.5);
+  const real = setup(t, { binary: process.execPath, run: undefined });
+  assert.equal((await real.call("x")).ok, false);
+  assert.equal(real.budget.totalUsd(), 0.5);
+});
+
+test("an exhausted budget stops the call before anything runs", async (t) => {
+  const run = () => assert.fail("must not run");
+  const { call } = setup(t, { capUsd: 0, run });
+  await assert.rejects(call("x"), BudgetExceededError);
+});
+
+test("recordTirionRun records runs started elsewhere", (t) => {
+  const { budget, entries } = setup(t);
+  const good = recordTirionRun(budget, { task: "inspect", resultText: sample("T01.json"), sandboxDegraded: false });
+  assert.equal(good.sandboxDegraded, true);
+  const bad = recordTirionRun(budget, { task: "inspect", resultText: "", sandboxDegraded: false });
+  assert.equal(bad.ok, false);
+  assert.deepEqual(entries().map((entry) => [entry.task, entry.costUsd, entry.sandboxDegraded]), [
+    ["inspect", 0.250782, true],
+    ["inspect", null, false],
+  ]);
+});
