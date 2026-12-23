@@ -9,6 +9,7 @@ import { openEventLog, readEvents } from "./eventlog.mjs";
 import { guardDisk, pruneCache, sweepLeftovers, sweepRun } from "./housekeeping.mjs";
 import { loadManifest } from "./manifest.mjs";
 import { firstLine, runParcel, saveFact, verdictFor } from "./parcel-workflow.mjs";
+import { insideFolder } from "./paths.mjs";
 import { createShiftLog, startHeartbeat } from "./shiftlog.mjs";
 import { OUTCOMES } from "./stamp.mjs";
 import { createJournal, readJsonLines } from "./store.mjs";
@@ -21,7 +22,12 @@ const FINAL_ROUNDS = 5;
 const UNANSWERED = new Set(["not-scanned", "unreachable"]);
 // Real parcels held this many times in a row for a set-up reason mean the machine is wrong, not the parcels.
 const SET_UP_STREAK = 5;
-const SET_UP = /sandbox|unpack|inspect/i;
+// Compared by kind: the text of a reason differs from parcel to parcel.
+const SET_UP_KINDS = [
+  ["sandbox", (reason) => /sandbox/i.test(reason)],
+  ["unpack", (reason) => reason.startsWith("could not open the parcel")],
+  ["inspector", (reason) => /inspect/i.test(reason)],
+];
 const NO_SANDBOX = "the OS sandbox is not available on this machine, so real parcels are not run";
 const DEFAULT_HOUSEKEEPING = { sweepRun, sweepLeftovers, pruneCache, guardDisk };
 // Loaded only when a rework is needed, so a shift without one never needs the x-ray code.
@@ -60,7 +66,7 @@ function describeEvent(type, data) {
 }
 
 function openShift({ options, now, print }) {
-  const shiftDir = resolve(options.runsDir, options.shiftId);
+  const shiftDir = insideFolder(options.runsDir, options.shiftId);
   mkdirSync(shiftDir, { recursive: true });
   const clock = () => new Date(now());
   const file = join(shiftDir, "events.jsonl");
@@ -180,17 +186,20 @@ async function diskStop(ctx) {
   return verdict === "stop" ? "disk" : null;
 }
 
-function nextStreak(setUp, reason) {
-  if (reason === null) return 0;
-  return reason === setUp.reason ? setUp.streak + 1 : 1;
+const setUpKind = (reason) => SET_UP_KINDS.find(([, matches]) => matches(reason))?.[0] ?? null;
+
+function nextStreak(setUp, kind) {
+  if (kind === null) return 0;
+  return kind === setUp.kind ? setUp.streak + 1 : 1;
 }
 
 function trackSetUp(ctx, parcel, verdict) {
   if (!isReal(parcel)) return;
-  const reason = verdict.outcome === OUTCOMES.held && SET_UP.test(verdict.reason ?? "") ? verdict.reason : null;
-  ctx.setUp = { reason, streak: nextStreak(ctx.setUp, reason) };
+  const reason = verdict.reason ?? "";
+  const kind = verdict.outcome === OUTCOMES.held ? setUpKind(reason) : null;
+  ctx.setUp = { kind, streak: nextStreak(ctx.setUp, kind) };
   if (ctx.setUp.streak >= SET_UP_STREAK && !ctx.state.setUpNoted) {
-    incident(ctx, "set-up", `${SET_UP_STREAK} real parcels in a row are held for the same set-up reason: ${reason}`);
+    incident(ctx, "set-up", `${SET_UP_STREAK} real parcels in a row are held for the same kind of set-up reason (${kind}): ${reason}`);
   }
 }
 
@@ -304,11 +313,11 @@ async function readXrays(ctx, push, { wait, atEnd }) {
 }
 
 /** Publishing trouble is reported and never stops the shift; unresolved parcels stay HELD. */
-async function settle(ctx, mode = { wait: false, atEnd: false }) {
+async function settle(ctx, { wait = false, atEnd = false } = {}) {
   if (!ctx.officers.publisher || (pendingKeys(ctx.state).length === 0 && !ctx.unpushed)) return null;
   try {
     const push = await pushExhibits(ctx);
-    if (push.commitSha) await readXrays(ctx, push, mode);
+    if (push.commitSha) await readXrays(ctx, push, { wait, atEnd });
     return push;
   } catch (error) {
     incident(ctx, "x-ray", firstLine(error));
@@ -380,7 +389,7 @@ export async function runShift({
   const ctx = {
     ...shift, options, officers, budget, rootDir, now, sleep, parcelRunner, unpack, scales,
     housekeeping, reworker, memory, cacheDir: join(rootDir, "work", "cache"),
-    current: "starting", unpushed: false, setUp: { reason: null, streak: 0 },
+    current: "starting", unpushed: false, setUp: { kind: null, streak: 0 },
   };
   if (ctx.restarted) ctx.append("shift.restarted");
   else {

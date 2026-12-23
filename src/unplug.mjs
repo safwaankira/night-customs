@@ -1,9 +1,8 @@
 // The pull-the-plug demo: SIGKILL a parcel mid-step, start it again, and count what happened twice.
 // No key and no network: agent replies are recorded and the push is a line in a file.
 import { spawn as spawnChild } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
@@ -11,12 +10,16 @@ import { loadControls } from "./controls.mjs";
 import { openEventLog, readEvents, verifyEventLog } from "./eventlog.mjs";
 import { createRecordedOfficers, isSecondReading } from "./officers.mjs";
 import { loadFact, runParcel } from "./parcel-workflow.mjs";
+import { insideFolder } from "./paths.mjs";
 import { createRecordedProvider } from "./provider.mjs";
 import { weighExhibit } from "./scales.mjs";
 import { appendJsonLine, createJournal, readJsonLines } from "./store.mjs";
 
 const SELF = fileURLToPath(import.meta.url);
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const WORK = join(ROOT, "work");
+// The child is told a folder name only, so no command line can point its writes elsewhere.
+const DEMO_NAME = /^unplug-[A-Za-z0-9]{6}$/;
 const PARCEL = "pk-104";
 const RECORDING = join(ROOT, "fixtures", "recorded", `${PARCEL}.json`);
 const STEPS = ["unpack", "desk", "declare", "inspect", "scales", "appeals", "appeals-second", "verdict", "xray", "stamp"];
@@ -76,7 +79,7 @@ async function child(dir, at) {
 }
 
 function startChild(dir, at, spawn) {
-  const running = spawn(process.execPath, [SELF, "--child", dir, "--at", at], { stdio: ["ignore", "ignore", "inherit"] });
+  const running = spawn(process.execPath, [SELF, "--child", basename(dir), "--at", at], { stdio: ["ignore", "ignore", "inherit"] });
   const exited = new Promise((resolve) => {
     running.once("error", () => resolve(null));
     running.once("exit", (code) => resolve(code));
@@ -87,13 +90,14 @@ function startChild(dir, at, spawn) {
 
 async function pullThePlug(dir, at, spawn) {
   const first = startChild(dir, at, spawn);
-  let gone = false;
-  const noted = first.exited.then(() => {
-    gone = true;
-  });
-  while (!gone && !existsSync(join(dir, "hung"))) await delay(25);
+  const exited = first.exited.then(() => true);
+  let waiting = true;
+  while (waiting) {
+    const gone = await Promise.race([exited, delay(25, false)]);
+    waiting = !gone && !existsSync(join(dir, "hung"));
+  }
   first.running.kill("SIGKILL");
-  await noted;
+  await exited;
   return existsSync(join(dir, "hung"));
 }
 
@@ -159,15 +163,20 @@ async function demo(dir, at, { spawn, print }) {
 
 export async function main(argv, { spawn = spawnChild, print = console.log } = {}) {
   const { values } = parseArgs({ args: argv, options: { at: { type: "string", default: "xray" }, child: { type: "string" } } });
-  if (values.child) {
-    await child(values.child, values.at);
+  if (values.child !== undefined) {
+    if (!DEMO_NAME.test(values.child)) {
+      print("--child must be the name of a demo folder");
+      return 1;
+    }
+    await child(insideFolder(WORK, values.child), values.at);
     return 0;
   }
   if (!PLUGS.includes(values.at)) {
     print(`--at must be one of ${PLUGS.join(", ")}`);
     return 1;
   }
-  const dir = mkdtempSync(join(tmpdir(), "nc-unplug-"));
+  mkdirSync(WORK, { recursive: true });
+  const dir = mkdtempSync(join(WORK, "unplug-"));
   try {
     return await demo(dir, values.at, { spawn, print });
   } finally {

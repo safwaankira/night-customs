@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -11,7 +11,7 @@ import { runShift } from "../src/shift-loop.mjs";
 import { buildPublisher, defaultShiftId, main, parseFlags, userExec } from "../src/shift.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const temp = mkdtempSync(join(tmpdir(), "nc-shift-"));
+const temp = realpathSync(mkdtempSync(join(tmpdir(), "nc-shift-")));
 after(() => rmSync(temp, { recursive: true, force: true }));
 
 const HOUR = 3_600_000;
@@ -382,6 +382,76 @@ test("real parcels held for the sandbox raise one incident, also across a restar
   assert.equal(raised().length, 1);
 });
 
+const realEntries = (name, total) => {
+  const manifest = join(temp, `${name}.json`);
+  writeFileSync(manifest, JSON.stringify(Array.from({ length: total }, (_, index) => ({
+    id: `${name}-${index}`, repo: "o/r", prNumber: 1, url: "https://github.com/o/r/pull/1", title: "t",
+    body: "A long enough description.", baseSha: "a".repeat(40), headSha: "b".repeat(40), aiEvidence: ["x"], test: "node --test",
+  }))));
+  return manifest;
+};
+
+test("five real parcels in a row held for one kind of set-up reason raise one incident", async () => {
+  const unopened = (n) => `could not open the parcel: test step of the before copy ended with exit ${n}`;
+  const cases = [
+    ["unpack", unopened],
+    ["sandbox", (n) => `the OS Sandbox refused step ${n}`],
+    ["inspector", (n) => `the inspector run failed: ${n}`],
+  ];
+  for (const [kind, reasonFor] of cases) {
+    let n = 0;
+    const job = harness({
+      manifest: realEntries(`kind-${kind}`, 7),
+      parcelRunner: async ({ parcel }) => {
+        if (!parcel.id.startsWith("kind-")) return { outcome: "HELD", reason: "a control" };
+        n += 1;
+        return { outcome: "HELD", reason: reasonFor(n) };
+      },
+    });
+    await job.run();
+    const raised = job.of("incident").filter((data) => data.where === "set-up");
+    assert.equal(raised.length, 1, kind);
+    assert.ok(raised[0].message.endsWith(`(${kind}): ${reasonFor(5)}`), raised[0].message);
+  }
+});
+
+test("a change of kind, another reason or a green parcel breaks the set-up streak", async () => {
+  const breakers = [
+    { outcome: "HELD", reason: "the inspection timed out" },
+    { outcome: "HELD", reason: "x-ray: issues" },
+    { outcome: "GREEN CHANNEL", reason: null },
+  ];
+  for (const [index, breaker] of breakers.entries()) {
+    let n = 0;
+    const job = harness({
+      manifest: realEntries(`break-${index}`, 9),
+      parcelRunner: async ({ parcel, pass }) => {
+        if (!parcel.id.startsWith("break-") || pass > 0) return { outcome: "HELD", reason: "r" };
+        n += 1;
+        return n === 5 ? breaker : { outcome: "HELD", reason: "could not open the parcel" };
+      },
+    });
+    await job.run();
+    assert.doesNotMatch(incidents(job), /set-up/);
+  }
+});
+
+test("every parcel gets a first look before any gets a second, also after a restart in pass 0", async () => {
+  let calls = 0;
+  const job = harness({
+    parcelRunner: async () => {
+      calls += 1;
+      if (calls === 4) throw new Error("cut off");
+      return { outcome: "GREEN CHANNEL", reason: null };
+    },
+  });
+  assert.equal((await job.run()).reason, "error");
+  assert.equal((await job.run()).reason, "queue done");
+  const passes = job.of("parcel.stamped").map((data) => data.pass);
+  assert.deepEqual(passes, [0, 1, 2, 3].flatMap((pass) => Array.from({ length: 8 }, () => pass)));
+  assert.equal(new Set(job.of("parcel.stamped").slice(0, 8).map((data) => data.id)).size, 8);
+});
+
 /** Just enough of git and gh for the publisher to commit and push. */
 function fakeGit(rootDir) {
   const trees = new Map();
@@ -453,6 +523,26 @@ test("flags have the stated defaults and reject nonsense", () => {
   }
 });
 
+test("the runs folder and the shift folder must stay inside their parents", async () => {
+  const rootDir = join(temp, "guard-root");
+  const elsewhere = join(temp, "elsewhere");
+  mkdirSync(join(rootDir, "runs"), { recursive: true });
+  mkdirSync(elsewhere);
+  symlinkSync(elsewhere, join(rootDir, "linked"));
+  symlinkSync(elsewhere, join(rootDir, "runs", "night"));
+  assert.equal(parseFlags([], Date.now, rootDir).runsDir, join(rootDir, "runs"));
+  for (const dir of [".", "..", elsewhere, "linked", "linked/deeper"]) {
+    assert.throws(() => parseFlags(["--runs-dir", dir], Date.now, rootDir), /is not inside/, dir);
+  }
+  assert.throws(() => parseFlags(["--runs-dir", elsewhere]), /is not inside/);
+  const messages = [];
+  const shift = async () => assert.fail("must not start");
+  assert.equal(await main(["--shift-id", "night"], { shift, rootDir, fail: (text) => messages.push(text) }), 1);
+  assert.match(messages[0], /night is not inside/);
+  const options = { shiftId: "night", runsDir: join(rootDir, "runs") };
+  await assert.rejects(runShift({ options }), /is not inside/);
+});
+
 test("main builds live officers and turns a failure into exit code 1", async () => {
   const runsDir = join(temp, "main-runs");
   const seen = [];
@@ -462,8 +552,9 @@ test("main builds live officers and turns a failure into exit code 1", async () 
   };
   const argv = ["--runs-dir", runsDir, "--shift-id", "2026-01-02", "--publish"];
   const exec = async () => ({ code: 0, stdout: '{"viewerPermission":"ADMIN"}', stderr: "" });
-  assert.equal(await main(argv, { shift, exec }), 0);
-  assert.equal(await main(argv.slice(0, -1), { shift, exec }), 1);
+  const rootDir = temp;
+  assert.equal(await main(argv, { shift, exec, rootDir }), 0);
+  assert.equal(await main(argv.slice(0, -1), { shift, exec, rootDir }), 1);
   assert.deepEqual([seen[0].officers.mode, typeof seen[0].officers.publisher.pushIfDue], ["live", "function"]);
   assert.equal(seen[1].officers.publisher, undefined);
   assert.equal(typeof seen[0].memory.notesFor, "function");
@@ -477,7 +568,7 @@ test("main builds live officers and turns a failure into exit code 1", async () 
   const crash = async () => {
     throw new Error("boom");
   };
-  assert.equal(await main(argv.slice(0, -1), { shift: crash, fail: (text) => messages.push(text) }), 1);
+  assert.equal(await main(argv.slice(0, -1), { shift: crash, rootDir, fail: (text) => messages.push(text) }), 1);
   assert.equal(messages.at(-1), "shift failed: boom");
 });
 
@@ -501,7 +592,7 @@ test("--publish starts the shift only when gh says the account can push", async 
   ];
   for (const exec of refused) {
     const messages = [];
-    assert.equal(await main(argv, { shift, exec, fail: (text) => messages.push(text) }), 2);
+    assert.equal(await main(argv, { shift, exec, rootDir: temp, fail: (text) => messages.push(text) }), 2);
     assert.equal(messages.length, 1);
     assert.match(messages[0], /active gh account cannot push.*`gh auth switch -u safwaankira`/);
   }
@@ -514,13 +605,13 @@ test("--publish starts the shift only when gh says the account can push", async 
       calls.push(args);
       return permission(value)();
     };
-    assert.equal(await main(argv, { shift, exec }), 0, value);
+    assert.equal(await main(argv, { shift, exec, rootDir: temp }), 0, value);
   }
   assert.equal(started, 3);
   assert.deepEqual(calls[0], ["gh", ["repo", "view", "safwaankira/night-customs", "--json", "viewerPermission"], { cwd: ROOT }]);
 
   calls.length = 0;
-  await main(argv.slice(0, -1), { shift, exec: async (...args) => calls.push(args) });
+  await main(argv.slice(0, -1), { shift, rootDir: temp, exec: async (...args) => calls.push(args) });
   assert.deepEqual([started, calls], [4, []], "without --publish there is no gh call");
 });
 

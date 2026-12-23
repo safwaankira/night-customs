@@ -7,6 +7,7 @@ import { createBudget } from "./budget.mjs";
 import { readEvents } from "./eventlog.mjs";
 import { createLiveOfficers } from "./officers.mjs";
 import { openParcelMemory } from "./parcel-memory.mjs";
+import { insideFolder } from "./paths.mjs";
 import { canConfine, runProcess } from "./process.mjs";
 import { createPublisher } from "./publish.mjs";
 import { runShift } from "./shift-loop.mjs";
@@ -41,7 +42,7 @@ function number(name, text, atLeast) {
   return value;
 }
 
-export function parseFlags(argv, now = Date.now) {
+export function parseFlags(argv, now = Date.now, rootDir = ROOT) {
   const { values } = parseArgs({ args: argv, options: FLAGS });
   const shiftId = values["shift-id"] ?? defaultShiftId(new Date(now()));
   if (!/^\w[\w.-]*$/.test(shiftId)) throw new TypeError(`--shift-id is not a plain name: ${shiftId}`);
@@ -52,8 +53,8 @@ export function parseFlags(argv, now = Date.now) {
     only: values.only,
     publish: values.publish,
     projectKey: values["project-key"],
-    runsDir: resolve(ROOT, values["runs-dir"]),
-    manifest: resolve(ROOT, values.manifest),
+    runsDir: insideFolder(rootDir, values["runs-dir"]),
+    manifest: resolve(rootDir, values.manifest),
   };
 }
 
@@ -99,11 +100,11 @@ async function canPush(exec) {
 }
 
 export async function main(argv, {
-  shift = runShift, now = Date.now, print = console.log, fail = console.error, exec = userExec(),
+  shift = runShift, now = Date.now, print = console.log, fail = console.error, exec = userExec(), rootDir = ROOT,
 } = {}) {
   let options;
   try {
-    options = parseFlags(argv, now);
+    options = parseFlags(argv, now, rootDir);
   } catch (error) {
     fail(`shift failed: ${error.message}`);
     return SET_UP_WRONGLY;
@@ -113,7 +114,7 @@ export async function main(argv, {
       fail(NO_PUSH);
       return SET_UP_WRONGLY;
     }
-    const shiftDir = join(options.runsDir, options.shiftId);
+    const shiftDir = insideFolder(options.runsDir, options.shiftId);
     mkdirSync(shiftDir, { recursive: true });
     const budget = createBudget({ file: join(shiftDir, "spend.jsonl"), capUsd: options.cap });
     const sandbox = sandboxMode({ canConfine });

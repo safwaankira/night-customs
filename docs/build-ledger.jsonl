@@ -29,3 +29,6 @@
 {"at":"2026-12-23T06:39:53.292Z","task":"T18","model":"claude-sonnet-5-6","session":"sess_4515c8b399c788a6","costUsd":0.541632,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:42:07.678Z","task":"T19","model":"claude-haiku-5-5","session":"sess_9a0c3df20d91a6fa","costUsd":0.018598,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:43:27Z","task":"live-shift-check (pk-104 through the hardened shift)","model":"claude-sonnet-5-6","session":null,"costUsd":0.10227,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T10:00:50.499Z","task":"U1","model":"claude-sonnet-5-6","session":"sess_4832309985974ad4","costUsd":0.488751,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T10:01:21.930Z","task":"U2","model":"claude-sonnet-5-6","session":"sess_485994dc29aa5962","costUsd":0.670892,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T10:01:31.761Z","task":"U3","model":"claude-sonnet-5-6","session":"sess_a431c0e097843c9d","costUsd":0.415026,"sandboxDegraded":true,"exitCode":0}

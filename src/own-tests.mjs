@@ -1,12 +1,15 @@
 // A pull request whose own tests expect the new value meant to change it, so it is not seized.
-const TEST_PATH = /(?:^|\/)(?:test|tests|spec|__tests__)\/|\.(?:test|spec)\.[^/]*$/;
+const TEST_FOLDER = /(?:^|\/)(?:test|tests|spec|__tests__)\//;
+const TEST_FILE = /\.(?:test|spec)\.[^/]*$/;
 const PLAIN_VALUES = new Set(["true", "false", "null", "undefined", "{}", "[]"]);
 const MIN_LENGTH = 3;
+
+const isTestPath = (path) => TEST_FOLDER.test(path) || TEST_FILE.test(path);
 
 function isTestSection(section) {
   const header = section.split("\n", 1)[0];
   if (!header.startsWith("diff --git ")) return false;
-  return header.slice("diff --git ".length).replaceAll('"', "").split(" ").some((path) => TEST_PATH.test(path));
+  return header.slice("diff --git ".length).replaceAll('"', "").split(" ").some(isTestPath);
 }
 
 export function testDiffOf(diff) {
