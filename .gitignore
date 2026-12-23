@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+runs/
+work/
+.env
+.env.*
+*.pem
+.DS_Store
+.claude/
+.tirion/
