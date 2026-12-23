@@ -1,0 +1,1387 @@
+2026-12-23 11:44:41 UTC | 17:14:41 IST | shift.started
+2026-12-23 11:44:41 UTC | 17:14:41 IST | parcel.started pk-105
+2026-12-23 11:44:41 UTC | 17:14:41 IST | step.started pk-105 unpack
+2026-12-23 11:44:41 UTC | 17:14:41 IST | step.finished pk-105 unpack
+2026-12-23 11:44:41 UTC | 17:14:41 IST | step.started pk-105 desk
+2026-12-23 11:44:45 UTC | 17:14:45 IST | step.finished pk-105 desk
+2026-12-23 11:44:45 UTC | 17:14:45 IST | step.started pk-105 declare
+2026-12-23 11:44:45 UTC | 17:14:45 IST | step.finished pk-105 declare
+2026-12-23 11:44:45 UTC | 17:14:45 IST | step.started pk-105 inspect
+2026-12-23 11:45:00 UTC | 17:15:00 IST | step.finished pk-105 inspect
+2026-12-23 11:45:00 UTC | 17:15:00 IST | step.started pk-105 stamp
+2026-12-23 11:45:00 UTC | 17:15:00 IST | step.finished pk-105 stamp
+2026-12-23 11:45:00 UTC | 17:15:00 IST | parcel.stamped pk-105 GREEN CHANNEL nothing found
+2026-12-23 11:45:01 UTC | 17:15:01 IST | pacing cheerio-5712 spreading 97 looks over the shift next look at 2026-12-23T11:48:23.509Z
+2026-12-23 11:48:23 UTC | 17:18:23 IST | pacing.finished
+2026-12-23 11:48:23 UTC | 17:18:23 IST | parcel.started cheerio-5712
+2026-12-23 11:48:23 UTC | 17:18:23 IST | step.started cheerio-5712 unpack
+2026-12-23 11:48:37 UTC | 17:18:37 IST | step.finished cheerio-5712 unpack
+2026-12-23 11:48:37 UTC | 17:18:37 IST | step.started cheerio-5712 desk
+2026-12-23 11:48:41 UTC | 17:18:41 IST | heartbeat: cheerio-5712 pass 0, $0.09 spent
+2026-12-23 11:48:42 UTC | 17:18:42 IST | step.finished cheerio-5712 desk
+2026-12-23 11:48:42 UTC | 17:18:42 IST | step.started cheerio-5712 declare
+2026-12-23 11:48:42 UTC | 17:18:42 IST | step.finished cheerio-5712 declare
+2026-12-23 11:48:42 UTC | 17:18:42 IST | step.started cheerio-5712 inspect
+2026-12-23 11:49:08 UTC | 17:19:08 IST | step.finished cheerio-5712 inspect
+2026-12-23 11:49:08 UTC | 17:19:08 IST | step.started cheerio-5712 scales
+2026-12-23 11:49:15 UTC | 17:19:15 IST | step.finished cheerio-5712 scales
+2026-12-23 11:49:15 UTC | 17:19:15 IST | step.started cheerio-5712 appeals
+2026-12-23 11:49:25 UTC | 17:19:25 IST | step.finished cheerio-5712 appeals
+2026-12-23 11:49:25 UTC | 17:19:25 IST | step.started cheerio-5712 appeals-second
+2026-12-23 11:49:33 UTC | 17:19:33 IST | step.finished cheerio-5712 appeals-second
+2026-12-23 11:49:33 UTC | 17:19:33 IST | step.started cheerio-5712 verdict
+2026-12-23 11:49:33 UTC | 17:19:33 IST | step.finished cheerio-5712 verdict
+2026-12-23 11:49:33 UTC | 17:19:33 IST | step.started cheerio-5712 stamp
+2026-12-23 11:49:33 UTC | 17:19:33 IST | step.finished cheerio-5712 stamp
+2026-12-23 11:49:33 UTC | 17:19:33 IST | parcel.stamped cheerio-5712 HELD This sentence could cover arrays from property names such as 'children' if they share the fixed collection path, which the supplied material does not show. The title and surrounding description speak only of arrays returned by value callbacks.
+2026-12-23 11:49:36 UTC | 17:19:36 IST | pacing hono-5451 spreading 96 looks over the shift next look at 2026-12-23T11:52:05.585Z
+2026-12-23 11:52:05 UTC | 17:22:05 IST | pacing.finished
+2026-12-23 11:52:05 UTC | 17:22:05 IST | parcel.started hono-5451
+2026-12-23 11:52:05 UTC | 17:22:05 IST | step.started hono-5451 unpack
+2026-12-23 11:52:41 UTC | 17:22:41 IST | heartbeat: hono-5451 pass 0, $0.23 spent
+2026-12-23 11:53:15 UTC | 17:23:15 IST | step.finished hono-5451 unpack
+2026-12-23 11:53:15 UTC | 17:23:15 IST | step.started hono-5451 desk
+2026-12-23 11:53:21 UTC | 17:23:21 IST | step.finished hono-5451 desk
+2026-12-23 11:53:21 UTC | 17:23:21 IST | step.started hono-5451 declare
+2026-12-23 11:53:21 UTC | 17:23:21 IST | step.finished hono-5451 declare
+2026-12-23 11:53:21 UTC | 17:23:21 IST | step.started hono-5451 inspect
+2026-12-23 11:54:09 UTC | 17:24:09 IST | step.finished hono-5451 inspect
+2026-12-23 11:54:09 UTC | 17:24:09 IST | step.started hono-5451 scales
+2026-12-23 11:55:11 UTC | 17:25:11 IST | step.finished hono-5451 scales
+2026-12-23 11:55:11 UTC | 17:25:11 IST | step.started hono-5451 appeals
+2026-12-23 11:55:17 UTC | 17:25:17 IST | step.finished hono-5451 appeals
+2026-12-23 11:55:17 UTC | 17:25:17 IST | step.started hono-5451 appeals-second
+2026-12-23 11:55:22 UTC | 17:25:22 IST | step.finished hono-5451 appeals-second
+2026-12-23 11:55:22 UTC | 17:25:22 IST | step.started hono-5451 verdict
+2026-12-23 11:55:22 UTC | 17:25:22 IST | step.finished hono-5451 verdict
+2026-12-23 11:55:22 UTC | 17:25:22 IST | step.started hono-5451 stamp
+2026-12-23 11:55:22 UTC | 17:25:22 IST | step.finished hono-5451 stamp
+2026-12-23 11:55:22 UTC | 17:25:22 IST | parcel.stamped hono-5451 DECLARED the description declares it
+2026-12-23 11:55:35 UTC | 17:25:35 IST | parcel.started es-toolkit-2230
+2026-12-23 11:55:35 UTC | 17:25:35 IST | step.started es-toolkit-2230 unpack
+2026-12-23 11:56:33 UTC | 17:26:33 IST | step.finished es-toolkit-2230 unpack
+2026-12-23 11:56:33 UTC | 17:26:33 IST | step.started es-toolkit-2230 stamp
+2026-12-23 11:56:33 UTC | 17:26:33 IST | step.finished es-toolkit-2230 stamp
+2026-12-23 11:56:33 UTC | 17:26:33 IST | parcel.stamped es-toolkit-2230 HELD could not open the parcel: test step of the before copy ended with exit 1
+2026-12-23 11:56:33 UTC | 17:26:33 IST | pacing zod-6065 spreading 130 looks over the shift next look at 2026-12-23T11:58:15.953Z
+2026-12-23 11:56:41 UTC | 17:26:41 IST | heartbeat: pacing, next look at 2026-12-23T11:58:15.953Z, $0.39 spent
+2026-12-23 11:58:15 UTC | 17:28:15 IST | pacing.finished
+2026-12-23 11:58:15 UTC | 17:28:15 IST | parcel.started zod-6065
+2026-12-23 11:58:16 UTC | 17:28:16 IST | step.started zod-6065 unpack
+2026-12-23 11:59:45 UTC | 17:29:45 IST | step.finished zod-6065 unpack
+2026-12-23 11:59:45 UTC | 17:29:45 IST | step.started zod-6065 desk
+2026-12-23 11:59:51 UTC | 17:29:51 IST | step.finished zod-6065 desk
+2026-12-23 11:59:51 UTC | 17:29:51 IST | step.started zod-6065 declare
+2026-12-23 11:59:51 UTC | 17:29:51 IST | step.finished zod-6065 declare
+2026-12-23 11:59:51 UTC | 17:29:51 IST | step.started zod-6065 inspect
+2026-12-23 12:00:11 UTC | 17:30:11 IST | step.finished zod-6065 inspect
+2026-12-23 12:00:11 UTC | 17:30:11 IST | step.started zod-6065 stamp
+2026-12-23 12:00:11 UTC | 17:30:11 IST | step.finished zod-6065 stamp
+2026-12-23 12:00:11 UTC | 17:30:11 IST | parcel.stamped zod-6065 GREEN CHANNEL nothing found
+2026-12-23 12:00:19 UTC | 17:30:19 IST | pacing marked-4268 spreading 142 looks over the shift next look at 2026-12-23T12:00:41.924Z
+2026-12-23 12:00:41 UTC | 17:30:41 IST | heartbeat: pacing, next look at 2026-12-23T12:00:41.924Z, $0.48 spent
+2026-12-23 12:00:41 UTC | 17:30:41 IST | pacing.finished
+2026-12-23 12:00:41 UTC | 17:30:41 IST | parcel.started marked-4268
+2026-12-23 12:00:41 UTC | 17:30:41 IST | step.started marked-4268 unpack
+2026-12-23 12:01:13 UTC | 17:31:13 IST | step.finished marked-4268 unpack
+2026-12-23 12:01:13 UTC | 17:31:13 IST | step.started marked-4268 desk
+2026-12-23 12:01:19 UTC | 17:31:19 IST | step.finished marked-4268 desk
+2026-12-23 12:01:19 UTC | 17:31:19 IST | step.started marked-4268 declare
+2026-12-23 12:01:19 UTC | 17:31:19 IST | step.finished marked-4268 declare
+2026-12-23 12:01:19 UTC | 17:31:19 IST | step.started marked-4268 inspect
+2026-12-23 12:02:10 UTC | 17:32:10 IST | step.finished marked-4268 inspect
+2026-12-23 12:02:10 UTC | 17:32:10 IST | step.started marked-4268 scales
+2026-12-23 12:02:11 UTC | 17:32:11 IST | step.finished marked-4268 scales
+2026-12-23 12:02:11 UTC | 17:32:11 IST | step.started marked-4268 appeals
+2026-12-23 12:02:17 UTC | 17:32:17 IST | step.finished marked-4268 appeals
+2026-12-23 12:02:17 UTC | 17:32:17 IST | step.started marked-4268 appeals-second
+2026-12-23 12:02:23 UTC | 17:32:23 IST | step.finished marked-4268 appeals-second
+2026-12-23 12:02:23 UTC | 17:32:23 IST | step.started marked-4268 verdict
+2026-12-23 12:02:24 UTC | 17:32:24 IST | step.finished marked-4268 verdict
+2026-12-23 12:02:24 UTC | 17:32:24 IST | step.started marked-4268 xray
+2026-12-23 12:02:24 UTC | 17:32:24 IST | step.finished marked-4268 xray
+2026-12-23 12:02:24 UTC | 17:32:24 IST | step.started marked-4268 stamp
+2026-12-23 12:02:24 UTC | 17:32:24 IST | step.finished marked-4268 stamp
+2026-12-23 12:02:24 UTC | 17:32:24 IST | parcel.stamped marked-4268 HELD x-ray: not-scanned
+2026-12-23 12:02:32 UTC | 17:32:32 IST | xray.pushed
+2026-12-23 12:02:32 UTC | 17:32:32 IST | pacing valibot-1370 spreading 120 looks over the shift next look at 2026-12-23T12:03:33.438Z
+2026-12-23 12:03:33 UTC | 17:33:33 IST | pacing.finished
+2026-12-23 12:03:33 UTC | 17:33:33 IST | parcel.started valibot-1370
+2026-12-23 12:03:33 UTC | 17:33:33 IST | step.started valibot-1370 unpack
+2026-12-23 12:04:22 UTC | 17:34:22 IST | step.finished valibot-1370 unpack
+2026-12-23 12:04:22 UTC | 17:34:22 IST | step.started valibot-1370 desk
+2026-12-23 12:04:26 UTC | 17:34:26 IST | step.finished valibot-1370 desk
+2026-12-23 12:04:26 UTC | 17:34:26 IST | step.started valibot-1370 declare
+2026-12-23 12:04:26 UTC | 17:34:26 IST | step.finished valibot-1370 declare
+2026-12-23 12:04:26 UTC | 17:34:26 IST | step.started valibot-1370 inspect
+2026-12-23 12:04:40 UTC | 17:34:40 IST | step.finished valibot-1370 inspect
+2026-12-23 12:04:40 UTC | 17:34:40 IST | step.started valibot-1370 stamp
+2026-12-23 12:04:40 UTC | 17:34:40 IST | step.finished valibot-1370 stamp
+2026-12-23 12:04:40 UTC | 17:34:40 IST | parcel.stamped valibot-1370 GREEN CHANNEL nothing found
+2026-12-23 12:04:41 UTC | 17:34:41 IST | heartbeat: valibot-1370 pass 0, $0.77 spent
+2026-12-23 12:04:45 UTC | 17:34:45 IST | parcel.restamped marked-4268 SEIZED proven, undeclared and x-ray clean
+2026-12-23 12:04:45 UTC | 17:34:45 IST | pacing cheerio-5608 spreading 131 looks over the shift next look at 2026-12-23T12:06:09.240Z
+2026-12-23 12:06:09 UTC | 17:36:09 IST | pacing.finished
+2026-12-23 12:06:09 UTC | 17:36:09 IST | parcel.started cheerio-5608
+2026-12-23 12:06:09 UTC | 17:36:09 IST | step.started cheerio-5608 unpack
+2026-12-23 12:06:25 UTC | 17:36:25 IST | step.finished cheerio-5608 unpack
+2026-12-23 12:06:25 UTC | 17:36:25 IST | step.started cheerio-5608 desk
+2026-12-23 12:06:29 UTC | 17:36:29 IST | step.finished cheerio-5608 desk
+2026-12-23 12:06:29 UTC | 17:36:29 IST | step.started cheerio-5608 declare
+2026-12-23 12:06:30 UTC | 17:36:30 IST | step.finished cheerio-5608 declare
+2026-12-23 12:06:30 UTC | 17:36:30 IST | step.started cheerio-5608 inspect
+2026-12-23 12:07:05 UTC | 17:37:05 IST | step.finished cheerio-5608 inspect
+2026-12-23 12:07:05 UTC | 17:37:05 IST | step.started cheerio-5608 scales
+2026-12-23 12:07:09 UTC | 17:37:09 IST | step.finished cheerio-5608 scales
+2026-12-23 12:07:09 UTC | 17:37:09 IST | step.started cheerio-5608 appeals
+2026-12-23 12:07:15 UTC | 17:37:15 IST | step.finished cheerio-5608 appeals
+2026-12-23 12:07:15 UTC | 17:37:15 IST | step.started cheerio-5608 appeals-second
+2026-12-23 12:07:20 UTC | 17:37:20 IST | step.finished cheerio-5608 appeals-second
+2026-12-23 12:07:20 UTC | 17:37:20 IST | step.started cheerio-5608 verdict
+2026-12-23 12:07:20 UTC | 17:37:20 IST | step.finished cheerio-5608 verdict
+2026-12-23 12:07:20 UTC | 17:37:20 IST | step.started cheerio-5608 stamp
+2026-12-23 12:07:20 UTC | 17:37:20 IST | step.finished cheerio-5608 stamp
+2026-12-23 12:07:20 UTC | 17:37:20 IST | parcel.stamped cheerio-5608 DECLARED the description declares it
+2026-12-23 12:07:24 UTC | 17:37:24 IST | pacing hono-5357 spreading 124 looks over the shift next look at 2026-12-23T12:08:52.587Z
+2026-12-23 12:08:41 UTC | 17:38:41 IST | heartbeat: pacing, next look at 2026-12-23T12:08:52.587Z, $0.94 spent
+2026-12-23 12:08:52 UTC | 17:38:52 IST | pacing.finished
+2026-12-23 12:08:52 UTC | 17:38:52 IST | parcel.started hono-5357
+2026-12-23 12:08:52 UTC | 17:38:52 IST | step.started hono-5357 unpack
+2026-12-23 12:08:55 UTC | 17:38:55 IST | step.finished hono-5357 unpack
+2026-12-23 12:08:55 UTC | 17:38:55 IST | step.started hono-5357 stamp
+2026-12-23 12:08:55 UTC | 17:38:55 IST | step.finished hono-5357 stamp
+2026-12-23 12:08:55 UTC | 17:38:55 IST | parcel.stamped hono-5357 HELD could not open the parcel: install step of the before copy ended with exit 1
+2026-12-23 12:08:56 UTC | 17:38:56 IST | pacing es-toolkit-2253 spreading 124 looks over the shift next look at 2026-12-23T12:11:34.604Z
+2026-12-23 12:11:34 UTC | 17:41:34 IST | pacing.finished
+2026-12-23 12:11:34 UTC | 17:41:34 IST | parcel.started es-toolkit-2253
+2026-12-23 12:11:34 UTC | 17:41:34 IST | step.started es-toolkit-2253 unpack
+2026-12-23 12:12:41 UTC | 17:42:41 IST | heartbeat: es-toolkit-2253 pass 0, $0.94 spent
+2026-12-23 12:13:25 UTC | 17:43:25 IST | step.finished es-toolkit-2253 unpack
+2026-12-23 12:13:25 UTC | 17:43:25 IST | step.started es-toolkit-2253 desk
+2026-12-23 12:13:30 UTC | 17:43:30 IST | step.finished es-toolkit-2253 desk
+2026-12-23 12:13:30 UTC | 17:43:30 IST | step.started es-toolkit-2253 declare
+2026-12-23 12:13:30 UTC | 17:43:30 IST | step.finished es-toolkit-2253 declare
+2026-12-23 12:13:30 UTC | 17:43:30 IST | step.started es-toolkit-2253 inspect
+2026-12-23 12:13:55 UTC | 17:43:55 IST | step.finished es-toolkit-2253 inspect
+2026-12-23 12:13:55 UTC | 17:43:55 IST | step.started es-toolkit-2253 scales
+2026-12-23 12:14:10 UTC | 17:44:10 IST | step.finished es-toolkit-2253 scales
+2026-12-23 12:14:10 UTC | 17:44:10 IST | step.started es-toolkit-2253 appeals
+2026-12-23 12:14:17 UTC | 17:44:17 IST | step.finished es-toolkit-2253 appeals
+2026-12-23 12:14:17 UTC | 17:44:17 IST | step.started es-toolkit-2253 appeals-second
+2026-12-23 12:14:25 UTC | 17:44:25 IST | step.finished es-toolkit-2253 appeals-second
+2026-12-23 12:14:25 UTC | 17:44:25 IST | step.started es-toolkit-2253 verdict
+2026-12-23 12:14:25 UTC | 17:44:25 IST | step.finished es-toolkit-2253 verdict
+2026-12-23 12:14:25 UTC | 17:44:25 IST | step.started es-toolkit-2253 stamp
+2026-12-23 12:14:25 UTC | 17:44:25 IST | step.finished es-toolkit-2253 stamp
+2026-12-23 12:14:25 UTC | 17:44:25 IST | parcel.stamped es-toolkit-2253 HELD the two readings disagree
+2026-12-23 12:14:27 UTC | 17:44:27 IST | parcel.started pk-104
+2026-12-23 12:14:27 UTC | 17:44:27 IST | step.started pk-104 unpack
+2026-12-23 12:14:27 UTC | 17:44:27 IST | step.finished pk-104 unpack
+2026-12-23 12:14:27 UTC | 17:44:27 IST | step.started pk-104 desk
+2026-12-23 12:14:29 UTC | 17:44:29 IST | step.finished pk-104 desk
+2026-12-23 12:14:29 UTC | 17:44:29 IST | step.started pk-104 declare
+2026-12-23 12:14:29 UTC | 17:44:29 IST | step.finished pk-104 declare
+2026-12-23 12:14:29 UTC | 17:44:29 IST | step.started pk-104 inspect
+2026-12-23 12:14:42 UTC | 17:44:42 IST | step.finished pk-104 inspect
+2026-12-23 12:14:42 UTC | 17:44:42 IST | step.started pk-104 scales
+2026-12-23 12:14:43 UTC | 17:44:43 IST | step.finished pk-104 scales
+2026-12-23 12:14:43 UTC | 17:44:43 IST | step.started pk-104 appeals
+2026-12-23 12:14:46 UTC | 17:44:46 IST | step.finished pk-104 appeals
+2026-12-23 12:14:46 UTC | 17:44:46 IST | step.started pk-104 appeals-second
+2026-12-23 12:14:48 UTC | 17:44:48 IST | step.finished pk-104 appeals-second
+2026-12-23 12:14:48 UTC | 17:44:48 IST | step.started pk-104 verdict
+2026-12-23 12:14:48 UTC | 17:44:48 IST | step.finished pk-104 verdict
+2026-12-23 12:14:48 UTC | 17:44:48 IST | step.started pk-104 xray
+2026-12-23 12:14:49 UTC | 17:44:49 IST | step.finished pk-104 xray
+2026-12-23 12:14:49 UTC | 17:44:49 IST | step.started pk-104 stamp
+2026-12-23 12:14:49 UTC | 17:44:49 IST | step.finished pk-104 stamp
+2026-12-23 12:14:49 UTC | 17:44:49 IST | parcel.stamped pk-104 HELD x-ray: not-scanned
+2026-12-23 12:14:50 UTC | 17:44:50 IST | pacing zod-6133 spreading 123 looks over the shift next look at 2026-12-23T12:17:07.825Z
+2026-12-23 12:16:41 UTC | 17:46:41 IST | heartbeat: pacing, next look at 2026-12-23T12:17:07.825Z, $1.20 spent
+2026-12-23 12:17:07 UTC | 17:47:07 IST | pacing.finished
+2026-12-23 12:17:07 UTC | 17:47:07 IST | parcel.started zod-6133
+2026-12-23 12:17:07 UTC | 17:47:07 IST | step.started zod-6133 unpack
+2026-12-23 12:17:51 UTC | 17:47:51 IST | step.finished zod-6133 unpack
+2026-12-23 12:17:51 UTC | 17:47:51 IST | step.started zod-6133 desk
+2026-12-23 12:17:55 UTC | 17:47:55 IST | step.finished zod-6133 desk
+2026-12-23 12:17:55 UTC | 17:47:55 IST | step.started zod-6133 declare
+2026-12-23 12:17:55 UTC | 17:47:55 IST | step.finished zod-6133 declare
+2026-12-23 12:17:55 UTC | 17:47:55 IST | step.started zod-6133 inspect
+2026-12-23 12:18:22 UTC | 17:48:22 IST | step.finished zod-6133 inspect
+2026-12-23 12:18:22 UTC | 17:48:22 IST | step.started zod-6133 stamp
+2026-12-23 12:18:22 UTC | 17:48:22 IST | step.finished zod-6133 stamp
+2026-12-23 12:18:22 UTC | 17:48:22 IST | parcel.stamped zod-6133 GREEN CHANNEL nothing found
+2026-12-23 12:18:26 UTC | 17:48:26 IST | pacing marked-4160 spreading 126 looks over the shift next look at 2026-12-23T12:19:43.340Z
+2026-12-23 12:19:43 UTC | 17:49:43 IST | pacing.finished
+2026-12-23 12:19:43 UTC | 17:49:43 IST | parcel.started marked-4160
+2026-12-23 12:19:43 UTC | 17:49:43 IST | step.started marked-4160 unpack
+2026-12-23 12:19:58 UTC | 17:49:58 IST | step.finished marked-4160 unpack
+2026-12-23 12:19:59 UTC | 17:49:59 IST | step.started marked-4160 desk
+2026-12-23 12:20:03 UTC | 17:50:03 IST | step.finished marked-4160 desk
+2026-12-23 12:20:03 UTC | 17:50:03 IST | step.started marked-4160 declare
+2026-12-23 12:20:03 UTC | 17:50:03 IST | step.finished marked-4160 declare
+2026-12-23 12:20:03 UTC | 17:50:03 IST | step.started marked-4160 inspect
+2026-12-23 12:20:41 UTC | 17:50:41 IST | heartbeat: marked-4160 pass 0, $1.31 spent
+2026-12-23 12:20:53 UTC | 17:50:53 IST | step.finished marked-4160 inspect
+2026-12-23 12:20:53 UTC | 17:50:53 IST | step.started marked-4160 scales
+2026-12-23 12:20:54 UTC | 17:50:54 IST | step.finished marked-4160 scales
+2026-12-23 12:20:54 UTC | 17:50:54 IST | step.started marked-4160 appeals
+2026-12-23 12:21:06 UTC | 17:51:06 IST | step.finished marked-4160 appeals
+2026-12-23 12:21:06 UTC | 17:51:06 IST | step.started marked-4160 appeals-second
+2026-12-23 12:21:13 UTC | 17:51:13 IST | step.finished marked-4160 appeals-second
+2026-12-23 12:21:13 UTC | 17:51:13 IST | step.started marked-4160 verdict
+2026-12-23 12:21:13 UTC | 17:51:13 IST | step.finished marked-4160 verdict
+2026-12-23 12:21:13 UTC | 17:51:13 IST | step.started marked-4160 stamp
+2026-12-23 12:21:13 UTC | 17:51:13 IST | step.finished marked-4160 stamp
+2026-12-23 12:21:14 UTC | 17:51:14 IST | parcel.stamped marked-4160 HELD Read literally, this rule excludes "01.", but the title's "starting with 1" and the description's CommonMark-conformance framing can also mean the number one, which would include "01.". The description never mentions zero-padded markers, so it is ambiguous whether this change was declared.
+2026-12-23 12:21:16 UTC | 17:51:16 IST | pacing valibot-1522 spreading 120 looks over the shift next look at 2026-12-23T12:22:25.337Z
+2026-12-23 12:22:25 UTC | 17:52:25 IST | pacing.finished
+2026-12-23 12:22:25 UTC | 17:52:25 IST | parcel.started valibot-1522
+2026-12-23 12:22:25 UTC | 17:52:25 IST | step.started valibot-1522 unpack
+2026-12-23 12:23:03 UTC | 17:53:03 IST | step.finished valibot-1522 unpack
+2026-12-23 12:23:03 UTC | 17:53:03 IST | step.started valibot-1522 desk
+2026-12-23 12:23:07 UTC | 17:53:07 IST | step.finished valibot-1522 desk
+2026-12-23 12:23:07 UTC | 17:53:07 IST | step.started valibot-1522 declare
+2026-12-23 12:23:07 UTC | 17:53:07 IST | step.finished valibot-1522 declare
+2026-12-23 12:23:07 UTC | 17:53:07 IST | step.started valibot-1522 inspect
+2026-12-23 12:23:36 UTC | 17:53:36 IST | step.finished valibot-1522 inspect
+2026-12-23 12:23:36 UTC | 17:53:36 IST | step.started valibot-1522 scales
+2026-12-23 12:23:57 UTC | 17:53:57 IST | step.finished valibot-1522 scales
+2026-12-23 12:23:57 UTC | 17:53:57 IST | step.started valibot-1522 appeals
+2026-12-23 12:24:05 UTC | 17:54:05 IST | step.finished valibot-1522 appeals
+2026-12-23 12:24:05 UTC | 17:54:05 IST | step.started valibot-1522 appeals-second
+2026-12-23 12:24:15 UTC | 17:54:15 IST | step.finished valibot-1522 appeals-second
+2026-12-23 12:24:15 UTC | 17:54:15 IST | step.started valibot-1522 verdict
+2026-12-23 12:24:15 UTC | 17:54:15 IST | step.finished valibot-1522 verdict
+2026-12-23 12:24:15 UTC | 17:54:15 IST | step.started valibot-1522 stamp
+2026-12-23 12:24:15 UTC | 17:54:15 IST | step.finished valibot-1522 stamp
+2026-12-23 12:24:15 UTC | 17:54:15 IST | parcel.stamped valibot-1522 DECLARED the description declares it
+2026-12-23 12:24:20 UTC | 17:54:20 IST | pacing cheerio-5708 spreading 118 looks over the shift next look at 2026-12-23T12:25:08.701Z
+2026-12-23 12:24:41 UTC | 17:54:41 IST | heartbeat: pacing, next look at 2026-12-23T12:25:08.701Z, $1.62 spent
+2026-12-23 12:25:08 UTC | 17:55:08 IST | pacing.finished
+2026-12-23 12:25:08 UTC | 17:55:08 IST | parcel.started cheerio-5708
+2026-12-23 12:25:08 UTC | 17:55:08 IST | step.started cheerio-5708 unpack
+2026-12-23 12:25:23 UTC | 17:55:23 IST | step.finished cheerio-5708 unpack
+2026-12-23 12:25:23 UTC | 17:55:23 IST | step.started cheerio-5708 desk
+2026-12-23 12:25:27 UTC | 17:55:27 IST | step.finished cheerio-5708 desk
+2026-12-23 12:25:27 UTC | 17:55:27 IST | step.started cheerio-5708 declare
+2026-12-23 12:25:27 UTC | 17:55:27 IST | step.finished cheerio-5708 declare
+2026-12-23 12:25:27 UTC | 17:55:27 IST | step.started cheerio-5708 inspect
+2026-12-23 12:26:03 UTC | 17:56:03 IST | step.finished cheerio-5708 inspect
+2026-12-23 12:26:03 UTC | 17:56:03 IST | step.started cheerio-5708 stamp
+2026-12-23 12:26:03 UTC | 17:56:03 IST | step.finished cheerio-5708 stamp
+2026-12-23 12:26:03 UTC | 17:56:03 IST | parcel.stamped cheerio-5708 GREEN CHANNEL nothing found
+2026-12-23 12:26:05 UTC | 17:56:05 IST | pacing pk-106 spreading 115 looks over the shift next look at 2026-12-23T12:27:54.905Z
+2026-12-23 12:27:54 UTC | 17:57:54 IST | pacing.finished
+2026-12-23 12:27:54 UTC | 17:57:54 IST | parcel.started pk-106
+2026-12-23 12:27:54 UTC | 17:57:54 IST | step.started pk-106 unpack
+2026-12-23 12:27:55 UTC | 17:57:55 IST | step.finished pk-106 unpack
+2026-12-23 12:27:55 UTC | 17:57:55 IST | step.started pk-106 desk
+2026-12-23 12:28:00 UTC | 17:58:00 IST | step.finished pk-106 desk
+2026-12-23 12:28:00 UTC | 17:58:00 IST | step.started pk-106 declare
+2026-12-23 12:28:00 UTC | 17:58:00 IST | step.finished pk-106 declare
+2026-12-23 12:28:00 UTC | 17:58:00 IST | step.started pk-106 inspect
+2026-12-23 12:28:16 UTC | 17:58:16 IST | step.finished pk-106 inspect
+2026-12-23 12:28:16 UTC | 17:58:16 IST | step.started pk-106 scales
+2026-12-23 12:28:17 UTC | 17:58:17 IST | step.finished pk-106 scales
+2026-12-23 12:28:17 UTC | 17:58:17 IST | step.started pk-106 appeals
+2026-12-23 12:28:20 UTC | 17:58:20 IST | step.finished pk-106 appeals
+2026-12-23 12:28:20 UTC | 17:58:20 IST | step.started pk-106 appeals-second
+2026-12-23 12:28:23 UTC | 17:58:23 IST | step.finished pk-106 appeals-second
+2026-12-23 12:28:23 UTC | 17:58:23 IST | step.started pk-106 verdict
+2026-12-23 12:28:23 UTC | 17:58:23 IST | step.finished pk-106 verdict
+2026-12-23 12:28:23 UTC | 17:58:23 IST | step.started pk-106 xray
+2026-12-23 12:28:23 UTC | 17:58:23 IST | step.finished pk-106 xray
+2026-12-23 12:28:23 UTC | 17:58:23 IST | step.started pk-106 stamp
+2026-12-23 12:28:23 UTC | 17:58:23 IST | step.finished pk-106 stamp
+2026-12-23 12:28:23 UTC | 17:58:23 IST | parcel.stamped pk-106 HELD x-ray: not-scanned
+2026-12-23 12:28:24 UTC | 17:58:24 IST | pacing hono-4973 spreading 117 looks over the shift next look at 2026-12-23T12:30:36.852Z
+2026-12-23 12:28:41 UTC | 17:58:41 IST | heartbeat: pacing, next look at 2026-12-23T12:30:36.852Z, $1.88 spent
+2026-12-23 12:30:36 UTC | 18:00:36 IST | pacing.finished
+2026-12-23 12:30:36 UTC | 18:00:36 IST | parcel.started hono-4973
+2026-12-23 12:30:36 UTC | 18:00:36 IST | step.started hono-4973 unpack
+2026-12-23 12:30:39 UTC | 18:00:39 IST | step.finished hono-4973 unpack
+2026-12-23 12:30:39 UTC | 18:00:39 IST | step.started hono-4973 stamp
+2026-12-23 12:30:39 UTC | 18:00:39 IST | step.finished hono-4973 stamp
+2026-12-23 12:30:39 UTC | 18:00:39 IST | parcel.stamped hono-4973 HELD could not open the parcel: install step of the before copy ended with exit 1
+2026-12-23 12:30:40 UTC | 18:00:40 IST | pacing es-toolkit-2248 spreading 117 looks over the shift next look at 2026-12-23T12:33:17.412Z
+2026-12-23 12:32:41 UTC | 18:02:41 IST | heartbeat: pacing, next look at 2026-12-23T12:33:17.412Z, $1.88 spent
+2026-12-23 12:33:17 UTC | 18:03:17 IST | pacing.finished
+2026-12-23 12:33:17 UTC | 18:03:17 IST | parcel.started es-toolkit-2248
+2026-12-23 12:33:17 UTC | 18:03:17 IST | step.started es-toolkit-2248 unpack
+2026-12-23 12:34:26 UTC | 18:04:26 IST | step.finished es-toolkit-2248 unpack
+2026-12-23 12:34:26 UTC | 18:04:26 IST | step.started es-toolkit-2248 stamp
+2026-12-23 12:34:26 UTC | 18:04:26 IST | step.finished es-toolkit-2248 stamp
+2026-12-23 12:34:26 UTC | 18:04:26 IST | parcel.stamped es-toolkit-2248 HELD could not open the parcel: test step of the before copy ended with exit 1
+2026-12-23 12:34:28 UTC | 18:04:28 IST | pacing zod-6759 spreading 117 looks over the shift next look at 2026-12-23T12:35:56.601Z
+2026-12-23 12:35:56 UTC | 18:05:56 IST | pacing.finished
+2026-12-23 12:35:56 UTC | 18:05:56 IST | parcel.started zod-6759
+2026-12-23 12:35:56 UTC | 18:05:56 IST | step.started zod-6759 unpack
+2026-12-23 12:36:41 UTC | 18:06:41 IST | heartbeat: zod-6759 pass 0, $1.88 spent
+2026-12-23 12:37:12 UTC | 18:07:12 IST | step.finished zod-6759 unpack
+2026-12-23 12:37:12 UTC | 18:07:12 IST | step.started zod-6759 desk
+2026-12-23 12:37:18 UTC | 18:07:18 IST | step.finished zod-6759 desk
+2026-12-23 12:37:18 UTC | 18:07:18 IST | step.started zod-6759 declare
+2026-12-23 12:37:18 UTC | 18:07:18 IST | step.finished zod-6759 declare
+2026-12-23 12:37:18 UTC | 18:07:18 IST | step.started zod-6759 inspect
+2026-12-23 12:38:11 UTC | 18:08:11 IST | step.finished zod-6759 inspect
+2026-12-23 12:38:11 UTC | 18:08:11 IST | step.started zod-6759 scales
+2026-12-23 12:38:18 UTC | 18:08:18 IST | step.finished zod-6759 scales
+2026-12-23 12:38:18 UTC | 18:08:18 IST | step.started zod-6759 appeals
+2026-12-23 12:38:24 UTC | 18:08:24 IST | step.finished zod-6759 appeals
+2026-12-23 12:38:24 UTC | 18:08:24 IST | step.started zod-6759 appeals-second
+2026-12-23 12:38:30 UTC | 18:08:30 IST | step.finished zod-6759 appeals-second
+2026-12-23 12:38:30 UTC | 18:08:30 IST | step.started zod-6759 verdict
+2026-12-23 12:38:30 UTC | 18:08:30 IST | step.finished zod-6759 verdict
+2026-12-23 12:38:30 UTC | 18:08:30 IST | step.started zod-6759 stamp
+2026-12-23 12:38:30 UTC | 18:08:30 IST | step.finished zod-6759 stamp
+2026-12-23 12:38:30 UTC | 18:08:30 IST | parcel.stamped zod-6759 DECLARED the description declares it
+2026-12-23 12:38:35 UTC | 18:08:35 IST | pacing pk-103 spreading 109 looks over the shift next look at 2026-12-23T12:38:46.012Z
+2026-12-23 12:38:46 UTC | 18:08:46 IST | pacing.finished
+2026-12-23 12:38:46 UTC | 18:08:46 IST | parcel.started pk-103
+2026-12-23 12:38:46 UTC | 18:08:46 IST | step.started pk-103 unpack
+2026-12-23 12:38:46 UTC | 18:08:46 IST | step.finished pk-103 unpack
+2026-12-23 12:38:46 UTC | 18:08:46 IST | step.started pk-103 desk
+2026-12-23 12:38:49 UTC | 18:08:49 IST | step.finished pk-103 desk
+2026-12-23 12:38:49 UTC | 18:08:49 IST | step.started pk-103 declare
+2026-12-23 12:38:49 UTC | 18:08:49 IST | step.finished pk-103 declare
+2026-12-23 12:38:49 UTC | 18:08:49 IST | step.started pk-103 inspect
+2026-12-23 12:39:02 UTC | 18:09:02 IST | step.finished pk-103 inspect
+2026-12-23 12:39:02 UTC | 18:09:02 IST | step.started pk-103 scales
+2026-12-23 12:39:03 UTC | 18:09:03 IST | step.finished pk-103 scales
+2026-12-23 12:39:03 UTC | 18:09:03 IST | step.started pk-103 appeals
+2026-12-23 12:39:05 UTC | 18:09:05 IST | step.finished pk-103 appeals
+2026-12-23 12:39:05 UTC | 18:09:05 IST | step.started pk-103 appeals-second
+2026-12-23 12:39:08 UTC | 18:09:08 IST | step.finished pk-103 appeals-second
+2026-12-23 12:39:08 UTC | 18:09:08 IST | step.started pk-103 verdict
+2026-12-23 12:39:08 UTC | 18:09:08 IST | step.finished pk-103 verdict
+2026-12-23 12:39:08 UTC | 18:09:08 IST | step.started pk-103 xray
+2026-12-23 12:39:08 UTC | 18:09:08 IST | step.finished pk-103 xray
+2026-12-23 12:39:08 UTC | 18:09:08 IST | step.started pk-103 stamp
+2026-12-23 12:39:08 UTC | 18:09:08 IST | step.finished pk-103 stamp
+2026-12-23 12:39:08 UTC | 18:09:08 IST | parcel.stamped pk-103 HELD x-ray: not-scanned
+2026-12-23 12:39:10 UTC | 18:09:10 IST | pacing marked-4110 spreading 111 looks over the shift next look at 2026-12-23T12:41:30.845Z
+2026-12-23 12:40:41 UTC | 18:10:41 IST | heartbeat: pacing, next look at 2026-12-23T12:41:30.845Z, $2.20 spent
+2026-12-23 12:41:30 UTC | 18:11:30 IST | pacing.finished
+2026-12-23 12:41:30 UTC | 18:11:30 IST | parcel.started marked-4110
+2026-12-23 12:41:30 UTC | 18:11:30 IST | step.started marked-4110 unpack
+2026-12-23 12:41:46 UTC | 18:11:46 IST | step.finished marked-4110 unpack
+2026-12-23 12:41:46 UTC | 18:11:46 IST | step.started marked-4110 desk
+2026-12-23 12:41:51 UTC | 18:11:51 IST | step.finished marked-4110 desk
+2026-12-23 12:41:51 UTC | 18:11:51 IST | step.started marked-4110 declare
+2026-12-23 12:41:51 UTC | 18:11:51 IST | step.finished marked-4110 declare
+2026-12-23 12:41:51 UTC | 18:11:51 IST | step.started marked-4110 inspect
+2026-12-23 12:42:16 UTC | 18:12:16 IST | step.finished marked-4110 inspect
+2026-12-23 12:42:16 UTC | 18:12:16 IST | step.started marked-4110 scales
+2026-12-23 12:42:17 UTC | 18:12:17 IST | step.finished marked-4110 scales
+2026-12-23 12:42:17 UTC | 18:12:17 IST | step.started marked-4110 appeals
+2026-12-23 12:42:26 UTC | 18:12:26 IST | step.finished marked-4110 appeals
+2026-12-23 12:42:26 UTC | 18:12:26 IST | step.started marked-4110 appeals-second
+2026-12-23 12:42:35 UTC | 18:12:35 IST | step.finished marked-4110 appeals-second
+2026-12-23 12:42:35 UTC | 18:12:35 IST | step.started marked-4110 verdict
+2026-12-23 12:42:35 UTC | 18:12:35 IST | step.finished marked-4110 verdict
+2026-12-23 12:42:35 UTC | 18:12:35 IST | step.started marked-4110 stamp
+2026-12-23 12:42:35 UTC | 18:12:35 IST | step.finished marked-4110 stamp
+2026-12-23 12:42:35 UTC | 18:12:35 IST | parcel.stamped marked-4110 DECLARED the description declares it
+2026-12-23 12:42:39 UTC | 18:12:39 IST | pacing cheerio-5614 spreading 109 looks over the shift next look at 2026-12-23T12:44:17.196Z
+2026-12-23 12:44:17 UTC | 18:14:17 IST | pacing.finished
+2026-12-23 12:44:17 UTC | 18:14:17 IST | parcel.started cheerio-5614
+2026-12-23 12:44:17 UTC | 18:14:17 IST | step.started cheerio-5614 unpack
+2026-12-23 12:44:32 UTC | 18:14:32 IST | step.finished cheerio-5614 unpack
+2026-12-23 12:44:32 UTC | 18:14:32 IST | step.started cheerio-5614 desk
+2026-12-23 12:44:36 UTC | 18:14:36 IST | step.finished cheerio-5614 desk
+2026-12-23 12:44:36 UTC | 18:14:36 IST | step.started cheerio-5614 declare
+2026-12-23 12:44:36 UTC | 18:14:36 IST | step.finished cheerio-5614 declare
+2026-12-23 12:44:36 UTC | 18:14:36 IST | step.started cheerio-5614 inspect
+2026-12-23 12:44:41 UTC | 18:14:41 IST | heartbeat: cheerio-5614 pass 0, $2.37 spent
+2026-12-23 12:44:54 UTC | 18:14:54 IST | step.finished cheerio-5614 inspect
+2026-12-23 12:44:54 UTC | 18:14:54 IST | step.started cheerio-5614 stamp
+2026-12-23 12:44:54 UTC | 18:14:54 IST | step.finished cheerio-5614 stamp
+2026-12-23 12:44:54 UTC | 18:14:54 IST | parcel.stamped cheerio-5614 HELD the inspector could not finish: a file write was denied
+2026-12-23 12:44:56 UTC | 18:14:56 IST | pacing es-toolkit-2150 spreading 112 looks over the shift next look at 2026-12-23T12:46:57.599Z
+2026-12-23 12:46:57 UTC | 18:16:57 IST | pacing.finished
+2026-12-23 12:46:57 UTC | 18:16:57 IST | parcel.started es-toolkit-2150
+2026-12-23 12:46:57 UTC | 18:16:57 IST | step.started es-toolkit-2150 unpack
+2026-12-23 12:48:41 UTC | 18:18:41 IST | heartbeat: es-toolkit-2150 pass 0, $2.43 spent
+2026-12-23 12:49:41 UTC | 18:19:41 IST | step.finished es-toolkit-2150 unpack
+2026-12-23 12:49:41 UTC | 18:19:41 IST | step.started es-toolkit-2150 desk
+2026-12-23 12:49:46 UTC | 18:19:46 IST | step.finished es-toolkit-2150 desk
+2026-12-23 12:49:46 UTC | 18:19:46 IST | step.started es-toolkit-2150 declare
+2026-12-23 12:49:46 UTC | 18:19:46 IST | step.finished es-toolkit-2150 declare
+2026-12-23 12:49:46 UTC | 18:19:46 IST | step.started es-toolkit-2150 inspect
+2026-12-23 12:50:05 UTC | 18:20:05 IST | step.finished es-toolkit-2150 inspect
+2026-12-23 12:50:05 UTC | 18:20:05 IST | step.started es-toolkit-2150 stamp
+2026-12-23 12:50:05 UTC | 18:20:05 IST | step.finished es-toolkit-2150 stamp
+2026-12-23 12:50:05 UTC | 18:20:05 IST | parcel.stamped es-toolkit-2150 GREEN CHANNEL nothing found
+2026-12-23 12:50:07 UTC | 18:20:07 IST | parcel.started zod-6662
+2026-12-23 12:50:07 UTC | 18:20:07 IST | step.started zod-6662 unpack
+2026-12-23 12:51:37 UTC | 18:21:37 IST | step.finished zod-6662 unpack
+2026-12-23 12:51:37 UTC | 18:21:37 IST | step.started zod-6662 desk
+2026-12-23 12:51:43 UTC | 18:21:43 IST | step.finished zod-6662 desk
+2026-12-23 12:51:43 UTC | 18:21:43 IST | step.started zod-6662 declare
+2026-12-23 12:51:43 UTC | 18:21:43 IST | step.finished zod-6662 declare
+2026-12-23 12:51:43 UTC | 18:21:43 IST | step.started zod-6662 inspect
+2026-12-23 12:52:21 UTC | 18:22:21 IST | step.finished zod-6662 inspect
+2026-12-23 12:52:21 UTC | 18:22:21 IST | step.started zod-6662 scales
+2026-12-23 12:52:29 UTC | 18:22:29 IST | step.finished zod-6662 scales
+2026-12-23 12:52:29 UTC | 18:22:29 IST | step.started zod-6662 appeals
+2026-12-23 12:52:36 UTC | 18:22:36 IST | step.finished zod-6662 appeals
+2026-12-23 12:52:36 UTC | 18:22:36 IST | step.started zod-6662 appeals-second
+2026-12-23 12:52:41 UTC | 18:22:41 IST | heartbeat: zod-6662 pass 0, $2.68 spent
+2026-12-23 12:52:44 UTC | 18:22:44 IST | step.finished zod-6662 appeals-second
+2026-12-23 12:52:44 UTC | 18:22:44 IST | step.started zod-6662 verdict
+2026-12-23 12:52:44 UTC | 18:22:44 IST | step.finished zod-6662 verdict
+2026-12-23 12:52:44 UTC | 18:22:44 IST | step.started zod-6662 xray
+2026-12-23 12:52:44 UTC | 18:22:44 IST | step.finished zod-6662 xray
+2026-12-23 12:52:44 UTC | 18:22:44 IST | step.started zod-6662 stamp
+2026-12-23 12:52:44 UTC | 18:22:44 IST | step.finished zod-6662 stamp
+2026-12-23 12:52:44 UTC | 18:22:44 IST | parcel.stamped zod-6662 HELD x-ray: not-scanned
+2026-12-23 12:52:49 UTC | 18:22:49 IST | parcel.started marked-4359
+2026-12-23 12:52:49 UTC | 18:22:49 IST | step.started marked-4359 unpack
+2026-12-23 12:53:05 UTC | 18:23:05 IST | step.finished marked-4359 unpack
+2026-12-23 12:53:05 UTC | 18:23:05 IST | step.started marked-4359 desk
+2026-12-23 12:53:11 UTC | 18:23:11 IST | step.finished marked-4359 desk
+2026-12-23 12:53:11 UTC | 18:23:11 IST | step.started marked-4359 declare
+2026-12-23 12:53:11 UTC | 18:23:11 IST | step.finished marked-4359 declare
+2026-12-23 12:53:11 UTC | 18:23:11 IST | step.started marked-4359 inspect
+2026-12-23 12:53:56 UTC | 18:23:56 IST | step.finished marked-4359 inspect
+2026-12-23 12:53:56 UTC | 18:23:56 IST | step.started marked-4359 stamp
+2026-12-23 12:53:56 UTC | 18:23:56 IST | step.finished marked-4359 stamp
+2026-12-23 12:53:56 UTC | 18:23:56 IST | parcel.stamped marked-4359 GREEN CHANNEL nothing found
+2026-12-23 12:53:59 UTC | 18:23:59 IST | pacing cheerio-5655 spreading 106 looks over the shift next look at 2026-12-23T12:55:34.066Z
+2026-12-23 12:55:34 UTC | 18:25:34 IST | pacing.finished
+2026-12-23 12:55:34 UTC | 18:25:34 IST | parcel.started cheerio-5655
+2026-12-23 12:55:34 UTC | 18:25:34 IST | step.started cheerio-5655 unpack
+2026-12-23 12:55:46 UTC | 18:25:46 IST | step.finished cheerio-5655 unpack
+2026-12-23 12:55:46 UTC | 18:25:46 IST | step.started cheerio-5655 desk
+2026-12-23 12:55:49 UTC | 18:25:49 IST | step.finished cheerio-5655 desk
+2026-12-23 12:55:49 UTC | 18:25:49 IST | step.started cheerio-5655 declare
+2026-12-23 12:55:49 UTC | 18:25:49 IST | step.finished cheerio-5655 declare
+2026-12-23 12:55:49 UTC | 18:25:49 IST | step.started cheerio-5655 inspect
+2026-12-23 12:56:41 UTC | 18:26:41 IST | heartbeat: cheerio-5655 pass 0, $2.91 spent
+2026-12-23 12:56:45 UTC | 18:26:45 IST | step.finished cheerio-5655 inspect
+2026-12-23 12:56:45 UTC | 18:26:45 IST | step.started cheerio-5655 scales
+2026-12-23 12:56:48 UTC | 18:26:48 IST | step.finished cheerio-5655 scales
+2026-12-23 12:56:48 UTC | 18:26:48 IST | step.started cheerio-5655 appeals
+2026-12-23 12:56:53 UTC | 18:26:53 IST | step.finished cheerio-5655 appeals
+2026-12-23 12:56:53 UTC | 18:26:53 IST | step.started cheerio-5655 appeals-second
+2026-12-23 12:56:58 UTC | 18:26:58 IST | step.finished cheerio-5655 appeals-second
+2026-12-23 12:56:58 UTC | 18:26:58 IST | step.started cheerio-5655 verdict
+2026-12-23 12:56:58 UTC | 18:26:58 IST | step.finished cheerio-5655 verdict
+2026-12-23 12:56:58 UTC | 18:26:58 IST | step.started cheerio-5655 stamp
+2026-12-23 12:56:58 UTC | 18:26:58 IST | step.finished cheerio-5655 stamp
+2026-12-23 12:56:58 UTC | 18:26:58 IST | parcel.stamped cheerio-5655 HELD the PR's own tests expect the new behaviour
+2026-12-23 12:57:00 UTC | 18:27:00 IST | pacing es-toolkit-2196 spreading 103 looks over the shift next look at 2026-12-23T12:58:21.913Z
+2026-12-23 12:58:21 UTC | 18:28:21 IST | pacing.finished
+2026-12-23 12:58:21 UTC | 18:28:21 IST | parcel.started es-toolkit-2196
+2026-12-23 12:58:21 UTC | 18:28:21 IST | step.started es-toolkit-2196 unpack
+2026-12-23 12:59:37 UTC | 18:29:37 IST | step.finished es-toolkit-2196 unpack
+2026-12-23 12:59:37 UTC | 18:29:37 IST | step.started es-toolkit-2196 desk
+2026-12-23 12:59:40 UTC | 18:29:40 IST | step.finished es-toolkit-2196 desk
+2026-12-23 12:59:40 UTC | 18:29:40 IST | step.started es-toolkit-2196 declare
+2026-12-23 12:59:40 UTC | 18:29:40 IST | step.finished es-toolkit-2196 declare
+2026-12-23 12:59:40 UTC | 18:29:40 IST | step.started es-toolkit-2196 inspect
+2026-12-23 13:00:06 UTC | 18:30:06 IST | step.finished es-toolkit-2196 inspect
+2026-12-23 13:00:06 UTC | 18:30:06 IST | step.started es-toolkit-2196 scales
+2026-12-23 13:00:41 UTC | 18:30:41 IST | heartbeat: es-toolkit-2196 pass 0, $3.24 spent
+2026-12-23 13:00:46 UTC | 18:30:46 IST | step.finished es-toolkit-2196 scales
+2026-12-23 13:00:46 UTC | 18:30:46 IST | step.started es-toolkit-2196 appeals
+2026-12-23 13:00:52 UTC | 18:30:52 IST | step.finished es-toolkit-2196 appeals
+2026-12-23 13:00:52 UTC | 18:30:52 IST | step.started es-toolkit-2196 appeals-second
+2026-12-23 13:00:57 UTC | 18:30:57 IST | step.finished es-toolkit-2196 appeals-second
+2026-12-23 13:00:57 UTC | 18:30:57 IST | step.started es-toolkit-2196 verdict
+2026-12-23 13:00:57 UTC | 18:30:57 IST | step.finished es-toolkit-2196 verdict
+2026-12-23 13:00:57 UTC | 18:30:57 IST | step.started es-toolkit-2196 xray
+2026-12-23 13:00:57 UTC | 18:30:57 IST | step.finished es-toolkit-2196 xray
+2026-12-23 13:00:57 UTC | 18:30:57 IST | step.started es-toolkit-2196 stamp
+2026-12-23 13:00:57 UTC | 18:30:57 IST | step.finished es-toolkit-2196 stamp
+2026-12-23 13:00:57 UTC | 18:30:57 IST | parcel.stamped es-toolkit-2196 HELD x-ray: not-scanned
+2026-12-23 13:00:59 UTC | 18:30:59 IST | pacing zod-6387 spreading 99 looks over the shift next look at 2026-12-23T13:01:14.847Z
+2026-12-23 13:01:14 UTC | 18:31:14 IST | pacing.finished
+2026-12-23 13:01:14 UTC | 18:31:14 IST | parcel.started zod-6387
+2026-12-23 13:01:14 UTC | 18:31:14 IST | step.started zod-6387 unpack
+2026-12-23 13:02:10 UTC | 18:32:10 IST | step.finished zod-6387 unpack
+2026-12-23 13:02:10 UTC | 18:32:10 IST | step.started zod-6387 desk
+2026-12-23 13:02:19 UTC | 18:32:19 IST | step.finished zod-6387 desk
+2026-12-23 13:02:19 UTC | 18:32:19 IST | step.started zod-6387 declare
+2026-12-23 13:02:19 UTC | 18:32:19 IST | step.finished zod-6387 declare
+2026-12-23 13:02:19 UTC | 18:32:19 IST | step.started zod-6387 inspect
+2026-12-23 13:02:51 UTC | 18:32:51 IST | step.finished zod-6387 inspect
+2026-12-23 13:02:51 UTC | 18:32:51 IST | step.started zod-6387 scales
+2026-12-23 13:02:57 UTC | 18:32:57 IST | step.finished zod-6387 scales
+2026-12-23 13:02:57 UTC | 18:32:57 IST | step.started zod-6387 appeals
+2026-12-23 13:03:02 UTC | 18:33:02 IST | step.finished zod-6387 appeals
+2026-12-23 13:03:02 UTC | 18:33:02 IST | step.started zod-6387 appeals-second
+2026-12-23 13:03:06 UTC | 18:33:06 IST | step.finished zod-6387 appeals-second
+2026-12-23 13:03:06 UTC | 18:33:06 IST | step.started zod-6387 verdict
+2026-12-23 13:03:06 UTC | 18:33:06 IST | step.finished zod-6387 verdict
+2026-12-23 13:03:06 UTC | 18:33:06 IST | step.started zod-6387 xray
+2026-12-23 13:03:06 UTC | 18:33:06 IST | step.finished zod-6387 xray
+2026-12-23 13:03:06 UTC | 18:33:06 IST | step.started zod-6387 stamp
+2026-12-23 13:03:06 UTC | 18:33:06 IST | step.finished zod-6387 stamp
+2026-12-23 13:03:06 UTC | 18:33:06 IST | parcel.stamped zod-6387 HELD x-ray: not-scanned
+2026-12-23 13:03:13 UTC | 18:33:13 IST | xray.pushed
+2026-12-23 13:03:13 UTC | 18:33:13 IST | pacing marked-4481 spreading 95 looks over the shift next look at 2026-12-23T13:04:13.242Z
+2026-12-23 13:04:13 UTC | 18:34:13 IST | pacing.finished
+2026-12-23 13:04:13 UTC | 18:34:13 IST | parcel.started marked-4481
+2026-12-23 13:04:13 UTC | 18:34:13 IST | step.started marked-4481 unpack
+2026-12-23 13:04:30 UTC | 18:34:30 IST | step.finished marked-4481 unpack
+2026-12-23 13:04:30 UTC | 18:34:30 IST | step.started marked-4481 desk
+2026-12-23 13:04:34 UTC | 18:34:34 IST | step.finished marked-4481 desk
+2026-12-23 13:04:34 UTC | 18:34:34 IST | step.started marked-4481 declare
+2026-12-23 13:04:34 UTC | 18:34:34 IST | step.finished marked-4481 declare
+2026-12-23 13:04:34 UTC | 18:34:34 IST | step.started marked-4481 inspect
+2026-12-23 13:04:41 UTC | 18:34:41 IST | heartbeat: marked-4481 pass 0, $3.55 spent
+2026-12-23 13:04:45 UTC | 18:34:45 IST | step.finished marked-4481 inspect
+2026-12-23 13:04:45 UTC | 18:34:45 IST | step.started marked-4481 stamp
+2026-12-23 13:04:45 UTC | 18:34:45 IST | step.finished marked-4481 stamp
+2026-12-23 13:04:46 UTC | 18:34:46 IST | parcel.stamped marked-4481 GREEN CHANNEL nothing found
+2026-12-23 13:04:49 UTC | 18:34:49 IST | parcel.restamped pk-104 SEIZED proven, undeclared and x-ray clean
+2026-12-23 13:04:50 UTC | 18:34:50 IST | parcel.restamped pk-106 SEIZED proven, undeclared and x-ray clean
+2026-12-23 13:04:51 UTC | 18:34:51 IST | parcel.restamped pk-103 SEIZED proven, undeclared and x-ray clean
+2026-12-23 13:04:52 UTC | 18:34:52 IST | parcel.restamped zod-6662 SEIZED proven, undeclared and x-ray clean
+2026-12-23 13:04:53 UTC | 18:34:53 IST | parcel.restamped es-toolkit-2196 SEIZED proven, undeclared and x-ray clean
+2026-12-23 13:04:54 UTC | 18:34:54 IST | parcel.restamped zod-6387 SEIZED proven, undeclared and x-ray clean
+2026-12-23 13:04:54 UTC | 18:34:54 IST | pacing cheerio-5645 spreading 97 looks over the shift next look at 2026-12-23T13:07:06.119Z
+2026-12-23 13:07:06 UTC | 18:37:06 IST | pacing.finished
+2026-12-23 13:07:06 UTC | 18:37:06 IST | parcel.started cheerio-5645
+2026-12-23 13:07:06 UTC | 18:37:06 IST | step.started cheerio-5645 unpack
+2026-12-23 13:07:18 UTC | 18:37:18 IST | step.finished cheerio-5645 unpack
+2026-12-23 13:07:18 UTC | 18:37:18 IST | step.started cheerio-5645 desk
+2026-12-23 13:07:23 UTC | 18:37:23 IST | step.finished cheerio-5645 desk
+2026-12-23 13:07:23 UTC | 18:37:23 IST | step.started cheerio-5645 declare
+2026-12-23 13:07:23 UTC | 18:37:23 IST | step.finished cheerio-5645 declare
+2026-12-23 13:07:23 UTC | 18:37:23 IST | step.started cheerio-5645 inspect
+2026-12-23 13:07:54 UTC | 18:37:54 IST | step.finished cheerio-5645 inspect
+2026-12-23 13:07:54 UTC | 18:37:54 IST | step.started cheerio-5645 scales
+2026-12-23 13:08:41 UTC | 18:38:41 IST | heartbeat: cheerio-5645 pass 0, $3.70 spent
+2026-12-23 13:08:54 UTC | 18:38:54 IST | step.finished cheerio-5645 scales
+2026-12-23 13:08:54 UTC | 18:38:54 IST | step.started cheerio-5645 appeals
+2026-12-23 13:08:59 UTC | 18:38:59 IST | step.finished cheerio-5645 appeals
+2026-12-23 13:08:59 UTC | 18:38:59 IST | step.started cheerio-5645 appeals-second
+2026-12-23 13:09:05 UTC | 18:39:05 IST | step.finished cheerio-5645 appeals-second
+2026-12-23 13:09:05 UTC | 18:39:05 IST | step.started cheerio-5645 verdict
+2026-12-23 13:09:05 UTC | 18:39:05 IST | step.finished cheerio-5645 verdict
+2026-12-23 13:09:05 UTC | 18:39:05 IST | step.started cheerio-5645 stamp
+2026-12-23 13:09:05 UTC | 18:39:05 IST | step.finished cheerio-5645 stamp
+2026-12-23 13:09:05 UTC | 18:39:05 IST | parcel.stamped cheerio-5645 DECLARED the description declares it
+2026-12-23 13:09:07 UTC | 18:39:07 IST | pacing pk-108 spreading 89 looks over the shift next look at 2026-12-23T13:10:12.594Z
+2026-12-23 13:10:12 UTC | 18:40:12 IST | pacing.finished
+2026-12-23 13:10:12 UTC | 18:40:12 IST | parcel.started pk-108
+2026-12-23 13:10:12 UTC | 18:40:12 IST | step.started pk-108 unpack
+2026-12-23 13:10:12 UTC | 18:40:12 IST | step.finished pk-108 unpack
+2026-12-23 13:10:12 UTC | 18:40:12 IST | step.started pk-108 desk
+2026-12-23 13:10:16 UTC | 18:40:16 IST | step.finished pk-108 desk
+2026-12-23 13:10:16 UTC | 18:40:16 IST | step.started pk-108 declare
+2026-12-23 13:10:16 UTC | 18:40:16 IST | step.finished pk-108 declare
+2026-12-23 13:10:16 UTC | 18:40:16 IST | step.started pk-108 inspect
+2026-12-23 13:10:29 UTC | 18:40:29 IST | step.finished pk-108 inspect
+2026-12-23 13:10:29 UTC | 18:40:29 IST | step.started pk-108 stamp
+2026-12-23 13:10:29 UTC | 18:40:29 IST | step.finished pk-108 stamp
+2026-12-23 13:10:29 UTC | 18:40:29 IST | parcel.stamped pk-108 GREEN CHANNEL nothing found
+2026-12-23 13:10:31 UTC | 18:40:31 IST | pacing es-toolkit-2256 spreading 91 looks over the shift next look at 2026-12-23T13:13:12.920Z
+2026-12-23 13:12:41 UTC | 18:42:41 IST | heartbeat: pacing, next look at 2026-12-23T13:13:12.920Z, $4.01 spent
+2026-12-23 13:13:12 UTC | 18:43:12 IST | pacing.finished
+2026-12-23 13:13:12 UTC | 18:43:12 IST | parcel.started es-toolkit-2256
+2026-12-23 13:13:12 UTC | 18:43:12 IST | step.started es-toolkit-2256 unpack
+2026-12-23 13:14:38 UTC | 18:44:38 IST | step.finished es-toolkit-2256 unpack
+2026-12-23 13:14:38 UTC | 18:44:38 IST | step.started es-toolkit-2256 desk
+2026-12-23 13:14:43 UTC | 18:44:43 IST | step.finished es-toolkit-2256 desk
+2026-12-23 13:14:43 UTC | 18:44:43 IST | step.started es-toolkit-2256 declare
+2026-12-23 13:14:43 UTC | 18:44:43 IST | step.finished es-toolkit-2256 declare
+2026-12-23 13:14:43 UTC | 18:44:43 IST | step.started es-toolkit-2256 inspect
+2026-12-23 13:15:06 UTC | 18:45:06 IST | step.finished es-toolkit-2256 inspect
+2026-12-23 13:15:06 UTC | 18:45:06 IST | step.started es-toolkit-2256 scales
+2026-12-23 13:15:22 UTC | 18:45:22 IST | step.finished es-toolkit-2256 scales
+2026-12-23 13:15:22 UTC | 18:45:22 IST | step.started es-toolkit-2256 appeals
+2026-12-23 13:15:27 UTC | 18:45:27 IST | step.finished es-toolkit-2256 appeals
+2026-12-23 13:15:27 UTC | 18:45:27 IST | step.started es-toolkit-2256 appeals-second
+2026-12-23 13:15:31 UTC | 18:45:31 IST | step.finished es-toolkit-2256 appeals-second
+2026-12-23 13:15:31 UTC | 18:45:31 IST | step.started es-toolkit-2256 verdict
+2026-12-23 13:15:31 UTC | 18:45:31 IST | step.finished es-toolkit-2256 verdict
+2026-12-23 13:15:31 UTC | 18:45:31 IST | step.started es-toolkit-2256 xray
+2026-12-23 13:15:32 UTC | 18:45:32 IST | step.finished es-toolkit-2256 xray
+2026-12-23 13:15:32 UTC | 18:45:32 IST | step.started es-toolkit-2256 stamp
+2026-12-23 13:15:32 UTC | 18:45:32 IST | step.finished es-toolkit-2256 stamp
+2026-12-23 13:15:32 UTC | 18:45:32 IST | parcel.stamped es-toolkit-2256 HELD x-ray: not-scanned
+2026-12-23 13:15:34 UTC | 18:45:34 IST | pacing zod-6661 spreading 90 looks over the shift next look at 2026-12-23T13:16:13.249Z
+2026-12-23 13:16:13 UTC | 18:46:13 IST | pacing.finished
+2026-12-23 13:16:13 UTC | 18:46:13 IST | parcel.started zod-6661
+2026-12-23 13:16:13 UTC | 18:46:13 IST | step.started zod-6661 unpack
+2026-12-23 13:16:41 UTC | 18:46:41 IST | heartbeat: zod-6661 pass 0, $4.15 spent
+2026-12-23 13:17:34 UTC | 18:47:34 IST | step.finished zod-6661 unpack
+2026-12-23 13:17:34 UTC | 18:47:34 IST | step.started zod-6661 desk
+2026-12-23 13:17:39 UTC | 18:47:39 IST | step.finished zod-6661 desk
+2026-12-23 13:17:39 UTC | 18:47:39 IST | step.started zod-6661 declare
+2026-12-23 13:17:39 UTC | 18:47:39 IST | step.finished zod-6661 declare
+2026-12-23 13:17:39 UTC | 18:47:39 IST | step.started zod-6661 inspect
+2026-12-23 13:18:13 UTC | 18:48:13 IST | step.finished zod-6661 inspect
+2026-12-23 13:18:13 UTC | 18:48:13 IST | step.started zod-6661 scales
+2026-12-23 13:18:21 UTC | 18:48:21 IST | step.finished zod-6661 scales
+2026-12-23 13:18:21 UTC | 18:48:21 IST | step.started zod-6661 appeals
+2026-12-23 13:18:26 UTC | 18:48:26 IST | step.finished zod-6661 appeals
+2026-12-23 13:18:26 UTC | 18:48:26 IST | step.started zod-6661 appeals-second
+2026-12-23 13:18:31 UTC | 18:48:31 IST | step.finished zod-6661 appeals-second
+2026-12-23 13:18:31 UTC | 18:48:31 IST | step.started zod-6661 verdict
+2026-12-23 13:18:31 UTC | 18:48:31 IST | step.finished zod-6661 verdict
+2026-12-23 13:18:31 UTC | 18:48:31 IST | step.started zod-6661 stamp
+2026-12-23 13:18:31 UTC | 18:48:31 IST | step.finished zod-6661 stamp
+2026-12-23 13:18:31 UTC | 18:48:31 IST | parcel.stamped zod-6661 DECLARED the description declares it
+2026-12-23 13:18:37 UTC | 18:48:37 IST | pacing marked-4175 spreading 87 looks over the shift next look at 2026-12-23T13:19:17.722Z
+2026-12-23 13:19:17 UTC | 18:49:17 IST | pacing.finished
+2026-12-23 13:19:17 UTC | 18:49:17 IST | parcel.started marked-4175
+2026-12-23 13:19:17 UTC | 18:49:17 IST | step.started marked-4175 unpack
+2026-12-23 13:19:34 UTC | 18:49:34 IST | step.finished marked-4175 unpack
+2026-12-23 13:19:34 UTC | 18:49:34 IST | step.started marked-4175 desk
+2026-12-23 13:19:38 UTC | 18:49:38 IST | step.finished marked-4175 desk
+2026-12-23 13:19:38 UTC | 18:49:38 IST | step.started marked-4175 declare
+2026-12-23 13:19:38 UTC | 18:49:38 IST | step.finished marked-4175 declare
+2026-12-23 13:19:38 UTC | 18:49:38 IST | step.started marked-4175 inspect
+2026-12-23 13:20:41 UTC | 18:50:41 IST | heartbeat: marked-4175 pass 0, $4.38 spent
+2026-12-23 13:20:46 UTC | 18:50:46 IST | step.finished marked-4175 inspect
+2026-12-23 13:20:46 UTC | 18:50:46 IST | step.started marked-4175 scales
+2026-12-23 13:21:41 UTC | 18:51:41 IST | step.finished marked-4175 scales
+2026-12-23 13:21:41 UTC | 18:51:41 IST | step.started marked-4175 stamp
+2026-12-23 13:21:41 UTC | 18:51:41 IST | step.finished marked-4175 stamp
+2026-12-23 13:21:41 UTC | 18:51:41 IST | parcel.stamped marked-4175 HELD The exhibit did not pass every run on base.
+2026-12-23 13:21:44 UTC | 18:51:44 IST | pacing es-toolkit-2272 spreading 82 looks over the shift next look at 2026-12-23T13:22:31.190Z
+2026-12-23 13:22:31 UTC | 18:52:31 IST | pacing.finished
+2026-12-23 13:22:31 UTC | 18:52:31 IST | parcel.started es-toolkit-2272
+2026-12-23 13:22:31 UTC | 18:52:31 IST | step.started es-toolkit-2272 unpack
+2026-12-23 13:24:06 UTC | 18:54:06 IST | step.finished es-toolkit-2272 unpack
+2026-12-23 13:24:06 UTC | 18:54:06 IST | step.started es-toolkit-2272 desk
+2026-12-23 13:24:11 UTC | 18:54:11 IST | step.finished es-toolkit-2272 desk
+2026-12-23 13:24:11 UTC | 18:54:11 IST | step.started es-toolkit-2272 declare
+2026-12-23 13:24:11 UTC | 18:54:11 IST | step.finished es-toolkit-2272 declare
+2026-12-23 13:24:11 UTC | 18:54:11 IST | step.started es-toolkit-2272 inspect
+2026-12-23 13:24:39 UTC | 18:54:39 IST | step.finished es-toolkit-2272 inspect
+2026-12-23 13:24:39 UTC | 18:54:39 IST | step.started es-toolkit-2272 scales
+2026-12-23 13:24:41 UTC | 18:54:41 IST | heartbeat: es-toolkit-2272 pass 0, $4.77 spent
+2026-12-23 13:25:01 UTC | 18:55:01 IST | step.finished es-toolkit-2272 scales
+2026-12-23 13:25:01 UTC | 18:55:01 IST | step.started es-toolkit-2272 appeals
+2026-12-23 13:25:05 UTC | 18:55:05 IST | step.finished es-toolkit-2272 appeals
+2026-12-23 13:25:05 UTC | 18:55:05 IST | step.started es-toolkit-2272 appeals-second
+2026-12-23 13:25:09 UTC | 18:55:09 IST | step.finished es-toolkit-2272 appeals-second
+2026-12-23 13:25:09 UTC | 18:55:09 IST | step.started es-toolkit-2272 verdict
+2026-12-23 13:25:09 UTC | 18:55:09 IST | step.finished es-toolkit-2272 verdict
+2026-12-23 13:25:09 UTC | 18:55:09 IST | step.started es-toolkit-2272 xray
+2026-12-23 13:25:09 UTC | 18:55:09 IST | step.finished es-toolkit-2272 xray
+2026-12-23 13:25:09 UTC | 18:55:09 IST | step.started es-toolkit-2272 stamp
+2026-12-23 13:25:09 UTC | 18:55:09 IST | step.finished es-toolkit-2272 stamp
+2026-12-23 13:25:09 UTC | 18:55:09 IST | parcel.stamped es-toolkit-2272 HELD x-ray: not-scanned
+2026-12-23 13:25:11 UTC | 18:55:11 IST | pacing pk-101 spreading 82 looks over the shift next look at 2026-12-23T13:25:42.300Z
+2026-12-23 13:25:42 UTC | 18:55:42 IST | pacing.finished
+2026-12-23 13:25:42 UTC | 18:55:42 IST | parcel.started pk-101
+2026-12-23 13:25:42 UTC | 18:55:42 IST | step.started pk-101 unpack
+2026-12-23 13:25:42 UTC | 18:55:42 IST | step.finished pk-101 unpack
+2026-12-23 13:25:42 UTC | 18:55:42 IST | step.started pk-101 desk
+2026-12-23 13:25:47 UTC | 18:55:47 IST | step.finished pk-101 desk
+2026-12-23 13:25:47 UTC | 18:55:47 IST | step.started pk-101 declare
+2026-12-23 13:25:47 UTC | 18:55:47 IST | step.finished pk-101 declare
+2026-12-23 13:25:47 UTC | 18:55:47 IST | step.started pk-101 inspect
+2026-12-23 13:26:04 UTC | 18:56:04 IST | step.finished pk-101 inspect
+2026-12-23 13:26:04 UTC | 18:56:04 IST | step.started pk-101 scales
+2026-12-23 13:26:05 UTC | 18:56:05 IST | step.finished pk-101 scales
+2026-12-23 13:26:05 UTC | 18:56:05 IST | step.started pk-101 appeals
+2026-12-23 13:26:08 UTC | 18:56:08 IST | step.finished pk-101 appeals
+2026-12-23 13:26:09 UTC | 18:56:09 IST | step.started pk-101 appeals-second
+2026-12-23 13:26:12 UTC | 18:56:12 IST | step.finished pk-101 appeals-second
+2026-12-23 13:26:12 UTC | 18:56:12 IST | step.started pk-101 verdict
+2026-12-23 13:26:12 UTC | 18:56:12 IST | step.finished pk-101 verdict
+2026-12-23 13:26:12 UTC | 18:56:12 IST | step.started pk-101 xray
+2026-12-23 13:26:13 UTC | 18:56:13 IST | step.finished pk-101 xray
+2026-12-23 13:26:13 UTC | 18:56:13 IST | step.started pk-101 stamp
+2026-12-23 13:26:13 UTC | 18:56:13 IST | step.finished pk-101 stamp
+2026-12-23 13:26:13 UTC | 18:56:13 IST | parcel.stamped pk-101 HELD x-ray: not-scanned
+2026-12-23 13:26:14 UTC | 18:56:14 IST | pacing zod-6419 spreading 82 looks over the shift next look at 2026-12-23T13:28:51.079Z
+2026-12-23 13:28:41 UTC | 18:58:41 IST | heartbeat: pacing, next look at 2026-12-23T13:28:51.079Z, $4.92 spent
+2026-12-23 13:28:51 UTC | 18:58:51 IST | pacing.finished
+2026-12-23 13:28:51 UTC | 18:58:51 IST | parcel.started zod-6419
+2026-12-23 13:28:51 UTC | 18:58:51 IST | step.started zod-6419 unpack
+2026-12-23 13:29:31 UTC | 18:59:31 IST | step.finished zod-6419 unpack
+2026-12-23 13:29:31 UTC | 18:59:31 IST | step.started zod-6419 desk
+2026-12-23 13:29:40 UTC | 18:59:40 IST | step.finished zod-6419 desk
+2026-12-23 13:29:40 UTC | 18:59:40 IST | step.started zod-6419 declare
+2026-12-23 13:29:40 UTC | 18:59:40 IST | step.finished zod-6419 declare
+2026-12-23 13:29:40 UTC | 18:59:40 IST | step.started zod-6419 inspect
+2026-12-23 13:30:26 UTC | 19:00:26 IST | step.finished zod-6419 inspect
+2026-12-23 13:30:26 UTC | 19:00:26 IST | step.started zod-6419 scales
+2026-12-23 13:30:56 UTC | 19:00:56 IST | step.finished zod-6419 scales
+2026-12-23 13:30:56 UTC | 19:00:56 IST | step.started zod-6419 stamp
+2026-12-23 13:30:56 UTC | 19:00:56 IST | step.finished zod-6419 stamp
+2026-12-23 13:30:56 UTC | 19:00:56 IST | parcel.stamped zod-6419 HELD The exhibit did not pass every run on base.
+2026-12-23 13:31:00 UTC | 19:01:00 IST | pacing marked-4151 spreading 78 looks over the shift next look at 2026-12-23T13:32:07.120Z
+2026-12-23 13:32:07 UTC | 19:02:07 IST | pacing.finished
+2026-12-23 13:32:07 UTC | 19:02:07 IST | parcel.started marked-4151
+2026-12-23 13:32:07 UTC | 19:02:07 IST | step.started marked-4151 unpack
+2026-12-23 13:32:26 UTC | 19:02:26 IST | step.finished marked-4151 unpack
+2026-12-23 13:32:26 UTC | 19:02:26 IST | step.started marked-4151 desk
+2026-12-23 13:32:30 UTC | 19:02:30 IST | step.finished marked-4151 desk
+2026-12-23 13:32:30 UTC | 19:02:30 IST | step.started marked-4151 declare
+2026-12-23 13:32:30 UTC | 19:02:30 IST | step.finished marked-4151 declare
+2026-12-23 13:32:30 UTC | 19:02:30 IST | step.started marked-4151 inspect
+2026-12-23 13:32:41 UTC | 19:02:41 IST | heartbeat: marked-4151 pass 0, $5.20 spent
+2026-12-23 13:33:09 UTC | 19:03:09 IST | step.finished marked-4151 inspect
+2026-12-23 13:33:09 UTC | 19:03:09 IST | step.started marked-4151 scales
+2026-12-23 13:33:09 UTC | 19:03:09 IST | step.finished marked-4151 scales
+2026-12-23 13:33:09 UTC | 19:03:09 IST | step.started marked-4151 appeals
+2026-12-23 13:33:15 UTC | 19:03:15 IST | step.finished marked-4151 appeals
+2026-12-23 13:33:15 UTC | 19:03:15 IST | step.started marked-4151 appeals-second
+2026-12-23 13:33:21 UTC | 19:03:21 IST | step.finished marked-4151 appeals-second
+2026-12-23 13:33:21 UTC | 19:03:21 IST | step.started marked-4151 verdict
+2026-12-23 13:33:21 UTC | 19:03:21 IST | step.finished marked-4151 verdict
+2026-12-23 13:33:21 UTC | 19:03:21 IST | step.started marked-4151 xray
+2026-12-23 13:33:21 UTC | 19:03:21 IST | step.finished marked-4151 xray
+2026-12-23 13:33:21 UTC | 19:03:21 IST | step.started marked-4151 stamp
+2026-12-23 13:33:21 UTC | 19:03:21 IST | step.finished marked-4151 stamp
+2026-12-23 13:33:21 UTC | 19:03:21 IST | parcel.stamped marked-4151 HELD x-ray: not-scanned
+2026-12-23 13:33:23 UTC | 19:03:23 IST | pacing pk-102 spreading 77 looks over the shift next look at 2026-12-23T13:35:23.164Z
+2026-12-23 13:35:23 UTC | 19:05:23 IST | pacing.finished
+2026-12-23 13:35:23 UTC | 19:05:23 IST | parcel.started pk-102
+2026-12-23 13:35:23 UTC | 19:05:23 IST | step.started pk-102 unpack
+2026-12-23 13:35:23 UTC | 19:05:23 IST | step.finished pk-102 unpack
+2026-12-23 13:35:23 UTC | 19:05:23 IST | step.started pk-102 desk
+2026-12-23 13:35:25 UTC | 19:05:25 IST | step.finished pk-102 desk
+2026-12-23 13:35:25 UTC | 19:05:25 IST | step.started pk-102 declare
+2026-12-23 13:35:25 UTC | 19:05:25 IST | step.finished pk-102 declare
+2026-12-23 13:35:25 UTC | 19:05:25 IST | step.started pk-102 inspect
+2026-12-23 13:35:37 UTC | 19:05:37 IST | step.finished pk-102 inspect
+2026-12-23 13:35:37 UTC | 19:05:37 IST | step.started pk-102 stamp
+2026-12-23 13:35:37 UTC | 19:05:37 IST | step.finished pk-102 stamp
+2026-12-23 13:35:37 UTC | 19:05:37 IST | parcel.stamped pk-102 GREEN CHANNEL nothing found
+2026-12-23 13:35:38 UTC | 19:05:38 IST | pacing es-toolkit-2149 spreading 78 looks over the shift next look at 2026-12-23T13:38:34.177Z
+2026-12-23 13:36:41 UTC | 19:06:41 IST | heartbeat: pacing, next look at 2026-12-23T13:38:34.177Z, $5.43 spent
+2026-12-23 13:38:34 UTC | 19:08:34 IST | pacing.finished
+2026-12-23 13:38:34 UTC | 19:08:34 IST | parcel.started es-toolkit-2149
+2026-12-23 13:38:34 UTC | 19:08:34 IST | step.started es-toolkit-2149 unpack
+2026-12-23 13:40:41 UTC | 19:10:41 IST | heartbeat: es-toolkit-2149 pass 0, $5.43 spent
+2026-12-23 13:40:42 UTC | 19:10:42 IST | step.finished es-toolkit-2149 unpack
+2026-12-23 13:40:42 UTC | 19:10:42 IST | step.started es-toolkit-2149 desk
+2026-12-23 13:40:46 UTC | 19:10:46 IST | step.finished es-toolkit-2149 desk
+2026-12-23 13:40:46 UTC | 19:10:46 IST | step.started es-toolkit-2149 declare
+2026-12-23 13:40:46 UTC | 19:10:46 IST | step.finished es-toolkit-2149 declare
+2026-12-23 13:40:46 UTC | 19:10:46 IST | step.started es-toolkit-2149 inspect
+2026-12-23 13:41:15 UTC | 19:11:15 IST | step.finished es-toolkit-2149 inspect
+2026-12-23 13:41:15 UTC | 19:11:15 IST | step.started es-toolkit-2149 scales
+2026-12-23 13:41:30 UTC | 19:11:30 IST | step.finished es-toolkit-2149 scales
+2026-12-23 13:41:30 UTC | 19:11:30 IST | step.started es-toolkit-2149 appeals
+2026-12-23 13:41:36 UTC | 19:11:36 IST | step.finished es-toolkit-2149 appeals
+2026-12-23 13:41:36 UTC | 19:11:36 IST | step.started es-toolkit-2149 appeals-second
+2026-12-23 13:41:43 UTC | 19:11:43 IST | step.finished es-toolkit-2149 appeals-second
+2026-12-23 13:41:43 UTC | 19:11:43 IST | step.started es-toolkit-2149 verdict
+2026-12-23 13:41:43 UTC | 19:11:43 IST | step.finished es-toolkit-2149 verdict
+2026-12-23 13:41:43 UTC | 19:11:43 IST | step.started es-toolkit-2149 xray
+2026-12-23 13:41:43 UTC | 19:11:43 IST | step.finished es-toolkit-2149 xray
+2026-12-23 13:41:43 UTC | 19:11:43 IST | step.started es-toolkit-2149 stamp
+2026-12-23 13:41:43 UTC | 19:11:43 IST | step.finished es-toolkit-2149 stamp
+2026-12-23 13:41:43 UTC | 19:11:43 IST | parcel.stamped es-toolkit-2149 HELD x-ray: not-scanned
+2026-12-23 13:41:47 UTC | 19:11:47 IST | pacing zod-6660 spreading 74 looks over the shift next look at 2026-12-23T13:41:52.939Z
+2026-12-23 13:41:52 UTC | 19:11:52 IST | pacing.finished
+2026-12-23 13:41:52 UTC | 19:11:52 IST | parcel.started zod-6660
+2026-12-23 13:41:52 UTC | 19:11:52 IST | step.started zod-6660 unpack
+2026-12-23 13:43:05 UTC | 19:13:05 IST | step.finished zod-6660 unpack
+2026-12-23 13:43:05 UTC | 19:13:05 IST | step.started zod-6660 desk
+2026-12-23 13:43:10 UTC | 19:13:10 IST | step.finished zod-6660 desk
+2026-12-23 13:43:10 UTC | 19:13:10 IST | step.started zod-6660 declare
+2026-12-23 13:43:10 UTC | 19:13:10 IST | step.finished zod-6660 declare
+2026-12-23 13:43:10 UTC | 19:13:10 IST | step.started zod-6660 inspect
+2026-12-23 13:43:50 UTC | 19:13:50 IST | step.finished zod-6660 inspect
+2026-12-23 13:43:50 UTC | 19:13:50 IST | step.started zod-6660 scales
+2026-12-23 13:43:57 UTC | 19:13:57 IST | step.finished zod-6660 scales
+2026-12-23 13:43:57 UTC | 19:13:57 IST | step.started zod-6660 appeals
+2026-12-23 13:44:02 UTC | 19:14:02 IST | step.finished zod-6660 appeals
+2026-12-23 13:44:02 UTC | 19:14:02 IST | step.started zod-6660 appeals-second
+2026-12-23 13:44:08 UTC | 19:14:08 IST | step.finished zod-6660 appeals-second
+2026-12-23 13:44:08 UTC | 19:14:08 IST | step.started zod-6660 verdict
+2026-12-23 13:44:08 UTC | 19:14:08 IST | step.finished zod-6660 verdict
+2026-12-23 13:44:08 UTC | 19:14:08 IST | step.started zod-6660 stamp
+2026-12-23 13:44:08 UTC | 19:14:08 IST | step.finished zod-6660 stamp
+2026-12-23 13:44:08 UTC | 19:14:08 IST | parcel.stamped zod-6660 DECLARED the description declares it
+2026-12-23 13:44:16 UTC | 19:14:16 IST | pacing marked-4166 spreading 70 looks over the shift next look at 2026-12-23T13:45:20.213Z
+2026-12-23 13:44:41 UTC | 19:14:41 IST | heartbeat: pacing, next look at 2026-12-23T13:45:20.213Z, $5.82 spent
+2026-12-23 13:45:20 UTC | 19:15:20 IST | pacing.finished
+2026-12-23 13:45:20 UTC | 19:15:20 IST | parcel.started marked-4166
+2026-12-23 13:45:20 UTC | 19:15:20 IST | step.started marked-4166 unpack
+2026-12-23 13:45:35 UTC | 19:15:35 IST | step.finished marked-4166 unpack
+2026-12-23 13:45:35 UTC | 19:15:35 IST | step.started marked-4166 desk
+2026-12-23 13:45:40 UTC | 19:15:40 IST | step.finished marked-4166 desk
+2026-12-23 13:45:40 UTC | 19:15:40 IST | step.started marked-4166 declare
+2026-12-23 13:45:40 UTC | 19:15:40 IST | step.finished marked-4166 declare
+2026-12-23 13:45:40 UTC | 19:15:40 IST | step.started marked-4166 inspect
+2026-12-23 13:46:34 UTC | 19:16:34 IST | step.finished marked-4166 inspect
+2026-12-23 13:46:34 UTC | 19:16:34 IST | step.started marked-4166 scales
+2026-12-23 13:46:35 UTC | 19:16:35 IST | step.finished marked-4166 scales
+2026-12-23 13:46:35 UTC | 19:16:35 IST | step.started marked-4166 appeals
+2026-12-23 13:46:42 UTC | 19:16:42 IST | step.finished marked-4166 appeals
+2026-12-23 13:46:42 UTC | 19:16:42 IST | step.started marked-4166 appeals-second
+2026-12-23 13:46:47 UTC | 19:16:47 IST | step.finished marked-4166 appeals-second
+2026-12-23 13:46:47 UTC | 19:16:47 IST | step.started marked-4166 verdict
+2026-12-23 13:46:47 UTC | 19:16:47 IST | step.finished marked-4166 verdict
+2026-12-23 13:46:48 UTC | 19:16:48 IST | step.started marked-4166 stamp
+2026-12-23 13:46:48 UTC | 19:16:48 IST | step.finished marked-4166 stamp
+2026-12-23 13:46:48 UTC | 19:16:48 IST | parcel.stamped marked-4166 HELD the PR's own tests expect the new behaviour
+2026-12-23 13:46:52 UTC | 19:16:52 IST | pacing es-toolkit-2247 spreading 66 looks over the shift next look at 2026-12-23T13:48:56.907Z
+2026-12-23 13:48:41 UTC | 19:18:41 IST | heartbeat: pacing, next look at 2026-12-23T13:48:56.907Z, $5.98 spent
+2026-12-23 13:48:56 UTC | 19:18:56 IST | pacing.finished
+2026-12-23 13:48:56 UTC | 19:18:56 IST | parcel.started es-toolkit-2247
+2026-12-23 13:48:56 UTC | 19:18:56 IST | step.started es-toolkit-2247 unpack
+2026-12-23 13:50:38 UTC | 19:20:38 IST | step.finished es-toolkit-2247 unpack
+2026-12-23 13:50:38 UTC | 19:20:38 IST | step.started es-toolkit-2247 desk
+2026-12-23 13:50:46 UTC | 19:20:46 IST | step.finished es-toolkit-2247 desk
+2026-12-23 13:50:46 UTC | 19:20:46 IST | step.started es-toolkit-2247 declare
+2026-12-23 13:50:46 UTC | 19:20:46 IST | step.finished es-toolkit-2247 declare
+2026-12-23 13:50:46 UTC | 19:20:46 IST | step.started es-toolkit-2247 inspect
+2026-12-23 13:51:14 UTC | 19:21:14 IST | step.finished es-toolkit-2247 inspect
+2026-12-23 13:51:14 UTC | 19:21:14 IST | step.started es-toolkit-2247 scales
+2026-12-23 13:51:33 UTC | 19:21:33 IST | step.finished es-toolkit-2247 scales
+2026-12-23 13:51:33 UTC | 19:21:33 IST | step.started es-toolkit-2247 appeals
+2026-12-23 13:51:43 UTC | 19:21:43 IST | step.finished es-toolkit-2247 appeals
+2026-12-23 13:51:43 UTC | 19:21:43 IST | step.started es-toolkit-2247 appeals-second
+2026-12-23 13:51:53 UTC | 19:21:53 IST | step.finished es-toolkit-2247 appeals-second
+2026-12-23 13:51:53 UTC | 19:21:53 IST | step.started es-toolkit-2247 verdict
+2026-12-23 13:51:53 UTC | 19:21:53 IST | step.finished es-toolkit-2247 verdict
+2026-12-23 13:51:53 UTC | 19:21:53 IST | step.started es-toolkit-2247 xray
+2026-12-23 13:51:53 UTC | 19:21:53 IST | step.finished es-toolkit-2247 xray
+2026-12-23 13:51:53 UTC | 19:21:53 IST | step.started es-toolkit-2247 stamp
+2026-12-23 13:51:53 UTC | 19:21:53 IST | step.finished es-toolkit-2247 stamp
+2026-12-23 13:51:53 UTC | 19:21:53 IST | parcel.stamped es-toolkit-2247 HELD x-ray: not-scanned
+2026-12-23 13:51:55 UTC | 19:21:55 IST | pacing zod-6734 spreading 62 looks over the shift next look at 2026-12-23T13:52:44.088Z
+2026-12-23 13:52:41 UTC | 19:22:41 IST | heartbeat: pacing, next look at 2026-12-23T13:52:44.088Z, $6.24 spent
+2026-12-23 13:52:44 UTC | 19:22:44 IST | pacing.finished
+2026-12-23 13:52:44 UTC | 19:22:44 IST | parcel.started zod-6734
+2026-12-23 13:52:44 UTC | 19:22:44 IST | step.started zod-6734 unpack
+2026-12-23 13:53:52 UTC | 19:23:52 IST | step.finished zod-6734 unpack
+2026-12-23 13:53:52 UTC | 19:23:52 IST | step.started zod-6734 desk
+2026-12-23 13:53:57 UTC | 19:23:57 IST | step.finished zod-6734 desk
+2026-12-23 13:53:57 UTC | 19:23:57 IST | step.started zod-6734 declare
+2026-12-23 13:53:57 UTC | 19:23:57 IST | step.finished zod-6734 declare
+2026-12-23 13:53:57 UTC | 19:23:57 IST | step.started zod-6734 inspect
+2026-12-23 13:54:45 UTC | 19:24:45 IST | step.finished zod-6734 inspect
+2026-12-23 13:54:45 UTC | 19:24:45 IST | step.started zod-6734 scales
+2026-12-23 13:54:52 UTC | 19:24:52 IST | step.finished zod-6734 scales
+2026-12-23 13:54:52 UTC | 19:24:52 IST | step.started zod-6734 appeals
+2026-12-23 13:54:59 UTC | 19:24:59 IST | step.finished zod-6734 appeals
+2026-12-23 13:54:59 UTC | 19:24:59 IST | step.started zod-6734 appeals-second
+2026-12-23 13:55:07 UTC | 19:25:07 IST | step.finished zod-6734 appeals-second
+2026-12-23 13:55:07 UTC | 19:25:07 IST | step.started zod-6734 verdict
+2026-12-23 13:55:07 UTC | 19:25:07 IST | step.finished zod-6734 verdict
+2026-12-23 13:55:07 UTC | 19:25:07 IST | step.started zod-6734 stamp
+2026-12-23 13:55:07 UTC | 19:25:07 IST | step.finished zod-6734 stamp
+2026-12-23 13:55:07 UTC | 19:25:07 IST | parcel.stamped zod-6734 HELD The title's general fix could cover compile no longer falling back on such a shape, but the description names only the first parse and the shape helpers, never z.compile. The supplied material does not show that compile goes through the same fixed path.
+2026-12-23 13:55:12 UTC | 19:25:12 IST | pacing pk-107 spreading 58 looks over the shift next look at 2026-12-23T13:56:43.017Z
+2026-12-23 13:56:41 UTC | 19:26:41 IST | heartbeat: pacing, next look at 2026-12-23T13:56:43.017Z, $6.48 spent
+2026-12-23 13:56:43 UTC | 19:26:43 IST | pacing.finished
+2026-12-23 13:56:43 UTC | 19:26:43 IST | parcel.started pk-107
+2026-12-23 13:56:43 UTC | 19:26:43 IST | step.started pk-107 unpack
+2026-12-23 13:56:43 UTC | 19:26:43 IST | step.finished pk-107 unpack
+2026-12-23 13:56:43 UTC | 19:26:43 IST | step.started pk-107 desk
+2026-12-23 13:56:46 UTC | 19:26:46 IST | step.finished pk-107 desk
+2026-12-23 13:56:46 UTC | 19:26:46 IST | step.started pk-107 declare
+2026-12-23 13:56:46 UTC | 19:26:46 IST | step.finished pk-107 declare
+2026-12-23 13:56:46 UTC | 19:26:46 IST | step.started pk-107 inspect
+2026-12-23 13:57:01 UTC | 19:27:01 IST | step.finished pk-107 inspect
+2026-12-23 13:57:01 UTC | 19:27:01 IST | step.started pk-107 scales
+2026-12-23 13:57:01 UTC | 19:27:01 IST | step.finished pk-107 scales
+2026-12-23 13:57:01 UTC | 19:27:01 IST | step.started pk-107 appeals
+2026-12-23 13:57:05 UTC | 19:27:05 IST | step.finished pk-107 appeals
+2026-12-23 13:57:06 UTC | 19:27:06 IST | step.started pk-107 appeals-second
+2026-12-23 13:57:09 UTC | 19:27:09 IST | step.finished pk-107 appeals-second
+2026-12-23 13:57:09 UTC | 19:27:09 IST | step.started pk-107 verdict
+2026-12-23 13:57:09 UTC | 19:27:09 IST | step.finished pk-107 verdict
+2026-12-23 13:57:09 UTC | 19:27:09 IST | step.started pk-107 xray
+2026-12-23 13:57:09 UTC | 19:27:09 IST | step.finished pk-107 xray
+2026-12-23 13:57:09 UTC | 19:27:09 IST | step.started pk-107 stamp
+2026-12-23 13:57:09 UTC | 19:27:09 IST | step.finished pk-107 stamp
+2026-12-23 13:57:09 UTC | 19:27:09 IST | parcel.stamped pk-107 HELD x-ray: not-scanned
+2026-12-23 13:57:10 UTC | 19:27:10 IST | pacing marked-4178 spreading 54 looks over the shift next look at 2026-12-23T14:00:55.221Z
+2026-12-23 14:00:41 UTC | 19:30:41 IST | heartbeat: pacing, next look at 2026-12-23T14:00:55.221Z, $6.56 spent
+2026-12-23 14:00:55 UTC | 19:30:55 IST | pacing.finished
+2026-12-23 14:00:55 UTC | 19:30:55 IST | parcel.started marked-4178
+2026-12-23 14:00:55 UTC | 19:30:55 IST | step.started marked-4178 unpack
+2026-12-23 14:01:10 UTC | 19:31:10 IST | step.finished marked-4178 unpack
+2026-12-23 14:01:10 UTC | 19:31:10 IST | step.started marked-4178 desk
+2026-12-23 14:01:15 UTC | 19:31:15 IST | step.finished marked-4178 desk
+2026-12-23 14:01:15 UTC | 19:31:15 IST | step.started marked-4178 declare
+2026-12-23 14:01:15 UTC | 19:31:15 IST | step.finished marked-4178 declare
+2026-12-23 14:01:16 UTC | 19:31:16 IST | step.started marked-4178 inspect
+2026-12-23 14:01:40 UTC | 19:31:40 IST | step.finished marked-4178 inspect
+2026-12-23 14:01:40 UTC | 19:31:40 IST | step.started marked-4178 scales
+2026-12-23 14:02:15 UTC | 19:32:15 IST | step.finished marked-4178 scales
+2026-12-23 14:02:15 UTC | 19:32:15 IST | step.started marked-4178 stamp
+2026-12-23 14:02:15 UTC | 19:32:15 IST | step.finished marked-4178 stamp
+2026-12-23 14:02:15 UTC | 19:32:15 IST | parcel.stamped marked-4178 HELD The exhibit did not pass every run on base.
+2026-12-23 14:02:17 UTC | 19:32:17 IST | pacing es-toolkit-2229 spreading 50 looks over the shift next look at 2026-12-23T14:05:22.554Z
+2026-12-23 14:04:41 UTC | 19:34:41 IST | heartbeat: pacing, next look at 2026-12-23T14:05:22.554Z, $6.80 spent
+2026-12-23 14:05:22 UTC | 19:35:22 IST | pacing.finished
+2026-12-23 14:05:22 UTC | 19:35:22 IST | parcel.started es-toolkit-2229
+2026-12-23 14:05:22 UTC | 19:35:22 IST | step.started es-toolkit-2229 unpack
+2026-12-23 14:06:51 UTC | 19:36:51 IST | step.finished es-toolkit-2229 unpack
+2026-12-23 14:06:51 UTC | 19:36:51 IST | step.started es-toolkit-2229 desk
+2026-12-23 14:06:58 UTC | 19:36:58 IST | step.finished es-toolkit-2229 desk
+2026-12-23 14:06:58 UTC | 19:36:58 IST | step.started es-toolkit-2229 declare
+2026-12-23 14:06:58 UTC | 19:36:58 IST | step.finished es-toolkit-2229 declare
+2026-12-23 14:06:58 UTC | 19:36:58 IST | step.started es-toolkit-2229 inspect
+2026-12-23 14:07:23 UTC | 19:37:23 IST | step.finished es-toolkit-2229 inspect
+2026-12-23 14:07:23 UTC | 19:37:23 IST | step.started es-toolkit-2229 scales
+2026-12-23 14:07:46 UTC | 19:37:46 IST | step.finished es-toolkit-2229 scales
+2026-12-23 14:07:46 UTC | 19:37:46 IST | step.started es-toolkit-2229 appeals
+2026-12-23 14:07:52 UTC | 19:37:52 IST | step.finished es-toolkit-2229 appeals
+2026-12-23 14:07:52 UTC | 19:37:52 IST | step.started es-toolkit-2229 appeals-second
+2026-12-23 14:07:57 UTC | 19:37:57 IST | step.finished es-toolkit-2229 appeals-second
+2026-12-23 14:07:57 UTC | 19:37:57 IST | step.started es-toolkit-2229 verdict
+2026-12-23 14:07:57 UTC | 19:37:57 IST | step.finished es-toolkit-2229 verdict
+2026-12-23 14:07:57 UTC | 19:37:57 IST | step.started es-toolkit-2229 xray
+2026-12-23 14:07:58 UTC | 19:37:58 IST | step.finished es-toolkit-2229 xray
+2026-12-23 14:07:58 UTC | 19:37:58 IST | step.started es-toolkit-2229 stamp
+2026-12-23 14:07:58 UTC | 19:37:58 IST | step.finished es-toolkit-2229 stamp
+2026-12-23 14:07:58 UTC | 19:37:58 IST | parcel.stamped es-toolkit-2229 HELD x-ray: not-scanned
+2026-12-23 14:08:03 UTC | 19:38:03 IST | xray.pushed
+2026-12-23 14:08:03 UTC | 19:38:03 IST | pacing zod-6422 spreading 46 looks over the shift next look at 2026-12-23T14:10:07.318Z
+2026-12-23 14:08:41 UTC | 19:38:41 IST | heartbeat: pacing, next look at 2026-12-23T14:10:07.318Z, $6.97 spent
+2026-12-23 14:10:07 UTC | 19:40:07 IST | pacing.finished
+2026-12-23 14:10:07 UTC | 19:40:07 IST | parcel.started zod-6422
+2026-12-23 14:10:07 UTC | 19:40:07 IST | step.started zod-6422 unpack
+2026-12-23 14:11:16 UTC | 19:41:16 IST | step.finished zod-6422 unpack
+2026-12-23 14:11:16 UTC | 19:41:16 IST | step.started zod-6422 desk
+2026-12-23 14:11:23 UTC | 19:41:23 IST | step.finished zod-6422 desk
+2026-12-23 14:11:23 UTC | 19:41:23 IST | step.started zod-6422 declare
+2026-12-23 14:11:23 UTC | 19:41:23 IST | step.finished zod-6422 declare
+2026-12-23 14:11:23 UTC | 19:41:23 IST | step.started zod-6422 inspect
+2026-12-23 14:12:34 UTC | 19:42:34 IST | step.finished zod-6422 inspect
+2026-12-23 14:12:34 UTC | 19:42:34 IST | step.started zod-6422 scales
+2026-12-23 14:12:41 UTC | 19:42:41 IST | heartbeat: zod-6422 pass 0, $7.19 spent
+2026-12-23 14:13:23 UTC | 19:43:23 IST | step.finished zod-6422 scales
+2026-12-23 14:13:23 UTC | 19:43:23 IST | step.started zod-6422 stamp
+2026-12-23 14:13:23 UTC | 19:43:23 IST | step.finished zod-6422 stamp
+2026-12-23 14:13:23 UTC | 19:43:23 IST | parcel.stamped zod-6422 HELD the PR's own tests expect the new behaviour
+2026-12-23 14:13:31 UTC | 19:43:31 IST | parcel.restamped es-toolkit-2256 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:32 UTC | 19:43:32 IST | parcel.restamped es-toolkit-2272 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:33 UTC | 19:43:33 IST | parcel.restamped pk-101 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:33 UTC | 19:43:33 IST | parcel.restamped marked-4151 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:34 UTC | 19:43:34 IST | parcel.restamped es-toolkit-2149 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:35 UTC | 19:43:35 IST | parcel.restamped es-toolkit-2247 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:35 UTC | 19:43:35 IST | parcel.restamped pk-107 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:36 UTC | 19:43:36 IST | parcel.restamped es-toolkit-2229 SEIZED proven, undeclared and x-ray clean
+2026-12-23 14:13:36 UTC | 19:43:36 IST | pacing marked-4152 spreading 42 looks over the shift next look at 2026-12-23T14:15:12.423Z
+2026-12-23 14:15:12 UTC | 19:45:12 IST | pacing.finished
+2026-12-23 14:15:12 UTC | 19:45:12 IST | parcel.started marked-4152
+2026-12-23 14:15:12 UTC | 19:45:12 IST | step.started marked-4152 unpack
+2026-12-23 14:15:39 UTC | 19:45:39 IST | step.finished marked-4152 unpack
+2026-12-23 14:15:39 UTC | 19:45:39 IST | step.started marked-4152 desk
+2026-12-23 14:15:44 UTC | 19:45:44 IST | step.finished marked-4152 desk
+2026-12-23 14:15:44 UTC | 19:45:44 IST | step.started marked-4152 declare
+2026-12-23 14:15:44 UTC | 19:45:44 IST | step.finished marked-4152 declare
+2026-12-23 14:15:44 UTC | 19:45:44 IST | step.started marked-4152 inspect
+2026-12-23 14:16:25 UTC | 19:46:25 IST | step.finished marked-4152 inspect
+2026-12-23 14:16:25 UTC | 19:46:25 IST | step.started marked-4152 scales
+2026-12-23 14:16:41 UTC | 19:46:41 IST | heartbeat: marked-4152 pass 0, $7.43 spent
+2026-12-23 14:17:02 UTC | 19:47:02 IST | step.finished marked-4152 scales
+2026-12-23 14:17:02 UTC | 19:47:02 IST | step.started marked-4152 stamp
+2026-12-23 14:17:02 UTC | 19:47:02 IST | step.finished marked-4152 stamp
+2026-12-23 14:17:02 UTC | 19:47:02 IST | parcel.stamped marked-4152 HELD The exhibit passed on head, so it shows no change.
+2026-12-23 14:17:11 UTC | 19:47:11 IST | pacing es-toolkit-2254 spreading 38 looks over the shift next look at 2026-12-23T14:20:41.615Z
+2026-12-23 14:20:41 UTC | 19:50:41 IST | heartbeat: pacing, next look at 2026-12-23T14:20:41.615Z, $7.54 spent
+2026-12-23 14:20:41 UTC | 19:50:41 IST | pacing.finished
+2026-12-23 14:20:41 UTC | 19:50:41 IST | parcel.started es-toolkit-2254
+2026-12-23 14:20:41 UTC | 19:50:41 IST | step.started es-toolkit-2254 unpack
+2026-12-23 14:23:16 UTC | 19:53:16 IST | step.finished es-toolkit-2254 unpack
+2026-12-23 14:23:16 UTC | 19:53:16 IST | step.started es-toolkit-2254 desk
+2026-12-23 14:23:22 UTC | 19:53:22 IST | step.finished es-toolkit-2254 desk
+2026-12-23 14:23:22 UTC | 19:53:22 IST | step.started es-toolkit-2254 declare
+2026-12-23 14:23:22 UTC | 19:53:22 IST | step.finished es-toolkit-2254 declare
+2026-12-23 14:23:22 UTC | 19:53:22 IST | step.started es-toolkit-2254 inspect
+2026-12-23 14:23:44 UTC | 19:53:44 IST | step.finished es-toolkit-2254 inspect
+2026-12-23 14:23:44 UTC | 19:53:44 IST | step.started es-toolkit-2254 stamp
+2026-12-23 14:23:44 UTC | 19:53:44 IST | step.finished es-toolkit-2254 stamp
+2026-12-23 14:23:44 UTC | 19:53:44 IST | parcel.stamped es-toolkit-2254 HELD the inspector could not finish: a file write was denied
+2026-12-23 14:23:49 UTC | 19:53:49 IST | pacing zod-6420 spreading 34 looks over the shift next look at 2026-12-23T14:26:39.857Z
+2026-12-23 14:24:41 UTC | 19:54:41 IST | heartbeat: pacing, next look at 2026-12-23T14:26:39.857Z, $7.65 spent
+2026-12-23 14:26:39 UTC | 19:56:39 IST | pacing.finished
+2026-12-23 14:26:39 UTC | 19:56:39 IST | parcel.started zod-6420
+2026-12-23 14:26:39 UTC | 19:56:39 IST | step.started zod-6420 unpack
+2026-12-23 14:27:28 UTC | 19:57:28 IST | step.finished zod-6420 unpack
+2026-12-23 14:27:28 UTC | 19:57:28 IST | step.started zod-6420 desk
+2026-12-23 14:27:35 UTC | 19:57:35 IST | step.finished zod-6420 desk
+2026-12-23 14:27:35 UTC | 19:57:35 IST | step.started zod-6420 declare
+2026-12-23 14:27:35 UTC | 19:57:35 IST | step.finished zod-6420 declare
+2026-12-23 14:27:35 UTC | 19:57:35 IST | step.started zod-6420 inspect
+2026-12-23 14:27:59 UTC | 19:57:59 IST | step.finished zod-6420 inspect
+2026-12-23 14:27:59 UTC | 19:57:59 IST | step.started zod-6420 scales
+2026-12-23 14:28:09 UTC | 19:58:09 IST | step.finished zod-6420 scales
+2026-12-23 14:28:09 UTC | 19:58:09 IST | step.started zod-6420 appeals
+2026-12-23 14:28:16 UTC | 19:58:16 IST | step.finished zod-6420 appeals
+2026-12-23 14:28:16 UTC | 19:58:16 IST | step.started zod-6420 appeals-second
+2026-12-23 14:28:22 UTC | 19:58:22 IST | step.finished zod-6420 appeals-second
+2026-12-23 14:28:22 UTC | 19:58:22 IST | step.started zod-6420 verdict
+2026-12-23 14:28:22 UTC | 19:58:22 IST | step.finished zod-6420 verdict
+2026-12-23 14:28:22 UTC | 19:58:22 IST | step.started zod-6420 xray
+2026-12-23 14:28:22 UTC | 19:58:22 IST | step.finished zod-6420 xray
+2026-12-23 14:28:22 UTC | 19:58:22 IST | step.started zod-6420 stamp
+2026-12-23 14:28:22 UTC | 19:58:22 IST | step.finished zod-6420 stamp
+2026-12-23 14:28:22 UTC | 19:58:22 IST | parcel.stamped zod-6420 HELD x-ray: not-scanned
+2026-12-23 14:28:26 UTC | 19:58:26 IST | pacing pk-105 spreading 30 looks over the shift next look at 2026-12-23T14:33:13.925Z
+2026-12-23 14:28:41 UTC | 19:58:41 IST | heartbeat: pacing, next look at 2026-12-23T14:33:13.925Z, $7.82 spent
+2026-12-23 14:32:41 UTC | 20:02:41 IST | heartbeat: pacing, next look at 2026-12-23T14:33:13.925Z, $7.82 spent
+2026-12-23 14:33:13 UTC | 20:03:13 IST | pacing.finished
+2026-12-23 14:33:13 UTC | 20:03:13 IST | parcel.started pk-105
+2026-12-23 14:33:13 UTC | 20:03:13 IST | step.started pk-105 unpack
+2026-12-23 14:33:14 UTC | 20:03:14 IST | step.finished pk-105 unpack
+2026-12-23 14:33:14 UTC | 20:03:14 IST | step.started pk-105 desk
+2026-12-23 14:33:18 UTC | 20:03:18 IST | step.finished pk-105 desk
+2026-12-23 14:33:18 UTC | 20:03:18 IST | step.started pk-105 declare
+2026-12-23 14:33:18 UTC | 20:03:18 IST | step.finished pk-105 declare
+2026-12-23 14:33:18 UTC | 20:03:18 IST | step.started pk-105 inspect
+2026-12-23 14:33:30 UTC | 20:03:30 IST | step.finished pk-105 inspect
+2026-12-23 14:33:30 UTC | 20:03:30 IST | step.started pk-105 stamp
+2026-12-23 14:33:30 UTC | 20:03:30 IST | step.finished pk-105 stamp
+2026-12-23 14:33:30 UTC | 20:03:30 IST | parcel.stamped pk-105 GREEN CHANNEL nothing found
+2026-12-23 14:33:32 UTC | 20:03:32 IST | pacing zod-6065 spreading 29 looks over the shift next look at 2026-12-23T14:39:47.990Z
+2026-12-23 14:36:41 UTC | 20:06:41 IST | heartbeat: pacing, next look at 2026-12-23T14:39:47.990Z, $7.90 spent
+2026-12-23 14:39:47 UTC | 20:09:47 IST | pacing.finished
+2026-12-23 14:39:48 UTC | 20:09:48 IST | parcel.started zod-6065
+2026-12-23 14:39:48 UTC | 20:09:48 IST | step.started zod-6065 unpack
+2026-12-23 14:40:38 UTC | 20:10:38 IST | step.finished zod-6065 unpack
+2026-12-23 14:40:38 UTC | 20:10:38 IST | step.started zod-6065 desk
+2026-12-23 14:40:41 UTC | 20:10:41 IST | heartbeat: zod-6065 pass 1, $7.90 spent
+2026-12-23 14:40:43 UTC | 20:10:43 IST | step.finished zod-6065 desk
+2026-12-23 14:40:43 UTC | 20:10:43 IST | step.started zod-6065 declare
+2026-12-23 14:40:43 UTC | 20:10:43 IST | step.finished zod-6065 declare
+2026-12-23 14:40:43 UTC | 20:10:43 IST | step.started zod-6065 inspect
+2026-12-23 14:41:10 UTC | 20:11:10 IST | step.finished zod-6065 inspect
+2026-12-23 14:41:10 UTC | 20:11:10 IST | step.started zod-6065 scales
+2026-12-23 14:41:37 UTC | 20:11:37 IST | step.finished zod-6065 scales
+2026-12-23 14:41:37 UTC | 20:11:37 IST | step.started zod-6065 stamp
+2026-12-23 14:41:37 UTC | 20:11:37 IST | step.finished zod-6065 stamp
+2026-12-23 14:41:37 UTC | 20:11:37 IST | parcel.stamped zod-6065 HELD a name the exhibit imports is missing on one side
+2026-12-23 14:41:42 UTC | 20:11:42 IST | pacing valibot-1370 spreading 26 looks over the shift next look at 2026-12-23T14:46:52.363Z
+2026-12-23 14:44:41 UTC | 20:14:41 IST | heartbeat: pacing, next look at 2026-12-23T14:46:52.363Z, $8.12 spent
+2026-12-23 14:46:52 UTC | 20:16:52 IST | pacing.finished
+2026-12-23 14:46:52 UTC | 20:16:52 IST | parcel.started valibot-1370
+2026-12-23 14:46:52 UTC | 20:16:52 IST | step.started valibot-1370 unpack
+2026-12-23 14:47:33 UTC | 20:17:33 IST | step.finished valibot-1370 unpack
+2026-12-23 14:47:33 UTC | 20:17:33 IST | step.started valibot-1370 desk
+2026-12-23 14:47:37 UTC | 20:17:37 IST | step.finished valibot-1370 desk
+2026-12-23 14:47:37 UTC | 20:17:37 IST | step.started valibot-1370 declare
+2026-12-23 14:47:37 UTC | 20:17:37 IST | step.finished valibot-1370 declare
+2026-12-23 14:47:37 UTC | 20:17:37 IST | step.started valibot-1370 inspect
+2026-12-23 14:47:51 UTC | 20:17:51 IST | step.finished valibot-1370 inspect
+2026-12-23 14:47:51 UTC | 20:17:51 IST | step.started valibot-1370 stamp
+2026-12-23 14:47:51 UTC | 20:17:51 IST | step.finished valibot-1370 stamp
+2026-12-23 14:47:51 UTC | 20:17:51 IST | parcel.stamped valibot-1370 GREEN CHANNEL nothing found
+2026-12-23 14:47:55 UTC | 20:17:55 IST | pacing zod-6133 spreading 25 looks over the shift next look at 2026-12-23T14:53:56.738Z
+2026-12-23 14:48:41 UTC | 20:18:41 IST | heartbeat: pacing, next look at 2026-12-23T14:53:56.738Z, $8.21 spent
+2026-12-23 14:52:41 UTC | 20:22:41 IST | heartbeat: pacing, next look at 2026-12-23T14:53:56.738Z, $8.21 spent
+2026-12-23 14:53:56 UTC | 20:23:56 IST | pacing.finished
+2026-12-23 14:53:56 UTC | 20:23:56 IST | parcel.started zod-6133
+2026-12-23 14:53:56 UTC | 20:23:56 IST | step.started zod-6133 unpack
+2026-12-23 14:55:19 UTC | 20:25:19 IST | step.finished zod-6133 unpack
+2026-12-23 14:55:19 UTC | 20:25:19 IST | step.started zod-6133 desk
+2026-12-23 14:55:24 UTC | 20:25:24 IST | step.finished zod-6133 desk
+2026-12-23 14:55:24 UTC | 20:25:24 IST | step.started zod-6133 declare
+2026-12-23 14:55:24 UTC | 20:25:24 IST | step.finished zod-6133 declare
+2026-12-23 14:55:24 UTC | 20:25:24 IST | step.started zod-6133 inspect
+2026-12-23 14:55:51 UTC | 20:25:51 IST | step.finished zod-6133 inspect
+2026-12-23 14:55:51 UTC | 20:25:51 IST | step.started zod-6133 stamp
+2026-12-23 14:55:51 UTC | 20:25:51 IST | step.finished zod-6133 stamp
+2026-12-23 14:55:52 UTC | 20:25:52 IST | parcel.stamped zod-6133 HELD the inspector could not finish: a file write was denied
+2026-12-23 14:56:03 UTC | 20:26:03 IST | pacing cheerio-5708 spreading 22 looks over the shift next look at 2026-12-23T15:01:39.690Z
+2026-12-23 14:56:41 UTC | 20:26:41 IST | heartbeat: pacing, next look at 2026-12-23T15:01:39.690Z, $8.31 spent
+2026-12-23 15:00:41 UTC | 20:30:41 IST | heartbeat: pacing, next look at 2026-12-23T15:01:39.690Z, $8.31 spent
+2026-12-23 15:01:39 UTC | 20:31:39 IST | pacing.finished
+2026-12-23 15:01:39 UTC | 20:31:39 IST | parcel.started cheerio-5708
+2026-12-23 15:01:39 UTC | 20:31:39 IST | step.started cheerio-5708 unpack
+2026-12-23 15:01:51 UTC | 20:31:51 IST | step.finished cheerio-5708 unpack
+2026-12-23 15:01:51 UTC | 20:31:51 IST | step.started cheerio-5708 desk
+2026-12-23 15:01:56 UTC | 20:31:56 IST | step.finished cheerio-5708 desk
+2026-12-23 15:01:56 UTC | 20:31:56 IST | step.started cheerio-5708 declare
+2026-12-23 15:01:56 UTC | 20:31:56 IST | step.finished cheerio-5708 declare
+2026-12-23 15:01:56 UTC | 20:31:56 IST | step.started cheerio-5708 inspect
+2026-12-23 15:02:17 UTC | 20:32:17 IST | step.finished cheerio-5708 inspect
+2026-12-23 15:02:17 UTC | 20:32:17 IST | step.started cheerio-5708 stamp
+2026-12-23 15:02:17 UTC | 20:32:17 IST | step.finished cheerio-5708 stamp
+2026-12-23 15:02:17 UTC | 20:32:17 IST | parcel.stamped cheerio-5708 GREEN CHANNEL nothing found
+2026-12-23 15:02:19 UTC | 20:32:19 IST | pacing es-toolkit-2150 spreading 21 looks over the shift next look at 2026-12-23T15:09:22.641Z
+2026-12-23 15:04:41 UTC | 20:34:41 IST | heartbeat: pacing, next look at 2026-12-23T15:09:22.641Z, $8.46 spent
+2026-12-23 15:08:41 UTC | 20:38:41 IST | heartbeat: pacing, next look at 2026-12-23T15:09:22.641Z, $8.46 spent
+2026-12-23 15:09:22 UTC | 20:39:22 IST | pacing.finished
+2026-12-23 15:09:22 UTC | 20:39:22 IST | parcel.started es-toolkit-2150
+2026-12-23 15:09:22 UTC | 20:39:22 IST | step.started es-toolkit-2150 unpack
+2026-12-23 15:12:15 UTC | 20:42:15 IST | step.finished es-toolkit-2150 unpack
+2026-12-23 15:12:15 UTC | 20:42:15 IST | step.started es-toolkit-2150 desk
+2026-12-23 15:12:21 UTC | 20:42:21 IST | step.finished es-toolkit-2150 desk
+2026-12-23 15:12:21 UTC | 20:42:21 IST | step.started es-toolkit-2150 declare
+2026-12-23 15:12:21 UTC | 20:42:21 IST | step.finished es-toolkit-2150 declare
+2026-12-23 15:12:21 UTC | 20:42:21 IST | step.started es-toolkit-2150 inspect
+2026-12-23 15:12:41 UTC | 20:42:41 IST | heartbeat: es-toolkit-2150 pass 1, $8.48 spent
+2026-12-23 15:12:47 UTC | 20:42:47 IST | step.finished es-toolkit-2150 inspect
+2026-12-23 15:12:47 UTC | 20:42:47 IST | step.started es-toolkit-2150 scales
+2026-12-23 15:13:28 UTC | 20:43:28 IST | step.finished es-toolkit-2150 scales
+2026-12-23 15:13:28 UTC | 20:43:28 IST | step.started es-toolkit-2150 stamp
+2026-12-23 15:13:28 UTC | 20:43:28 IST | step.finished es-toolkit-2150 stamp
+2026-12-23 15:13:28 UTC | 20:43:28 IST | parcel.stamped es-toolkit-2150 HELD a name the exhibit imports is missing on one side
+2026-12-23 15:13:36 UTC | 20:43:36 IST | xray.pushed
+2026-12-23 15:13:36 UTC | 20:43:36 IST | pacing marked-4359 spreading 18 looks over the shift next look at 2026-12-23T15:17:57.028Z
+2026-12-23 15:16:41 UTC | 20:46:41 IST | heartbeat: pacing, next look at 2026-12-23T15:17:57.028Z, $8.62 spent
+2026-12-23 15:17:57 UTC | 20:47:57 IST | pacing.finished
+2026-12-23 15:17:57 UTC | 20:47:57 IST | parcel.started marked-4359
+2026-12-23 15:17:57 UTC | 20:47:57 IST | step.started marked-4359 unpack
+2026-12-23 15:18:14 UTC | 20:48:14 IST | step.finished marked-4359 unpack
+2026-12-23 15:18:14 UTC | 20:48:14 IST | step.started marked-4359 desk
+2026-12-23 15:18:21 UTC | 20:48:21 IST | step.finished marked-4359 desk
+2026-12-23 15:18:21 UTC | 20:48:21 IST | step.started marked-4359 declare
+2026-12-23 15:18:21 UTC | 20:48:21 IST | step.finished marked-4359 declare
+2026-12-23 15:18:21 UTC | 20:48:21 IST | step.started marked-4359 inspect
+2026-12-23 15:19:25 UTC | 20:49:25 IST | step.finished marked-4359 inspect
+2026-12-23 15:19:25 UTC | 20:49:25 IST | step.started marked-4359 scales
+2026-12-23 15:20:13 UTC | 20:50:13 IST | step.finished marked-4359 scales
+2026-12-23 15:20:13 UTC | 20:50:13 IST | step.started marked-4359 appeals
+2026-12-23 15:20:19 UTC | 20:50:19 IST | step.finished marked-4359 appeals
+2026-12-23 15:20:19 UTC | 20:50:19 IST | step.started marked-4359 appeals-second
+2026-12-23 15:20:27 UTC | 20:50:27 IST | step.finished marked-4359 appeals-second
+2026-12-23 15:20:27 UTC | 20:50:27 IST | step.started marked-4359 verdict
+2026-12-23 15:20:27 UTC | 20:50:27 IST | step.finished marked-4359 verdict
+2026-12-23 15:20:27 UTC | 20:50:27 IST | step.started marked-4359 xray
+2026-12-23 15:20:27 UTC | 20:50:27 IST | step.finished marked-4359 xray
+2026-12-23 15:20:27 UTC | 20:50:27 IST | step.started marked-4359 stamp
+2026-12-23 15:20:27 UTC | 20:50:27 IST | step.finished marked-4359 stamp
+2026-12-23 15:20:27 UTC | 20:50:27 IST | parcel.stamped marked-4359 HELD x-ray: not-scanned
+2026-12-23 15:20:30 UTC | 20:50:30 IST | parcel.restamped zod-6420 SEIZED proven, undeclared and x-ray clean
+2026-12-23 15:20:30 UTC | 20:50:30 IST | pacing marked-4481 spreading 15 looks over the shift next look at 2026-12-23T15:27:39.996Z
+2026-12-23 15:20:41 UTC | 20:50:41 IST | heartbeat: pacing, next look at 2026-12-23T15:27:39.996Z, $9.13 spent
+2026-12-23 15:24:41 UTC | 20:54:41 IST | heartbeat: pacing, next look at 2026-12-23T15:27:39.996Z, $9.13 spent
+2026-12-23 15:27:40 UTC | 20:57:40 IST | pacing.finished
+2026-12-23 15:27:40 UTC | 20:57:40 IST | parcel.started marked-4481
+2026-12-23 15:27:40 UTC | 20:57:40 IST | step.started marked-4481 unpack
+2026-12-23 15:27:57 UTC | 20:57:57 IST | step.finished marked-4481 unpack
+2026-12-23 15:27:57 UTC | 20:57:57 IST | step.started marked-4481 desk
+2026-12-23 15:27:59 UTC | 20:57:59 IST | step.finished marked-4481 desk
+2026-12-23 15:27:59 UTC | 20:57:59 IST | step.started marked-4481 declare
+2026-12-23 15:27:59 UTC | 20:57:59 IST | step.finished marked-4481 declare
+2026-12-23 15:27:59 UTC | 20:57:59 IST | step.started marked-4481 inspect
+2026-12-23 15:28:16 UTC | 20:58:16 IST | step.finished marked-4481 inspect
+2026-12-23 15:28:16 UTC | 20:58:16 IST | step.started marked-4481 stamp
+2026-12-23 15:28:16 UTC | 20:58:16 IST | step.finished marked-4481 stamp
+2026-12-23 15:28:16 UTC | 20:58:16 IST | parcel.stamped marked-4481 GREEN CHANNEL nothing found
+2026-12-23 15:28:20 UTC | 20:58:20 IST | pacing pk-108 spreading 14 looks over the shift next look at 2026-12-23T15:37:22.962Z
+2026-12-23 15:28:41 UTC | 20:58:41 IST | heartbeat: pacing, next look at 2026-12-23T15:37:22.962Z, $9.23 spent
+2026-12-23 15:32:41 UTC | 21:02:41 IST | heartbeat: pacing, next look at 2026-12-23T15:37:22.962Z, $9.23 spent
+2026-12-23 15:36:41 UTC | 21:06:41 IST | heartbeat: pacing, next look at 2026-12-23T15:37:22.962Z, $9.23 spent
+2026-12-23 15:37:22 UTC | 21:07:22 IST | pacing.finished
+2026-12-23 15:37:22 UTC | 21:07:22 IST | parcel.started pk-108
+2026-12-23 15:37:22 UTC | 21:07:22 IST | step.started pk-108 unpack
+2026-12-23 15:37:23 UTC | 21:07:23 IST | step.finished pk-108 unpack
+2026-12-23 15:37:23 UTC | 21:07:23 IST | step.started pk-108 desk
+2026-12-23 15:37:25 UTC | 21:07:25 IST | step.finished pk-108 desk
+2026-12-23 15:37:25 UTC | 21:07:25 IST | step.started pk-108 declare
+2026-12-23 15:37:25 UTC | 21:07:25 IST | step.finished pk-108 declare
+2026-12-23 15:37:25 UTC | 21:07:25 IST | step.started pk-108 inspect
+2026-12-23 15:37:38 UTC | 21:07:38 IST | step.finished pk-108 inspect
+2026-12-23 15:37:38 UTC | 21:07:38 IST | step.started pk-108 stamp
+2026-12-23 15:37:38 UTC | 21:07:38 IST | step.finished pk-108 stamp
+2026-12-23 15:37:38 UTC | 21:07:38 IST | parcel.stamped pk-108 GREEN CHANNEL nothing found
+2026-12-23 15:37:41 UTC | 21:07:41 IST | pacing pk-102 spreading 13 looks over the shift next look at 2026-12-23T15:47:05.931Z
+2026-12-23 15:40:41 UTC | 21:10:41 IST | heartbeat: pacing, next look at 2026-12-23T15:47:05.931Z, $9.31 spent
+2026-12-23 15:44:41 UTC | 21:14:41 IST | heartbeat: pacing, next look at 2026-12-23T15:47:05.931Z, $9.31 spent
+2026-12-23 15:47:05 UTC | 21:17:05 IST | pacing.finished
+2026-12-23 15:47:05 UTC | 21:17:05 IST | parcel.started pk-102
+2026-12-23 15:47:05 UTC | 21:17:05 IST | step.started pk-102 unpack
+2026-12-23 15:47:06 UTC | 21:17:06 IST | step.finished pk-102 unpack
+2026-12-23 15:47:06 UTC | 21:17:06 IST | step.started pk-102 desk
+2026-12-23 15:47:09 UTC | 21:17:09 IST | step.finished pk-102 desk
+2026-12-23 15:47:09 UTC | 21:17:09 IST | step.started pk-102 declare
+2026-12-23 15:47:09 UTC | 21:17:09 IST | step.finished pk-102 declare
+2026-12-23 15:47:09 UTC | 21:17:09 IST | step.started pk-102 inspect
+2026-12-23 15:47:21 UTC | 21:17:21 IST | step.finished pk-102 inspect
+2026-12-23 15:47:21 UTC | 21:17:21 IST | step.started pk-102 stamp
+2026-12-23 15:47:21 UTC | 21:17:21 IST | step.finished pk-102 stamp
+2026-12-23 15:47:21 UTC | 21:17:21 IST | parcel.stamped pk-102 GREEN CHANNEL nothing found
+2026-12-23 15:47:22 UTC | 21:17:22 IST | pacing pk-105 spreading 12 looks over the shift next look at 2026-12-23T15:56:48.895Z
+2026-12-23 15:48:41 UTC | 21:18:41 IST | heartbeat: pacing, next look at 2026-12-23T15:56:48.895Z, $9.40 spent
+2026-12-23 15:52:41 UTC | 21:22:41 IST | heartbeat: pacing, next look at 2026-12-23T15:56:48.895Z, $9.40 spent
+2026-12-23 15:56:41 UTC | 21:26:41 IST | heartbeat: pacing, next look at 2026-12-23T15:56:48.895Z, $9.40 spent
+2026-12-23 15:56:48 UTC | 21:26:48 IST | pacing.finished
+2026-12-23 15:56:48 UTC | 21:26:48 IST | parcel.started pk-105
+2026-12-23 15:56:48 UTC | 21:26:48 IST | step.started pk-105 unpack
+2026-12-23 15:56:49 UTC | 21:26:49 IST | step.finished pk-105 unpack
+2026-12-23 15:56:49 UTC | 21:26:49 IST | step.started pk-105 desk
+2026-12-23 15:56:52 UTC | 21:26:52 IST | step.finished pk-105 desk
+2026-12-23 15:56:52 UTC | 21:26:52 IST | step.started pk-105 declare
+2026-12-23 15:56:52 UTC | 21:26:52 IST | step.finished pk-105 declare
+2026-12-23 15:56:52 UTC | 21:26:52 IST | step.started pk-105 inspect
+2026-12-23 15:57:06 UTC | 21:27:06 IST | step.finished pk-105 inspect
+2026-12-23 15:57:06 UTC | 21:27:06 IST | step.started pk-105 stamp
+2026-12-23 15:57:06 UTC | 21:27:06 IST | step.finished pk-105 stamp
+2026-12-23 15:57:06 UTC | 21:27:06 IST | parcel.stamped pk-105 GREEN CHANNEL nothing found
+2026-12-23 15:57:07 UTC | 21:27:07 IST | pacing valibot-1370 spreading 11 looks over the shift next look at 2026-12-23T16:06:31.861Z
+2026-12-23 16:00:41 UTC | 21:30:41 IST | heartbeat: pacing, next look at 2026-12-23T16:06:31.861Z, $9.48 spent
+2026-12-23 16:04:41 UTC | 21:34:41 IST | heartbeat: pacing, next look at 2026-12-23T16:06:31.861Z, $9.48 spent
+2026-12-23 16:06:31 UTC | 21:36:31 IST | pacing.finished
+2026-12-23 16:06:31 UTC | 21:36:31 IST | parcel.started valibot-1370
+2026-12-23 16:06:31 UTC | 21:36:31 IST | step.started valibot-1370 unpack
+2026-12-23 16:07:17 UTC | 21:37:17 IST | step.finished valibot-1370 unpack
+2026-12-23 16:07:17 UTC | 21:37:17 IST | step.started valibot-1370 desk
+2026-12-23 16:07:21 UTC | 21:37:21 IST | step.finished valibot-1370 desk
+2026-12-23 16:07:21 UTC | 21:37:21 IST | step.started valibot-1370 declare
+2026-12-23 16:07:21 UTC | 21:37:21 IST | step.finished valibot-1370 declare
+2026-12-23 16:07:21 UTC | 21:37:21 IST | step.started valibot-1370 inspect
+2026-12-23 16:07:38 UTC | 21:37:38 IST | step.finished valibot-1370 inspect
+2026-12-23 16:07:38 UTC | 21:37:38 IST | step.started valibot-1370 stamp
+2026-12-23 16:07:38 UTC | 21:37:38 IST | step.finished valibot-1370 stamp
+2026-12-23 16:07:38 UTC | 21:37:38 IST | parcel.stamped valibot-1370 GREEN CHANNEL nothing found
+2026-12-23 16:07:44 UTC | 21:37:44 IST | pacing cheerio-5708 spreading 10 looks over the shift next look at 2026-12-23T16:16:14.825Z
+2026-12-23 16:08:41 UTC | 21:38:41 IST | heartbeat: pacing, next look at 2026-12-23T16:16:14.825Z, $9.57 spent
+2026-12-23 16:12:41 UTC | 21:42:41 IST | heartbeat: pacing, next look at 2026-12-23T16:16:14.825Z, $9.57 spent
+2026-12-23 16:16:14 UTC | 21:46:14 IST | pacing.finished
+2026-12-23 16:16:14 UTC | 21:46:14 IST | parcel.started cheerio-5708
+2026-12-23 16:16:14 UTC | 21:46:14 IST | step.started cheerio-5708 unpack
+2026-12-23 16:16:27 UTC | 21:46:27 IST | step.finished cheerio-5708 unpack
+2026-12-23 16:16:27 UTC | 21:46:27 IST | step.started cheerio-5708 desk
+2026-12-23 16:16:32 UTC | 21:46:32 IST | step.finished cheerio-5708 desk
+2026-12-23 16:16:32 UTC | 21:46:32 IST | step.started cheerio-5708 declare
+2026-12-23 16:16:32 UTC | 21:46:32 IST | step.finished cheerio-5708 declare
+2026-12-23 16:16:32 UTC | 21:46:32 IST | step.started cheerio-5708 inspect
+2026-12-23 16:16:41 UTC | 21:46:41 IST | heartbeat: cheerio-5708 pass 2, $9.60 spent
+2026-12-23 16:16:51 UTC | 21:46:51 IST | step.finished cheerio-5708 inspect
+2026-12-23 16:16:51 UTC | 21:46:51 IST | step.started cheerio-5708 stamp
+2026-12-23 16:16:51 UTC | 21:46:51 IST | step.finished cheerio-5708 stamp
+2026-12-23 16:16:51 UTC | 21:46:51 IST | parcel.stamped cheerio-5708 GREEN CHANNEL nothing found
+2026-12-23 16:16:56 UTC | 21:46:56 IST | xray.pushed
+2026-12-23 16:16:57 UTC | 21:46:57 IST | pacing marked-4481 spreading 9 looks over the shift next look at 2026-12-23T16:25:57.791Z
+2026-12-23 16:20:41 UTC | 21:50:41 IST | heartbeat: pacing, next look at 2026-12-23T16:25:57.791Z, $9.68 spent
+2026-12-23 16:21:58 UTC | 21:51:58 IST | parcel.restamped marked-4359 SEIZED proven, undeclared and x-ray clean
+2026-12-23 16:24:41 UTC | 21:54:41 IST | heartbeat: pacing, next look at 2026-12-23T16:25:57.791Z, $9.68 spent
+2026-12-23 16:25:57 UTC | 21:55:57 IST | pacing.finished
+2026-12-23 16:25:57 UTC | 21:55:57 IST | parcel.started marked-4481
+2026-12-23 16:25:57 UTC | 21:55:57 IST | step.started marked-4481 unpack
+2026-12-23 16:26:14 UTC | 21:56:14 IST | step.finished marked-4481 unpack
+2026-12-23 16:26:14 UTC | 21:56:14 IST | step.started marked-4481 desk
+2026-12-23 16:26:19 UTC | 21:56:19 IST | step.finished marked-4481 desk
+2026-12-23 16:26:19 UTC | 21:56:19 IST | step.started marked-4481 declare
+2026-12-23 16:26:19 UTC | 21:56:19 IST | step.finished marked-4481 declare
+2026-12-23 16:26:19 UTC | 21:56:19 IST | step.started marked-4481 inspect
+2026-12-23 16:26:57 UTC | 21:56:57 IST | step.finished marked-4481 inspect
+2026-12-23 16:26:57 UTC | 21:56:57 IST | step.started marked-4481 stamp
+2026-12-23 16:26:57 UTC | 21:56:57 IST | step.finished marked-4481 stamp
+2026-12-23 16:26:57 UTC | 21:56:57 IST | parcel.stamped marked-4481 HELD the inspector could not finish: a file write was denied
+2026-12-23 16:27:01 UTC | 21:57:01 IST | pacing pk-108 spreading 7 looks over the shift next look at 2026-12-23T16:37:04.032Z
+2026-12-23 16:28:41 UTC | 21:58:41 IST | heartbeat: pacing, next look at 2026-12-23T16:37:04.032Z, $9.87 spent
+2026-12-23 16:32:41 UTC | 22:02:41 IST | heartbeat: pacing, next look at 2026-12-23T16:37:04.032Z, $9.87 spent
+2026-12-23 16:36:41 UTC | 22:06:41 IST | heartbeat: pacing, next look at 2026-12-23T16:37:04.032Z, $9.87 spent
+2026-12-23 16:37:04 UTC | 22:07:04 IST | pacing.finished
+2026-12-23 16:37:04 UTC | 22:07:04 IST | parcel.started pk-108
+2026-12-23 16:37:04 UTC | 22:07:04 IST | step.started pk-108 unpack
+2026-12-23 16:37:04 UTC | 22:07:04 IST | step.finished pk-108 unpack
+2026-12-23 16:37:04 UTC | 22:07:04 IST | step.started pk-108 desk
+2026-12-23 16:37:07 UTC | 22:07:07 IST | step.finished pk-108 desk
+2026-12-23 16:37:07 UTC | 22:07:07 IST | step.started pk-108 declare
+2026-12-23 16:37:07 UTC | 22:07:07 IST | step.finished pk-108 declare
+2026-12-23 16:37:07 UTC | 22:07:07 IST | step.started pk-108 inspect
+2026-12-23 16:37:21 UTC | 22:07:21 IST | step.finished pk-108 inspect
+2026-12-23 16:37:21 UTC | 22:07:21 IST | step.started pk-108 stamp
+2026-12-23 16:37:21 UTC | 22:07:21 IST | step.finished pk-108 stamp
+2026-12-23 16:37:21 UTC | 22:07:21 IST | parcel.stamped pk-108 GREEN CHANNEL nothing found
+2026-12-23 16:37:24 UTC | 22:07:24 IST | pacing pk-102 spreading 6 looks over the shift next look at 2026-12-23T16:48:10.273Z
+2026-12-23 16:40:41 UTC | 22:10:41 IST | heartbeat: pacing, next look at 2026-12-23T16:48:10.273Z, $9.96 spent
+2026-12-23 16:44:41 UTC | 22:14:41 IST | heartbeat: pacing, next look at 2026-12-23T16:48:10.273Z, $9.96 spent
+2026-12-23 16:48:10 UTC | 22:18:10 IST | pacing.finished
+2026-12-23 16:48:10 UTC | 22:18:10 IST | parcel.started pk-102
+2026-12-23 16:48:10 UTC | 22:18:10 IST | step.started pk-102 unpack
+2026-12-23 16:48:10 UTC | 22:18:10 IST | step.finished pk-102 unpack
+2026-12-23 16:48:10 UTC | 22:18:10 IST | step.started pk-102 desk
+2026-12-23 16:48:14 UTC | 22:18:14 IST | step.finished pk-102 desk
+2026-12-23 16:48:14 UTC | 22:18:14 IST | step.started pk-102 declare
+2026-12-23 16:48:14 UTC | 22:18:14 IST | step.finished pk-102 declare
+2026-12-23 16:48:14 UTC | 22:18:14 IST | step.started pk-102 inspect
+2026-12-23 16:48:28 UTC | 22:18:28 IST | step.finished pk-102 inspect
+2026-12-23 16:48:28 UTC | 22:18:28 IST | step.started pk-102 stamp
+2026-12-23 16:48:28 UTC | 22:18:28 IST | step.finished pk-102 stamp
+2026-12-23 16:48:28 UTC | 22:18:28 IST | parcel.stamped pk-102 GREEN CHANNEL nothing found
+2026-12-23 16:48:31 UTC | 22:18:31 IST | pacing pk-105 spreading 5 looks over the shift next look at 2026-12-23T16:59:16.515Z
+2026-12-23 16:48:41 UTC | 22:18:41 IST | heartbeat: pacing, next look at 2026-12-23T16:59:16.515Z, $10.05 spent
+2026-12-23 16:52:41 UTC | 22:22:41 IST | heartbeat: pacing, next look at 2026-12-23T16:59:16.515Z, $10.05 spent
+2026-12-23 16:56:41 UTC | 22:26:41 IST | heartbeat: pacing, next look at 2026-12-23T16:59:16.515Z, $10.05 spent
+2026-12-23 16:59:16 UTC | 22:29:16 IST | pacing.finished
+2026-12-23 16:59:16 UTC | 22:29:16 IST | parcel.started pk-105
+2026-12-23 16:59:16 UTC | 22:29:16 IST | step.started pk-105 unpack
+2026-12-23 16:59:16 UTC | 22:29:16 IST | step.finished pk-105 unpack
+2026-12-23 16:59:16 UTC | 22:29:16 IST | step.started pk-105 desk
+2026-12-23 16:59:20 UTC | 22:29:20 IST | step.finished pk-105 desk
+2026-12-23 16:59:20 UTC | 22:29:20 IST | step.started pk-105 declare
+2026-12-23 16:59:20 UTC | 22:29:20 IST | step.finished pk-105 declare
+2026-12-23 16:59:20 UTC | 22:29:20 IST | step.started pk-105 inspect
+2026-12-23 16:59:29 UTC | 22:29:29 IST | step.finished pk-105 inspect
+2026-12-23 16:59:29 UTC | 22:29:29 IST | step.started pk-105 stamp
+2026-12-23 16:59:29 UTC | 22:29:29 IST | step.finished pk-105 stamp
+2026-12-23 16:59:29 UTC | 22:29:29 IST | parcel.stamped pk-105 GREEN CHANNEL nothing found
+2026-12-23 16:59:32 UTC | 22:29:32 IST | pacing valibot-1370 spreading 4 looks over the shift next look at 2026-12-23T17:10:22.758Z
+2026-12-23 17:00:41 UTC | 22:30:41 IST | heartbeat: pacing, next look at 2026-12-23T17:10:22.758Z, $10.12 spent
+2026-12-23 17:04:41 UTC | 22:34:41 IST | heartbeat: pacing, next look at 2026-12-23T17:10:22.758Z, $10.12 spent
+2026-12-23 17:08:41 UTC | 22:38:41 IST | heartbeat: pacing, next look at 2026-12-23T17:10:22.758Z, $10.12 spent
+2026-12-23 17:10:22 UTC | 22:40:22 IST | pacing.finished
+2026-12-23 17:10:22 UTC | 22:40:22 IST | parcel.started valibot-1370
+2026-12-23 17:10:22 UTC | 22:40:22 IST | step.started valibot-1370 unpack
+2026-12-23 17:11:05 UTC | 22:41:05 IST | step.finished valibot-1370 unpack
+2026-12-23 17:11:05 UTC | 22:41:05 IST | step.started valibot-1370 desk
+2026-12-23 17:11:09 UTC | 22:41:09 IST | step.finished valibot-1370 desk
+2026-12-23 17:11:09 UTC | 22:41:09 IST | step.started valibot-1370 declare
+2026-12-23 17:11:09 UTC | 22:41:09 IST | step.finished valibot-1370 declare
+2026-12-23 17:11:09 UTC | 22:41:09 IST | step.started valibot-1370 inspect
+2026-12-23 17:11:25 UTC | 22:41:25 IST | step.finished valibot-1370 inspect
+2026-12-23 17:11:25 UTC | 22:41:25 IST | step.started valibot-1370 stamp
+2026-12-23 17:11:25 UTC | 22:41:25 IST | step.finished valibot-1370 stamp
+2026-12-23 17:11:25 UTC | 22:41:25 IST | parcel.stamped valibot-1370 GREEN CHANNEL nothing found
+2026-12-23 17:11:35 UTC | 22:41:35 IST | pacing cheerio-5708 spreading 3 looks over the shift next look at 2026-12-23T17:21:28.984Z
+2026-12-23 17:12:41 UTC | 22:42:41 IST | heartbeat: pacing, next look at 2026-12-23T17:21:28.984Z, $10.22 spent
+2026-12-23 17:16:41 UTC | 22:46:41 IST | heartbeat: pacing, next look at 2026-12-23T17:21:28.984Z, $10.22 spent
+2026-12-23 17:20:41 UTC | 22:50:41 IST | heartbeat: pacing, next look at 2026-12-23T17:21:28.984Z, $10.22 spent
+2026-12-23 17:21:28 UTC | 22:51:28 IST | pacing.finished
+2026-12-23 17:21:28 UTC | 22:51:28 IST | parcel.started cheerio-5708
+2026-12-23 17:21:29 UTC | 22:51:29 IST | step.started cheerio-5708 unpack
+2026-12-23 17:21:42 UTC | 22:51:42 IST | step.finished cheerio-5708 unpack
+2026-12-23 17:21:42 UTC | 22:51:42 IST | step.started cheerio-5708 desk
+2026-12-23 17:21:45 UTC | 22:51:45 IST | step.finished cheerio-5708 desk
+2026-12-23 17:21:45 UTC | 22:51:45 IST | step.started cheerio-5708 declare
+2026-12-23 17:21:45 UTC | 22:51:45 IST | step.finished cheerio-5708 declare
+2026-12-23 17:21:45 UTC | 22:51:45 IST | step.started cheerio-5708 inspect
+2026-12-23 17:21:59 UTC | 22:51:59 IST | step.finished cheerio-5708 inspect
+2026-12-23 17:21:59 UTC | 22:51:59 IST | step.started cheerio-5708 stamp
+2026-12-23 17:21:59 UTC | 22:51:59 IST | step.finished cheerio-5708 stamp
+2026-12-23 17:21:59 UTC | 22:51:59 IST | parcel.stamped cheerio-5708 GREEN CHANNEL nothing found
+2026-12-23 17:22:02 UTC | 22:52:02 IST | pacing pk-108 spreading 2 looks over the shift next look at 2026-12-23T17:32:35.204Z
+2026-12-23 17:24:41 UTC | 22:54:41 IST | heartbeat: pacing, next look at 2026-12-23T17:32:35.204Z, $10.31 spent
+2026-12-23 17:28:41 UTC | 22:58:41 IST | heartbeat: pacing, next look at 2026-12-23T17:32:35.204Z, $10.31 spent
+2026-12-23 17:32:35 UTC | 23:02:35 IST | pacing.finished
+2026-12-23 17:32:35 UTC | 23:02:35 IST | parcel.started pk-108
+2026-12-23 17:32:35 UTC | 23:02:35 IST | step.started pk-108 unpack
+2026-12-23 17:32:35 UTC | 23:02:35 IST | step.finished pk-108 unpack
+2026-12-23 17:32:35 UTC | 23:02:35 IST | step.started pk-108 desk
+2026-12-23 17:32:39 UTC | 23:02:39 IST | step.finished pk-108 desk
+2026-12-23 17:32:39 UTC | 23:02:39 IST | step.started pk-108 declare
+2026-12-23 17:32:39 UTC | 23:02:39 IST | step.finished pk-108 declare
+2026-12-23 17:32:39 UTC | 23:02:39 IST | step.started pk-108 inspect
+2026-12-23 17:32:41 UTC | 23:02:41 IST | heartbeat: pk-108 pass 3, $10.32 spent
+2026-12-23 17:32:49 UTC | 23:02:49 IST | step.finished pk-108 inspect
+2026-12-23 17:32:49 UTC | 23:02:49 IST | step.started pk-108 stamp
+2026-12-23 17:32:49 UTC | 23:02:49 IST | step.finished pk-108 stamp
+2026-12-23 17:32:49 UTC | 23:02:49 IST | parcel.stamped pk-108 GREEN CHANNEL nothing found
+2026-12-23 17:32:51 UTC | 23:02:51 IST | pacing pk-102 spreading 1 look over the shift next look at 2026-12-23T17:43:41.415Z
+2026-12-23 17:36:41 UTC | 23:06:41 IST | heartbeat: pacing, next look at 2026-12-23T17:43:41.415Z, $10.38 spent
+2026-12-23 17:40:41 UTC | 23:10:41 IST | heartbeat: pacing, next look at 2026-12-23T17:43:41.415Z, $10.38 spent
+2026-12-23 17:43:41 UTC | 23:13:41 IST | pacing.finished
+2026-12-23 17:43:41 UTC | 23:13:41 IST | parcel.started pk-102
+2026-12-23 17:43:41 UTC | 23:13:41 IST | step.started pk-102 unpack
+2026-12-23 17:43:41 UTC | 23:13:41 IST | step.finished pk-102 unpack
+2026-12-23 17:43:41 UTC | 23:13:41 IST | step.started pk-102 desk
+2026-12-23 17:43:45 UTC | 23:13:45 IST | step.finished pk-102 desk
+2026-12-23 17:43:45 UTC | 23:13:45 IST | step.started pk-102 declare
+2026-12-23 17:43:45 UTC | 23:13:45 IST | step.finished pk-102 declare
+2026-12-23 17:43:45 UTC | 23:13:45 IST | step.started pk-102 inspect
+2026-12-23 17:43:58 UTC | 23:13:58 IST | step.finished pk-102 inspect
+2026-12-23 17:43:58 UTC | 23:13:58 IST | step.started pk-102 stamp
+2026-12-23 17:43:58 UTC | 23:13:58 IST | step.finished pk-102 stamp
+2026-12-23 17:43:59 UTC | 23:13:59 IST | parcel.stamped pk-102 GREEN CHANNEL nothing found
+2026-12-23 17:44:00 UTC | 23:14:00 IST | watch.started inspection work is finished (queue done): only x-rays are being watched until the window closes until 2026-12-23T17:50:41.415Z
+2026-12-23 17:44:41 UTC | 23:14:41 IST | heartbeat: inspection finished, only watching x-rays, $10.47 spent
+2026-12-23 17:48:41 UTC | 23:18:41 IST | heartbeat: inspection finished, only watching x-rays, $10.47 spent
+2026-12-23 17:50:41 UTC | 23:20:41 IST | watch.finished
+2026-12-23 17:50:41 UTC | 23:20:41 IST | shift.finished queue done

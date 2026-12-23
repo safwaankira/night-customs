@@ -10,7 +10,30 @@ npm ci --ignore-scripts && npm run unplug
 
 It runs one fixture parcel with **recorded** agent replies, kills the process in the middle of a step, starts it again, and shows that no finished step or push ran twice. Pick the moment with `npm run unplug -- --at inspect`.
 
-First shift: see `runs/`.
+## The first shift
+
+6 h 06 min unattended on 23 December 2026: [report](runs/2026-12-23-114440/report.md), [log](runs/2026-12-23-114440/shift.log)
+
+| Real pull requests | Seized | Declared | Nothing found | Held | Hidden test cases judged correctly | Model cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| 43 | 12 | 8 | 2 | 21 | 8 of 8 | $10.47 |
+
+1 h 42 min of that was inspection. The rest was logged waiting, because the shift is paced.
+
+**The strongest find:** [zod #6387](https://github.com/colinhacks/zod/pull/6387) declares that it parses data with reference cycles. The description doesn't mention that one invalid object used twice in a list now gets wrong error paths:
+
+| | Error paths |
+| --- | --- |
+| Before the PR | `kids.0.v` and `kids.1.v` |
+| After the PR | `kids.1.0.v` and `kids.1.0.v` |
+
+We ran it again by hand on both commits. Zod corrected the paths four days later, before the next release.
+
+**What went wrong:** the report says nothing did, because it only counts crashes and restarts. These notes were written by hand the same night.
+
+- Four PRs never opened. Two es-toolkit copies failed their own timing tests, and two hono copies needed a Bun version we don't handle.
+- Four inspections ended with a blocked file write, so they were held instead of passed.
+- Most of the 12 finds are narrow edge cases. For zod #6420, the description covers part of the change.
 
 ## The crew
 
@@ -52,7 +75,7 @@ Without `--publish` nothing leaves the machine, and proven finds stay HELD becau
 
 - It never merges, never comments, and [pushes only](src/publish.mjs) to a draft PR in this repo, at most once an hour.
 - Code from other repos runs only inside the macOS sandbox, with no credentials in its environment, no reading of [secret folders](src/process.mjs) and no network during tests. Install scripts are off. No sandbox means HELD.
-- Spending is checked before every paid call, with room for the call itself.
+- Spending is checked before every paid call, with a fixed margin kept free. The last call can still end slightly over the cap.
 - It [stops cleanly](src/housekeeping.mjs) when the disk runs low.
 
 ## Honest limits
@@ -60,7 +83,8 @@ Without `--publish` nothing leaves the machine, and proven finds stay HELD becau
 - GREEN CHANNEL means nothing was found. It does not mean there is nothing there.
 - The Inspector's own process can still read Tirion's sign-in, which it needs to work. It has no shell, and Tirion's file tools refuse reads outside the inspection folder.
 - A find is an open question for a maintainer, not a verdict on anyone's work.
-- It only knows the repos in [data/runners.json](data/runners.json), and looks only at their public entry points.
+- It only knows the repos in [data/runners.json](data/runners.json), and may import only the files allowed there: the public entry points and, in some repos, small utility files.
+- The Appeals Officer reads the title, description and test changes, not linked issues or review comments. Check those before acting on a find.
 - It prefers to miss a change over reporting a doubtful one. Changes that show up as a crash or a missing export are not reported.
 - The parcel list, [data/manifest.json](data/manifest.json), is 43 merged PRs from six JavaScript and TypeScript libraries, picked for this run, so it says nothing about AI-written PRs in general.
 

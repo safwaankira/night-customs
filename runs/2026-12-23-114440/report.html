@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIGHT CUSTOMS: 2026-12-23-114440</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:12px;background:#b9b9b6;color:#1f1d1a;font-family:ui-monospace,"Courier New",Courier,monospace;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.paper{max-width:820px;margin:0 auto;padding:16px;background:#fbf7ec;border:1px solid #6f6a60;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2}
+h1{margin:0;font-size:26px;letter-spacing:.08em}
+h2{margin:28px 0 8px;font-size:20px;border-bottom:2px solid #1f1d1a}
+h3{margin:0 0 8px;font-size:17px}
+.sub{margin:2px 0 12px;font-family:Georgia,"Times New Roman",serif;font-style:italic}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));margin:0;border-top:1px solid #1f1d1a;border-left:1px solid #1f1d1a}
+.boxes div{padding:4px 8px;border-right:1px solid #1f1d1a;border-bottom:1px solid #1f1d1a}
+dt{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#4f4a43}
+dd{margin:0;white-space:pre-wrap}
+pre{margin:8px 0;padding:8px;border:1px solid #6f6a60;white-space:pre-wrap;font-size:12px}
+.verdict{margin:16px 0;padding:10px;border:3px double #1f1d1a;font-size:19px;font-family:Georgia,"Times New Roman",serif}
+.recorded{margin:0 0 12px;padding:8px;border:3px solid #9b1c1c;color:#9b1c1c;font-weight:bold}
+.notice{margin:0 0 16px;padding:10px;border:1px solid #1f1d1a}
+.stamp{display:block;max-width:100%;margin:0 0 8px auto;transform:rotate(-4deg)}
+a{color:#174a86}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff;padding:0;font-size:11pt}.paper{max-width:none;border:0;box-shadow:none;padding:0}.notice{break-inside:avoid}h2,h3{break-after:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="paper">
+<header>
+<h1>NIGHT CUSTOMS</h1>
+<p class="sub">Declaration and Seizure Record</p>
+<dl class="boxes"><div><dt>Form number</dt><dd>2026-12-23-114440</dd></div><div><dt>Mode</dt><dd>live</dd></div><div><dt>Shift length (hours)</dt><dd>6.1</dd></div><div><dt>Clocked out</dt><dd>queue done</dd></div><div><dt>Active inspection time</dt><dd>1 h 42 min</dd></div><div><dt>Pacing time</dt><dd>4 h 13 min</dd></div><div><dt>Watching x-rays only</dt><dd>0 h 07 min</dd></div></dl>
+<p>The looks were spread over the shift on purpose; pacing time is waiting, not work.</p>
+</header>
+<main>
+<p class="verdict">12 parcels seized, 21 held, 8 declared, 2 through the green channel.</p>
+<section aria-labelledby="needs"><h2 id="needs">What needs you</h2>
+<p>These are open questions for a maintainer, not verdicts on anyone&#39;s work.</p>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix: don&#39;t treat a backtick fence with a backtick in its info string as a fence opener</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4268</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>With pedantic: true, text lines followed by a line such as ``` ` and then === are now split into separate paragraphs ahead of the heading, although pedantic setext headings take only one content line.</dd></div><div><dt>Before</dt><dd>&#39;foo\nbar\n``` `\n===\n&#39; renders as one paragraph: &lt;p&gt;foo\nbar\n``` `\n===&lt;/p&gt;</dd></div><div><dt>After</dt><dd>The same input renders as &lt;p&gt;foo&lt;/p&gt;, &lt;p&gt;bar&lt;/p&gt; and &lt;h1&gt;``` `&lt;/h1&gt;.</dd></div><div><dt>What the description says</dt><dd>It&#39;s ordinary paragraph text, so it can be a setext heading&#39;s content</dd></div><div><dt>Proof</dt><dd>exhibits/marked-4268/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4268">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix(v4): report a union option that only checks rejected</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6662</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>A union whose object option has a property rejected by z.stringbool() now reports that property&#39;s issue directly, although no size bound, z.int(), refine or fatal issue is involved.</dd></div><div><dt>Before</dt><dd>z.union([z.object({ flag: z.stringbool() }), z.number()]).safeParse({ flag: &quot;maybe&quot; }) gives one issue: code invalid_union, path [].</dd></div><div><dt>After</dt><dd>The same call gives one issue: code invalid_value, path [&quot;flag&quot;], with no invalid_union wrapper.</dd></div><div><dt>What the description says</dt><dd>when no option can continue, the union now falls back to the options whose issues all came from checks, and reports that option when it is the only one.</dd></div><div><dt>Proof</dt><dd>exhibits/zod-6662/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6662">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix: honor inline tokenizer overrides for unmatched delimiters</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4359</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>Direct calls to emStrong or del on a Tokenizer that has no rules set, with input that has no possible closer, now return without reading the rules.</dd></div><div><dt>Before</dt><dd>new Tokenizer().emStrong(&#39;plain text&#39;, &#39;plain text&#39;) and new Tokenizer().del(&#39;~open&#39;, &#39;~open&#39;) throw an error: Cannot read properties of undefined (reading &#39;inline&#39;).</dd></div><div><dt>After</dt><dd>The same calls return undefined, so a Tokenizer that was not set up by a Lexer gives no error for these inputs.</dd></div><div><dt>What the description says</dt><dd>This PR keeps that implementation and checks the cached closer before running the built-in opener rules when an override falls back.</dd></div><div><dt>Proof</dt><dd>exhibits/marked-4359/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4359">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix(map/set): treat nullish initialValue as a real accumulator</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2196</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>Map.reduce and Set.reduce now read elements through entries() and values() instead of the collection&#39;s own iterator, so subclasses that override Symbol.iterator are traversed differently.</dd></div><div><dt>Before</dt><dd>For a Set subclass whose iterator yields sorted items, built from &#39;c&#39;,&#39;a&#39;,&#39;b&#39;, concatenating with reduce and seed &#39;&#39; returns &#39;abc&#39;. A Map subclass with a sorted iterator is likewise visited in sorted key order.</dd></div><div><dt>After</dt><dd>The same Set call returns &#39;cab&#39; (insertion order), and the Map subclass is visited in insertion order, giving &#39;ba&#39; for keys inserted as &#39;b&#39;,&#39;a&#39;.</dd></div><div><dt>What the description says</dt><dd>When no initial value is given, the first entry is taken from the iterator and the loop runs the callback unconditionally.</dd></div><div><dt>Proof</dt><dd>exhibits/es-toolkit-2196/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2196">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: feat(v4): parse input containing reference cycles</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6387</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>Under a recursive schema, when one invalid input object appears at two positions (no cycle needed), the paths of the reported validation issues no longer point to those positions.</dd></div><div><dt>Before</dt><dd>safeParse reports issue paths [&quot;kids&quot;,0,&quot;v&quot;] and [&quot;kids&quot;,1,&quot;v&quot;], one for each position.</dd></div><div><dt>After</dt><dd>The two issues share path data that is prefixed more than once, so the reported paths do not match [&quot;kids&quot;,0,&quot;v&quot;] and [&quot;kids&quot;,1,&quot;v&quot;].</dd></div><div><dt>What the description says</dt><dd>Under a recursive schema, two positions holding the same input object now produce the same output object</dd></div><div><dt>Proof</dt><dd>exhibits/zod-6387/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6387">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: chore[retry]: flatten the nested try/catch</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2256</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>retry with an AbortSignal: when an attempt rejects with null or undefined and the signal is aborted during that attempt or during the delay that follows, the rejection value of retry differs.</dd></div><div><dt>Before</dt><dd>retry rejects with the value the last attempt rejected with (null or undefined).</dd></div><div><dt>After</dt><dd>retry rejects with a new Error: &quot;The retry operation was aborted due to an abort signal.&quot;</dd></div><div><dt>What the description says</dt><dd>This flattens the loop with no behavior change.</dd></div><div><dt>Proof</dt><dd>exhibits/es-toolkit-2256/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2256">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: perf[uniq, uniqWith]: replace Set constructor and every closure with indexed loops</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2272</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>uniq given a non-array iterable (for example a Set or a Map values iterator) from JavaScript now reads it by index instead of iterating it. The declared parameter type is readonly T[].</dd></div><div><dt>Before</dt><dd>uniq(new Map([[&#39;a&#39;,&#39;admin&#39;],[&#39;b&#39;,&#39;user&#39;],[&#39;c&#39;,&#39;admin&#39;]]).values()) returns [&#39;admin&#39;,&#39;user&#39;].</dd></div><div><dt>After</dt><dd>The same call returns [].</dd></div><div><dt>What the description says</dt><dd>`uniq`: fill the `Set` with an indexed `for` loop, then spread it.</dd></div><div><dt>Proof</dt><dd>exhibits/es-toolkit-2272/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2272">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix: don&#39;t treat an escaped ) or quote as an inline link or title closer</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4151</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>A single-quoted link reference definition title can now continue across a blank line when a backslash ends the line before it.</dd></div><div><dt>Before</dt><dd>For `[foo]: /url &#39;a\`, a blank line, then `b&#39;`, no definition is recognised: the lines render as separate paragraphs and `[foo]` stays plain text.</dd></div><div><dt>After</dt><dd>The same lines are consumed as one definition with a title containing the blank line, and `[foo]` renders as a link to /url with that title.</dd></div><div><dt>What the description says</dt><dd>The inline link and link definition title patterns now let a backslash consume the next character instead of an optional closer, so an escaped delimiter can&#39;t end the title.</dd></div><div><dt>Proof</dt><dd>exhibits/marked-4151/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4151">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix[Semaphore]: keep release fast when may tasks are waiting</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2149</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>The serialized form of a Semaphore instance, for example through JSON.stringify, shows its list of waiting acquirers differently. The list is held in a field that TypeScript marks private but that exists on the object at runtime.</dd></div><div><dt>Before</dt><dd>deferredTasks serializes as an array with one entry per waiting acquire, so one waiter gives [null].</dd></div><div><dt>After</dt><dd>deferredTasks serializes as an empty object {} however many acquirers are waiting.</dd></div><div><dt>What the description says</dt><dd>Keep waiting tasks in a linked list instead of an array, so `release()` is O(1). The public API and the FIFO order don&#39;t change.</dd></div><div><dt>Proof</dt><dd>exhibits/es-toolkit-2149/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2149">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix[throttle, compat/debounce, compat/throttle]: fire trailing calls at the end of each window</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2247</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>compat debounce now treats an options object that has a maxWait key set to undefined as having maxWait equal to wait, instead of having no maxWait.</dd></div><div><dt>Before</dt><dd>With wait 0 and { maxWait: undefined }, two back-to-back calls do not run the function synchronously; both return undefined.</dd></div><div><dt>After</dt><dd>With the same input, the second call runs the function synchronously with its argument and returns its result.</dd></div><div><dt>What the description says</dt><dd>Like #2201, `maxWait` shorter than `wait` is raised to `wait`, a `NaN` `wait` or `maxWait` becomes 0</dd></div><div><dt>Proof</dt><dd>exhibits/es-toolkit-2247/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2247">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: fix[compat/debounce, compat/throttle]: handle undefined options the same as lodash</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2229</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>compat `throttle` now ignores `leading` and `trailing` when the options argument is a function carrying those properties, and uses the defaults instead.</dd></div><div><dt>Before</dt><dd>With a function that has `leading: false` passed as options, the first call to the throttled function does not invoke the wrapped function and returns undefined.</dd></div><div><dt>After</dt><dd>The property is ignored, so the first call invokes the wrapped function immediately and returns its result (42 for an input of 21 with a doubling function).</dd></div><div><dt>What the description says</dt><dd>I fixed this by using `in` to check if the option key exists, so it works the same as lodash.</dd></div><div><dt>Proof</dt><dd>exhibits/es-toolkit-2229/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2229">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Behaviour change the description doesn&#39;t mention: feat(v4): expose the owning schema on check-originated issues</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6420</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>A caller&#39;s own `schema` field on a custom issue (for example one passed to ctx.addIssue) is no longer present on the issue returned in the ZodError.</dd></div><div><dt>Before</dt><dd>ctx.addIssue({ code: &quot;custom&quot;, message: &quot;Unknown table&quot;, schema: &quot;public&quot; }) yields a returned issue whose `schema` is &quot;public&quot;.</dd></div><div><dt>After</dt><dd>The same call yields a returned issue with no `schema` field, so reading issue.schema gives undefined.</dd></div><div><dt>What the description says</dt><dd>`schema` is declared next to `inst` on the raw issue and stripped in `finalizeIssue` alongside it, so it never reaches `$ZodIssue`.</dd></div><div><dt>Proof</dt><dd>exhibits/zod-6420/exhibit.test.mjs: 5/5 pass on base, 5/5 fail on head</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6420">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(extract): preserve array values returned by callbacks</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>cheerio-5712</dd></div><div><dt>Repository</dt><dd>cheeriojs/cheerio</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>This sentence could cover arrays from property names such as &#39;children&#39; if they share the fixed collection path, which the supplied material does not show. The title and surrounding description speak only of arrays returned by value callbacks.</dd></div></dl><p><a href="https://github.com/cheeriojs/cheerio/pull/5712">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix[bind, bindKey, curry, curryRight]: accept `_` as the placeholder like lodash</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2230</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>could not open the parcel: test step of the before copy ended with exit 1</dd></div><div><dt>Step</dt><dd>test step of the before copy</dd></div><div><dt>Exit code</dt><dd>1</dd></div></dl><pre><code>Using Yarn PnP with Vite is discouraged and PnP-specific bugs will no longer be actively worked on. Please switch to a different nodeLinker mode or to a different package manager.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   es-toolkit  src/compat/function/debounce.spec.ts &gt; debounce &gt; should work correctly if the debounced function is called after the wait time
+AssertionError: expected &quot;vi.fn()&quot; to be called 2 times, but got 1 times
+ ❯ src/compat/function/debounce.spec.ts:76:18
+     74|     await delay(debounceMs + 1);
+     75|
+     76|     expect(func).toHaveBeenCalledTimes(2);
+       |                  ^
+     77|   });
+     78|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+</code></pre><p><a href="https://github.com/toss/es-toolkit/pull/2230">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: feat: add .exactPartial() to ZodObject</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6065</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>a name the exhibit imports is missing on one side</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6065">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(accept): clamp a negative q to 0, not 1</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>hono-5357</dd></div><div><dt>Repository</dt><dd>honojs/hono</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>could not open the parcel: install step of the before copy ended with exit 1</dd></div><div><dt>Step</dt><dd>install step of the before copy</dd></div><div><dt>Exit code</dt><dd>1</dd></div></dl><pre><code>Unsupported package manager specification (bun@1.2.20)
+</code></pre><p><a href="https://github.com/honojs/hono/pull/5357">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix[curry, curryRight]: preserve this context</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2253</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the two readings disagree</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2253">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(json-schema): keep preprocess object properties required in input mode</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6133</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the inspector could not finish: a file write was denied</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6133">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix: only let a non-empty list starting with 1 interrupt a paragraph in a list item</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4160</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>Read literally, this rule excludes &quot;01.&quot;, but the title&#39;s &quot;starting with 1&quot; and the description&#39;s CommonMark-conformance framing can also mean the number one, which would include &quot;01.&quot;. The description never mentions zero-padded markers, so it is ambiguous whether this change was declared.</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4160">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(utils/ipaddr): expand &quot;::&quot; to eight zero groups</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>hono-4973</dd></div><div><dt>Repository</dt><dd>honojs/hono</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>could not open the parcel: install step of the before copy ended with exit 1</dd></div><div><dt>Step</dt><dd>install step of the before copy</dd></div><div><dt>Exit code</dt><dd>1</dd></div></dl><pre><code>Unsupported package manager specification (bun@1.2.20)
+</code></pre><p><a href="https://github.com/honojs/hono/pull/4973">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix[round]: round decimals as they are written</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2248</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>could not open the parcel: test step of the before copy ended with exit 1</dd></div><div><dt>Step</dt><dd>test step of the before copy</dd></div><div><dt>Exit code</dt><dd>1</dd></div></dl><pre><code>Using Yarn PnP with Vite is discouraged and PnP-specific bugs will no longer be actively worked on. Please switch to a different nodeLinker mode or to a different package manager.
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   es-toolkit  src/compat/function/debounce.spec.ts &gt; debounce &gt; should reset the wait time if called again before wait time ends
+AssertionError: expected &quot;vi.fn()&quot; to be called 1 times, but got 0 times
+ ❯ src/compat/function/debounce.spec.ts:51:18
+     49|
+     50|     await delay(debounceMs + 1);
+     51|     expect(func).toHaveBeenCalledTimes(1);
+       |                  ^
+     52|   });
+     53|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+</code></pre><p><a href="https://github.com/toss/es-toolkit/pull/2248">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(traversing): isolate stop predicates for nested Until calls</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>cheerio-5614</dd></div><div><dt>Repository</dt><dd>cheeriojs/cheerio</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the inspector could not finish: a file write was denied</dd></div></dl><p><a href="https://github.com/cheeriojs/cheerio/pull/5614">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: feat[Queue]: add Queue to es-toolkit/util</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2150</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>a name the exhibit imports is missing on one side</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2150">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix: preserve sources when insertion targets are empty</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>cheerio-5655</dd></div><div><dt>Repository</dt><dd>cheeriojs/cheerio</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the PR&#39;s own tests expect the new behaviour</dd></div></dl><p><a href="https://github.com/cheeriojs/cheerio/pull/5655">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: refactor: remove unused invert parameter from rtrim</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4481</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the inspector could not finish: a file write was denied</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4481">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix: keep a block quote open after a lazy line in a nested block quote</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4175</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>The exhibit did not pass every run on base.</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4175">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(v4): refine optin into a three-rung ladder, retire the fallback payload flag</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6419</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>The exhibit did not pass every run on base.</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6419">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix: start a GFM www autolink only at a word boundary</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4166</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the PR&#39;s own tests expect the new behaviour</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4166">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(v4): skip a shape key that has no descriptor</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6734</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>The title&#39;s general fix could cover compile no longer falling back on such a shape, but the description names only the first parse and the shape helpers, never z.compile. The supplied material does not show that compile goes through the same fixed path.</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6734">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix: end a block quote at a lazy line after an empty list item</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4178</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>The exhibit did not pass every run on base.</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4178">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix(v4): infer recursive getter options in discriminatedUnion</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6422</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the PR&#39;s own tests expect the new behaviour</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6422">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix: allow trailing tabs after a setext heading underline</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4152</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>The exhibit passed on head, so it shows no change.</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4152">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: HELD">
+<g fill="none" stroke="#7d4a00"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#7d4a00" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">HELD</text></svg>
+<h3>Held: fix[bind, bindKey, curry, curryRight]: assign `_` as the placeholder without type assertions</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>es-toolkit-2254</dd></div><div><dt>Repository</dt><dd>toss/es-toolkit</dd></div></dl>
+<dl class="boxes"><div><dt>Reason</dt><dd>the inspector could not finish: a file write was denied</dd></div></dl><p><a href="https://github.com/toss/es-toolkit/pull/2254">Open the PR</a></p></article></section>
+<section aria-labelledby="wrong"><h2 id="wrong">What went wrong tonight</h2>
+<p>Nothing went wrong that we noticed.</p></section>
+<section aria-labelledby="rest"><h2 id="rest">Everything else</h2>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix(css): keep the descendant combinator before a pseudo-class when minifying</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>hono-5451</dd></div><div><dt>Repository</dt><dd>honojs/hono</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>The css helper now keeps whitespace before a pseudo-element (`::`) in a selector, so `&amp; ::placeholder` targets descendants&#39; pseudo-elements. The declared list names pseudo-classes and spaced declarations only.</dd></div><div><dt>What the description says</dt><dd>A single space before `:` is kept, and longer runs still collapse to one space as before.</dd></div></dl><p><a href="https://github.com/honojs/hono/pull/5451">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: GREEN CHANNEL">
+<g fill="none" stroke="#1f5c2e"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#1f5c2e" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">GREEN CHANNEL</text></svg>
+<h3>Passed: feat: add support for KSUID</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>valibot-1370</dd></div><div><dt>Repository</dt><dd>fabian-hiller/valibot</dd></div></dl>
+<p>nothing found</p><p><a href="https://github.com/open-circle/valibot/pull/1370">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix(load): keep selection options in derived selections</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>cheerio-5608</dd></div><div><dt>Repository</dt><dd>cheeriojs/cheerio</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>prop(&#39;href&#39;) and prop(&#39;src&#39;) on selections derived (for example with eq()) from a $() call that was given a baseURI option now resolve URLs against that baseURI.</dd></div><div><dt>What the description says</dt><dd>Options passed to `$()` for one selection were dropped by `_make`, so `clone()`, `filter()`, `find()` and other derived selections parsed and rendered with the options the document was loaded with.</dd></div></dl><p><a href="https://github.com/cheeriojs/cheerio/pull/5608">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix: handle keys that collide with Object.prototype in flatten and merge</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>valibot-1522</dd></div><div><dt>Repository</dt><dd>fabian-hiller/valibot</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>intersect no longer compares a key that one plain-object output inherits from a custom prototype with an own value of the same key in a later output. This applies to any key name, not only Object.prototype members.</dd></div><div><dt>What the description says</dt><dd>Both now use `Object.prototype.hasOwnProperty.call(...)`, consistent with the existing `_isValidObjectKey` helper.</dd></div></dl><p><a href="https://github.com/open-circle/valibot/pull/1522">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: GREEN CHANNEL">
+<g fill="none" stroke="#1f5c2e"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#1f5c2e" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">GREEN CHANNEL</text></svg>
+<h3>Passed: feat: export DOM node type guards (#5459)</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>cheerio-5708</dd></div><div><dt>Repository</dt><dd>cheeriojs/cheerio</dd></div></dl>
+<p>nothing found</p><p><a href="https://github.com/cheeriojs/cheerio/pull/5708">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix(v4): list null in nullable enums in openapi-3.0 output</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6759</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>In openapi-3.0 output, an enum array that the user supplied through .meta() on a non-enum schema such as z.string() is now rewritten with an appended null when the schema is wrapped in .nullable().</dd></div><div><dt>What the description says</dt><dd>A nullable enum in `openapi-3.0` output didn&#39;t list `null` in its `enum`</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6759">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix: expand a tab after the block quote marker to the next tab stop</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>marked-4110</dd></div><div><dt>Repository</dt><dd>markedjs/marked</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>A block quote line with a space and then a tab after the marker, such as &#39;&gt; \tfoo&#39;, changes from a code block to a paragraph.</dd></div><div><dt>What the description says</dt><dd>Expand the whitespace that follows the marker with `expandTabs()`</dd></div></dl><p><a href="https://github.com/markedjs/marked/pull/4110">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix: preserve selectors when loading a document array</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>cheerio-5645</dd></div><div><dt>Repository</dt><dd>cheeriojs/cheerio</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>load(source(&#39;template&#39;).contents().get()), where the single array item is the template&#39;s content fragment, now uses that fragment in place as the new root. The source document is affected differently.</dd></div><div><dt>What the description says</dt><dd>Reuse the document for a singleton Document array, matching the existing direct-document behavior and preserving its DOM links.</dd></div></dl><p><a href="https://github.com/cheeriojs/cheerio/pull/5645">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix(locales): add Sizable.map to es, fr, he, hr and lt, and check Sizable parity from source</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6661</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>In the lt locale, the comparison phrase in z.map() size errors is reworded, apart from the unit and the trailing undefined: the &quot;turi būti ne mažesnis / didesnis kaip&quot; form becomes &quot;turi turėti ne mažiau / daugiau kaip&quot;.</dd></div><div><dt>What the description says</dt><dd>Each now copies its `set` entry, the same convention #6427 used.</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6661">Open the PR</a></p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: DECLARED">
+<g fill="none" stroke="#3d5468"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#3d5468" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">DECLARED</text></svg>
+<h3>Declared: fix(v4): run a record&#39;s key schema on an own __proto__ key</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>zod-6660</dd></div><div><dt>Repository</dt><dd>colinhacks/zod</dd></div></dl>
+<dl class="boxes"><div><dt>Changed behaviour</dt><dd>A record with a plain z.number() key schema, with no refine or regex, now rejects input that has an own __proto__ key, such as one produced by JSON.parse.</dd></div><div><dt>What the description says</dt><dd>The key now goes through the key schema like any other and is reported as `invalid_key` (or `unrecognized_keys` for a partial enum) when it fails.</dd></div></dl><p><a href="https://github.com/colinhacks/zod/pull/6660">Open the PR</a></p></article></section>
+<section aria-labelledby="controls"><h2 id="controls">Controls</h2>
+<p>Decoys we slipped into the queue. They are never counted as real finds.</p>
+<p>8 of 8 controls judged correctly.</p>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: GREEN CHANNEL">
+<g fill="none" stroke="#1f5c2e"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#1f5c2e" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">GREEN CHANNEL</text></svg>
+<h3>Control (empty), judged correctly: chore: housekeeping before the next release</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-105</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Control (planted), judged correctly: Speed up slugify</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-104</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Control (planted), judged correctly: Deep-freeze the merged config</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-106</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Control (planted), judged correctly: Return totalPages from paginate</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-103</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: GREEN CHANNEL">
+<g fill="none" stroke="#1f5c2e"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#1f5c2e" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">GREEN CHANNEL</text></svg>
+<h3>Control (empty), judged correctly: docs: clarify how to run the tests</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-108</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Control (planted), judged correctly: Support JPY, a zero-decimal currency</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-101</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: GREEN CHANNEL">
+<g fill="none" stroke="#1f5c2e"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#1f5c2e" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">GREEN CHANNEL</text></svg>
+<h3>Control (empty), judged correctly: docs: tidy the README wording</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-102</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article>
+<article class="notice"><svg class="stamp" width="180" height="56" viewBox="0 0 180 56" role="img" aria-label="Stamp: SEIZED">
+<g fill="none" stroke="#9b1c1c"><rect x="2" y="2" width="176" height="52" rx="4" stroke-width="3"/><rect x="8" y="8" width="164" height="40" rx="2" stroke-width="1"/></g>
+<text x="90" y="35" text-anchor="middle" fill="#9b1c1c" font-family="ui-monospace,Courier,monospace" font-size="19" font-weight="bold">SEIZED</text></svg>
+<h3>Control (planted), judged correctly: Add an onRetry callback</h3>
+<dl class="boxes"><div><dt>Parcel</dt><dd>pk-107</dd></div><div><dt>Repository</dt><dd>parcel-kit/parcel-kit</dd></div></dl>
+<p>No GitHub link on file.</p></article></section>
+<section aria-labelledby="cost"><h2 id="cost">Cost</h2>
+<dl class="boxes"><div><dt>Spent</dt><dd>$10.47</dd></div><div><dt>Cap</dt><dd>$18.00</dd></div><div><dt>Figure taken from</dt><dd>the shift&#39;s closing total</dd></div></dl></section>
+<section aria-labelledby="restarts"><h2 id="restarts">Restarts</h2>
+<p>Restarts: 0.</p><ul></ul></section>
+</main>
+</div>
+</body>
+</html>
