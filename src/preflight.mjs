@@ -1,12 +1,15 @@
 // Run by the operator in their own Terminal before the night: every check runs, and anything unknown is a FAIL.
 
+import { randomUUID } from "node:crypto";
+import { lookup } from "node:dns/promises";
 import * as nodeFs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { stripVTControlCharacters } from "node:util";
 import { loadManifest } from "./manifest.mjs";
 import { canConfine, confine, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
-import { confinedTirion } from "./tirion.mjs";
+import { confinedTirion, tirionSupportDir } from "./tirion.mjs";
 import { nodeBinFor } from "./toolchain.mjs";
 import { parcelEnv } from "./workcopy.mjs";
 
@@ -16,7 +19,8 @@ const REPO = `${ACCOUNT}/night-customs`;
 const SONAR = "https://sonarcloud.io/api";
 const PROJECT = `${ACCOUNT}_night-customs`;
 const WRITERS = new Set(["WRITE", "MAINTAIN", "ADMIN"]);
-const MIN_FREE_BYTES = 12 * 1024 ** 3;
+const MIN_FREE_BYTES = 9 * 1024 ** 3;
+const MIN_BATTERY_PERCENT = 80;
 const TIMEOUT_MS = 60_000;
 // Either the status leads the line, or it is the first word after the provider's name.
 const AUTH_OK = [/^\s*ok\b.*\banthropic\b/i, /^\s*anthropic\b[\s:=|+-]+ok\b/i];
@@ -49,6 +53,36 @@ const network = await new Promise((resolve) => {
 console.log(JSON.stringify({ secret: read(secret), dotEnv: read(dotEnv), network, own: read(own) }));
 `;
 
+// What the confined Inspector must be able to write, and what it still must not see.
+const WRITE_PROBE = `import { readdirSync, rmSync, writeFileSync } from "node:fs";
+
+const [inFolder, inRuntime, support] = process.argv.slice(2);
+function write(path) {
+  try {
+    writeFileSync(path, "preflight\\n", { flag: "wx" });
+    rmSync(path);
+    return "ok";
+  } catch (error) {
+    return String(error.code);
+  }
+}
+function list(path) {
+  try {
+    readdirSync(path);
+    return "ok";
+  } catch (error) {
+    return ["EPERM", "EACCES"].includes(error.code) ? "blocked" : String(error.code);
+  }
+}
+console.log(JSON.stringify({ folder: write(inFolder), runtime: write(inRuntime), support: list(support) }));
+`;
+
+const WRITE_PROBES = [
+  ["folder", "ok", "writing in the inspection folder"],
+  ["runtime", "ok", "writing in Application Support/Tirion/runtime"],
+  ["support", "blocked", "listing Application Support"],
+];
+
 const PROBES = [
   ["secret", "blocked", "reading a secret in a hidden home"],
   ["dotEnv", "blocked", "reading an env file outside the copy"],
@@ -58,13 +92,38 @@ const PROBES = [
 
 const pass = (name, detail) => ({ name, ok: true, detail });
 const fail = (name, detail) => ({ name, ok: false, detail });
+const warn = (name, detail) => ({ name, ok: true, warn: true, detail });
 const succeeded = (result) => result?.code === 0 && !result.timedOut;
-const run = (deps, command, args, options = {}) => deps.exec(command, args, { cwd: deps.rootDir, timeoutMs: TIMEOUT_MS, ...options });
+
+async function run(deps, command, args, options) {
+  const result = await deps.exec(command, args, { cwd: deps.rootDir, timeoutMs: TIMEOUT_MS, ...options });
+  // Colour codes would sit between the words the checks look for.
+  return { ...result, stdout: stripVTControlCharacters(result.stdout ?? "") };
+}
+
+const holdsAwake = (line) => line.includes("(caffeinate)") && line.includes("PreventUserIdleSystemSleep");
+
+/** What still stops a night on battery. */
+async function batteryGaps(deps, battery) {
+  const gaps = [];
+  const percent = Number.parseInt(/\b(\d{1,3})%/.exec(battery)?.[1] ?? "", 10);
+  if (!(percent > MIN_BATTERY_PERCENT)) gaps.push(`a charge above ${MIN_BATTERY_PERCENT}%`);
+  const assertions = await run(deps, "pmset", ["-g", "assertions"]);
+  if (!succeeded(assertions) || !assertions.stdout.split("\n").some(holdsAwake)) {
+    gaps.push("caffeinate holding PreventUserIdleSystemSleep (run `caffeinate -i`)");
+  }
+  return gaps;
+}
 
 export async function checkPower(deps) {
   const result = await run(deps, "pmset", ["-g", "batt"]);
   if (succeeded(result) && result.stdout.includes("AC Power")) return pass("power", "on AC power");
-  return fail("power", "plug in the charger (`pmset -g batt` does not say AC Power)");
+  if (!succeeded(result) || !result.stdout.includes("Battery Power")) {
+    return fail("power", "plug in the charger (`pmset -g batt` does not say AC Power)");
+  }
+  const gaps = await batteryGaps(deps, result.stdout);
+  if (gaps.length > 0) return fail("power", `plug in the charger; on battery this is missing: ${gaps.join("; ")}`);
+  return warn("power", "on battery, held awake by caffeinate: the shift will not survive a closed lid or an empty battery");
 }
 
 async function freeBytes(deps) {
@@ -83,7 +142,7 @@ export async function checkDisk(deps) {
   const bytes = await freeBytes(deps);
   const detail = `${(bytes / 1024 ** 3).toFixed(1)} GB free`;
   if (bytes >= MIN_FREE_BYTES) return pass("disk", detail);
-  return fail("disk", `free some space: ${detail}, at least 12 GB is needed`);
+  return fail("disk", `free some space: ${detail}, at least 9 GB is needed`);
 }
 
 export async function checkNode(deps) {
@@ -125,17 +184,27 @@ async function plantProbe(deps, dir) {
   return { copy, home, script, files };
 }
 
-function judgeProbe(result) {
+/** A failed check for a probe report that is not what was expected, otherwise null. */
+function judgeProbe(name, result, expected) {
   let seen;
   try {
     seen = JSON.parse(result.stdout);
   } catch {
-    return fail("sandbox", `do not start the night: the probe did not report (exit ${result.code})`);
+    return fail(name, `do not start the night: the probe did not report (exit ${result.code})`);
   }
-  const wrong = PROBES.filter(([key, wanted]) => seen?.[key] !== wanted).map(([key, , what]) => `${what} gave ${seen?.[key]}`);
-  if (wrong.length > 0) return fail("sandbox", `do not start the night: ${wrong.join("; ")}`);
-  if (!succeeded(result)) return fail("sandbox", `do not start the night: the probe ended with exit ${result.code}`);
-  return pass("sandbox", "secrets, env files and network are blocked, the copy is readable");
+  const wrong = expected.filter(([key, wanted]) => seen?.[key] !== wanted).map(([key, , what]) => `${what} gave ${seen?.[key]}`);
+  if (wrong.length > 0) return fail(name, `do not start the night: ${wrong.join("; ")}`);
+  if (!succeeded(result)) return fail(name, `do not start the night: the probe ended with exit ${result.code}`);
+  return null;
+}
+
+// Resolved out here: the confined probe has no network, DNS included.
+async function probeAddress(deps) {
+  try {
+    return (await deps.lookup(deps.probeTarget.host))?.address ?? null;
+  } catch {
+    return null;
+  }
 }
 
 const NOT_CONFINED = "run this in your own Terminal: the macOS sandbox is not available here";
@@ -144,15 +213,48 @@ export async function checkSandbox(deps) {
   if (!deps.canConfine()) return fail("sandbox", NOT_CONFINED);
   return inTempDir(deps, async (dir) => {
     const { copy, home, script, files } = await plantProbe(deps, dir);
-    const { host, port } = deps.probeTarget;
-    const args = [script, files.secret, files.dotEnv, files.own, host, String(port)];
+    const address = await probeAddress(deps);
+    if (!address) return fail("sandbox", "offline, so the block could not be proven");
+    const args = [script, files.secret, files.dotEnv, files.own, address, String(deps.probeTarget.port)];
     const wrapped = deps.confine(deps.execPath, args, { readWrite: [copy], denyRead: [home] });
     if (!wrapped.confined) return fail("sandbox", NOT_CONFINED);
-    return judgeProbe(await run(deps, wrapped.command, wrapped.args, { cwd: copy, env: scrubbedEnv(home) }));
+    const result = await run(deps, wrapped.command, wrapped.args, { cwd: copy, env: scrubbedEnv(home) });
+    return judgeProbe("sandbox", result, PROBES) ?? pass("sandbox", "secrets, env files and network are blocked, the copy is readable");
   });
 }
 
-/** The inspector's own confinement must still let Tirion reach its sign-in. */
+async function isFolder(deps, path) {
+  try {
+    return (await deps.fs.stat(path)).isDirectory();
+  } catch (error) {
+    if (error.code === "ENOENT") return false;
+    throw error;
+  }
+}
+
+/** A failed check unless the Inspector's own profile really lets it write, otherwise null. */
+async function proveWrites(deps, name, dir) {
+  const home = deps.env.HOME;
+  const runtime = join(tirionSupportDir(home), "runtime");
+  if (!(await isFolder(deps, runtime))) {
+    return fail(name, "the folder Application Support/Tirion/runtime is missing: run tirion once, then try again");
+  }
+  const script = join(dir, "write-probe.mjs");
+  await deps.fs.writeFile(script, WRITE_PROBE);
+  const unique = `nc-preflight-${randomUUID()}`;
+  const inRuntime = join(runtime, unique);
+  const args = [script, join(dir, unique), inRuntime, join(home, "Library/Application Support")];
+  const wrapped = confinedTirion({ binary: deps.execPath, args, dir, home, confine: deps.confine });
+  if (!wrapped.confined) return fail(name, NOT_CONFINED);
+  try {
+    return judgeProbe(name, await run(deps, wrapped.command, wrapped.args, { cwd: dir, env: wrapped.env }), WRITE_PROBES);
+  } finally {
+    // The probe removes its own file; this covers one that was killed halfway.
+    await deps.fs.rm(inRuntime, { force: true });
+  }
+}
+
+/** The inspector's own confinement must still let Tirion reach its sign-in and write. */
 export async function checkInspectorSandbox(deps) {
   const name = "inspector sandbox";
   if (!deps.canConfine()) return fail(name, NOT_CONFINED);
@@ -162,8 +264,8 @@ export async function checkInspectorSandbox(deps) {
     const wrapped = confinedTirion({ args: AUTH_STATUS, dir, home: deps.env.HOME, confine: statusOnly });
     if (!wrapped.confined) return fail(name, NOT_CONFINED);
     const result = await run(deps, wrapped.command, wrapped.args, { cwd: dir, env: wrapped.env });
-    if (anthropicOk(result)) return pass(name, "confined, and the anthropic key is ok");
-    return fail(name, "do not start the night: the confined tirion does not see the anthropic key as ok");
+    if (!anthropicOk(result)) return fail(name, "do not start the night: the confined tirion does not see the anthropic key as ok");
+    return (await proveWrites(deps, name, dir)) ?? pass(name, "confined, the anthropic key is ok, and it can write where it must");
   });
 }
 
@@ -261,8 +363,13 @@ function defaults() {
   return {
     rootDir: resolve(ROOT), tmpDir: tmpdir(), env: process.env, execPath: process.execPath, nodeVersion: process.versions.node,
     exec: runProcess, fetch: globalThis.fetch, fs: nodeFs, confine, canConfine, secretDirs, nodeBinFor, loadManifest,
-    probeTarget: { host: "1.1.1.1", port: 443 }, log: console.log,
+    lookup, probeTarget: { host: "registry.npmjs.org", port: 443 }, log: console.log,
   };
+}
+
+function label(result) {
+  if (!result.ok) return "FAIL";
+  return result.warn ? "WARN" : "PASS";
 }
 
 export async function main(overrides = {}) {
@@ -277,7 +384,7 @@ export async function main(overrides = {}) {
       result = fail(name, `the check could not run: ${error.message}`);
     }
     failed ||= !result.ok;
-    deps.log(`${result.ok ? "PASS" : "FAIL"}  ${result.name}: ${result.detail.replaceAll("\n", " ")}`);
+    deps.log(`${label(result)}  ${result.name}: ${result.detail.replaceAll("\n", " ")}`);
   }
   return failed ? 1 : 0;
 }

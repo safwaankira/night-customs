@@ -1,0 +1,819 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_4832309985974ad4",
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "turn_ids": [
+    "turn-1"
+  ],
+  "final_text": "The blocked-Inspector run is now stamped HELD instead of GREEN. My four test files pass (55/55); `parcel-workflow` and `shift` tests also passed in an earlier combined run.\n\n1. **Sandbox and results:** `confinedTirion` now also opens `Application Support/Tirion`, and nothing else under Application Support. A clean \"nothing\" needs `NOTHING FOUND` with zero errors and denials, both live and on reconcile; missing tool counts also mean HELD.\n2. **Preflight:** it now strips colour codes, proves real writes under the Inspector's profile, needs 9 GB, allows the on-battery `WARN`, and resolves `registry.npmjs.org` instead of using a fixed IP.\n3. **Tests:** I added `test/officers.test.mjs` and the trimmed real result in `test/fixtures/inspector-blocked.json`. I updated preflight tests for the new disk limit, lookup and temporary home. Line coverage of my source files is 99% or higher.\n4. **Not verified:** `sandbox-exec` fails its health check here (exit 71), so the new profile and write probe never ran under a real sandbox. Run `node src/preflight.mjs` in your own Terminal before the night.\n5. **Left alone:** `src/inspect.mjs` needed no change. `git status` also shows other modified and new files outside my list, which I did not edit.",
+  "stop_reason": "end_turn",
+  "tools": {
+    "calls": 14,
+    "successes": 14,
+    "errors": 0,
+    "denials": 0
+  },
+  "permissions": {
+    "mode": "fail-on-ask",
+    "auto_approved": 0,
+    "denied": 0
+  },
+  "usage": {
+    "pricing_status": [
+      {
+        "provider": "anthropic",
+        "provider_profile": "anthropic",
+        "model": "claude-sonnet-5-6",
+        "pricing": {
+          "origin": "models_dev_reference",
+          "estimate_only": false,
+          "accounting_unavailable": false
+        },
+        "reference_input_usd_micros_per_mtok": 2000000,
+        "reference_output_usd_micros_per_mtok": 10000000,
+        "usd_origin": "local_estimate",
+        "service_tier": "default",
+        "accounting_available": true,
+        "pin_rate_config_path": [
+          "base_model_facts",
+          "anthropic:claude-sonnet-5-6"
+        ]
+      }
+    ],
+    "turn": {
+      "input_tokens": 453840,
+      "output_tokens": 20522,
+      "reasoning_output_tokens": 5830,
+      "cached_input_tokens": 354607,
+      "cache_write_input_tokens": 99217,
+      "cache_write_1h_input_tokens": 0,
+      "estimated_usd_micros": 488751,
+      "usd_origin": "local_estimate",
+      "pricing": [
+        {
+          "origin": "models_dev_reference",
+          "estimate_only": false,
+          "accounting_unavailable": false
+        }
+      ],
+      "applied_pricing": [
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-5-6",
+          "metadata": {
+            "reference_source": {
+              "store": "disk_cache",
+              "url": "https://models.dev/api.json",
+              "captured_at": 1798003025
+            },
+            "provider_fetched_at": 1798003950,
+            "rates": {
+              "input": 2000000,
+              "output": 10000000,
+              "cache_read": 100000,
+              "cache_write": 2500000,
+              "cache_write_1h": 4000000,
+              "context_overflow": []
+            },
+            "field_sources": {
+              "cache_read": "models_dev",
+              "cache_write": "models_dev",
+              "cache_write_1h": "models_dev",
+              "input": "models_dev",
+              "output": "models_dev"
+            },
+            "source_models": {
+              "provider": {
+                "provider": "anthropic",
+                "model": "claude-sonnet-5-6"
+              },
+              "models_dev": {
+                "provider": "anthropic",
+                "model": "claude-sonnet-5-6"
+              }
+            },
+            "legacy_replacement": false,
+            "adjustments": [
+              "Anthropic reference cache multipliers"
+            ],
+            "accounting_unavailable": false,
+            "estimate_only": false
+          }
+        }
+      ],
+      "priced_provider_calls": 7,
+      "provider_request_attempts": 7,
+      "provider_tool_items_raw": 13,
+      "provider_tool_calls_effective": 13,
+      "provider_requests": [
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 1,
+          "logical_request_sequence": 1,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 17051,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 17047,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 238,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 17149,
+          "gate_input_tokens": 13021,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 145149,
+          "actual_context_utilization_millionths": 17289,
+          "estimated_usd_micros": 45005,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 2
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 2,
+          "logical_request_sequence": 2,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 35374,
+          "cached_input_tokens": 17047,
+          "cache_write_input_tokens": 18325,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 422,
+          "reasoning_output_tokens": 37,
+          "estimated_input_tokens": 31907,
+          "gate_input_tokens": 27666,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 159907,
+          "actual_context_utilization_millionths": 35796,
+          "estimated_usd_micros": 51740,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 4,
+          "provider_tool_calls_effective": 4
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 3,
+          "logical_request_sequence": 3,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 58414,
+          "cached_input_tokens": 35372,
+          "cache_write_input_tokens": 23040,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 413,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 54894,
+          "gate_input_tokens": 49016,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 182894,
+          "actual_context_utilization_millionths": 58827,
+          "estimated_usd_micros": 65271,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 3,
+          "provider_tool_calls_effective": 3
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 4,
+          "logical_request_sequence": 4,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 69785,
+          "cached_input_tokens": 58412,
+          "cache_write_input_tokens": 11371,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 409,
+          "reasoning_output_tokens": 246,
+          "estimated_input_tokens": 67987,
+          "gate_input_tokens": 64954,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 195987,
+          "actual_context_utilization_millionths": 70194,
+          "estimated_usd_micros": 38362,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 5,
+          "logical_request_sequence": 5,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 75944,
+          "cached_input_tokens": 69783,
+          "cache_write_input_tokens": 6159,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 18017,
+          "reasoning_output_tokens": 5185,
+          "estimated_input_tokens": 75958,
+          "gate_input_tokens": 73916,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 203958,
+          "actual_context_utilization_millionths": 93961,
+          "estimated_usd_micros": 202549,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 2
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 6,
+          "logical_request_sequence": 6,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 98053,
+          "cached_input_tokens": 75942,
+          "cache_write_input_tokens": 22109,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 304,
+          "reasoning_output_tokens": 111,
+          "estimated_input_tokens": 99175,
+          "gate_input_tokens": 91312,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 227175,
+          "actual_context_utilization_millionths": 98357,
+          "estimated_usd_micros": 65910,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 7,
+          "logical_request_sequence": 7,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 99219,
+          "cached_input_tokens": 98051,
+          "cache_write_input_tokens": 1166,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 719,
+          "reasoning_output_tokens": 251,
+          "estimated_input_tokens": 99642,
+          "gate_input_tokens": 99081,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 227642,
+          "actual_context_utilization_millionths": 99938,
+          "estimated_usd_micros": 19914,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served"
+        }
+      ]
+    },
+    "session": {
+      "input_tokens": 453840,
+      "output_tokens": 20522,
+      "reasoning_output_tokens": 5830,
+      "cached_input_tokens": 354607,
+      "cache_write_input_tokens": 99217,
+      "cache_write_1h_input_tokens": 0,
+      "estimated_usd_micros": 488751,
+      "usd_origin": "local_estimate",
+      "pricing": [
+        {
+          "origin": "models_dev_reference",
+          "estimate_only": false,
+          "accounting_unavailable": false
+        }
+      ],
+      "applied_pricing": [
+        {
+          "provider": "anthropic",
+          "model": "claude-sonnet-5-6",
+          "metadata": {
+            "reference_source": {
+              "store": "disk_cache",
+              "url": "https://models.dev/api.json",
+              "captured_at": 1798003025
+            },
+            "provider_fetched_at": 1798003950,
+            "rates": {
+              "input": 2000000,
+              "output": 10000000,
+              "cache_read": 100000,
+              "cache_write": 2500000,
+              "cache_write_1h": 4000000,
+              "context_overflow": []
+            },
+            "field_sources": {
+              "cache_read": "models_dev",
+              "cache_write": "models_dev",
+              "cache_write_1h": "models_dev",
+              "input": "models_dev",
+              "output": "models_dev"
+            },
+            "source_models": {
+              "provider": {
+                "provider": "anthropic",
+                "model": "claude-sonnet-5-6"
+              },
+              "models_dev": {
+                "provider": "anthropic",
+                "model": "claude-sonnet-5-6"
+              }
+            },
+            "legacy_replacement": false,
+            "adjustments": [
+              "Anthropic reference cache multipliers"
+            ],
+            "accounting_unavailable": false,
+            "estimate_only": false
+          }
+        }
+      ],
+      "priced_provider_calls": 7,
+      "provider_request_attempts": 7,
+      "provider_tool_items_raw": 13,
+      "provider_tool_calls_effective": 13,
+      "provider_requests": [
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 1,
+          "logical_request_sequence": 1,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 17051,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 17047,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 238,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 17149,
+          "gate_input_tokens": 13021,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 145149,
+          "actual_context_utilization_millionths": 17289,
+          "estimated_usd_micros": 45005,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 2
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 2,
+          "logical_request_sequence": 2,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 35374,
+          "cached_input_tokens": 17047,
+          "cache_write_input_tokens": 18325,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 422,
+          "reasoning_output_tokens": 37,
+          "estimated_input_tokens": 31907,
+          "gate_input_tokens": 27666,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 159907,
+          "actual_context_utilization_millionths": 35796,
+          "estimated_usd_micros": 51740,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 4,
+          "provider_tool_calls_effective": 4
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 3,
+          "logical_request_sequence": 3,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 58414,
+          "cached_input_tokens": 35372,
+          "cache_write_input_tokens": 23040,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 413,
+          "reasoning_output_tokens": 0,
+          "estimated_input_tokens": 54894,
+          "gate_input_tokens": 49016,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 182894,
+          "actual_context_utilization_millionths": 58827,
+          "estimated_usd_micros": 65271,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 3,
+          "provider_tool_calls_effective": 3
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 4,
+          "logical_request_sequence": 4,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 69785,
+          "cached_input_tokens": 58412,
+          "cache_write_input_tokens": 11371,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 409,
+          "reasoning_output_tokens": 246,
+          "estimated_input_tokens": 67987,
+          "gate_input_tokens": 64954,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 195987,
+          "actual_context_utilization_millionths": 70194,
+          "estimated_usd_micros": 38362,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 5,
+          "logical_request_sequence": 5,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 75944,
+          "cached_input_tokens": 69783,
+          "cache_write_input_tokens": 6159,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 18017,
+          "reasoning_output_tokens": 5185,
+          "estimated_input_tokens": 75958,
+          "gate_input_tokens": 73916,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 203958,
+          "actual_context_utilization_millionths": 93961,
+          "estimated_usd_micros": 202549,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 2,
+          "provider_tool_calls_effective": 2
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 6,
+          "logical_request_sequence": 6,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 98053,
+          "cached_input_tokens": 75942,
+          "cache_write_input_tokens": 22109,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 304,
+          "reasoning_output_tokens": 111,
+          "estimated_input_tokens": 99175,
+          "gate_input_tokens": 91312,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 227175,
+          "actual_context_utilization_millionths": 98357,
+          "estimated_usd_micros": 65910,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "59116a2447d0ef408d8358553a9d4902",
+          "sequence": 7,
+          "logical_request_sequence": 7,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-sonnet-5-6",
+          "wire_protocol": "anthropic_messages",
+          "requested_service_tier": "standard",
+          "served_model": "claude-sonnet-5-6",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 99219,
+          "cached_input_tokens": 98051,
+          "cache_write_input_tokens": 1166,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 719,
+          "reasoning_output_tokens": 251,
+          "estimated_input_tokens": 99642,
+          "gate_input_tokens": 99081,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 227642,
+          "actual_context_utilization_millionths": 99938,
+          "estimated_usd_micros": 19914,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served"
+        }
+      ]
+    }
+  },
+  "provider": "anthropic",
+  "configured_model": "claude-sonnet-5-6",
+  "effective_model": "claude-sonnet-5-6",
+  "model_steps": 7,
+  "sandbox_degraded": true,
+  "approval_bypass": false,
+  "effective_restrictions": {
+    "no_memory_auto_save": true
+  }
+}

@@ -11,12 +11,24 @@ const MAX_MODEL_REQUESTS = 60;
 const UNCONFINED = "the OS sandbox is not available, so the Inspector was not run";
 const SECOND_READING = "Was this behaviour change declared? First look for the best case";
 
+const UNFINISHED = "the inspector could not finish: ";
+
 const claimText = (claim) => JSON.stringify(claim, null, 2);
 const resultFileOf = (runDir) => join(runDir, "inspect-result.json");
 // Beside the inspection folder, never inside it: the Inspector must not reach its own fingerprint.
 const fingerprintFile = (dir) => `${dir}-fingerprint.json`;
 const kindOf = (context) => (context.rework ? "rework" : "inspect");
 const taskName = (context) => `${kindOf(context)}:${context.parcel.id}`;
+
+// An empty folder also follows a blocked Inspector, so "nothing" needs its own clean word for it.
+function judged(found, { text, tools }) {
+  if (found.kind !== "nothing") return found;
+  if (tools.errors !== 0 || tools.denials !== 0) {
+    return { kind: "broken", reason: `${UNFINISHED}its file tools failed or were denied` };
+  }
+  if (text.trim() !== "NOTHING FOUND") return { kind: "broken", reason: `${UNFINISHED}it did not answer NOTHING FOUND` };
+  return found;
+}
 
 function setUp({ dir, baseDir, headDir, diff, declared, rework }) {
   const fingerprint = prepareInspection({ dir, baseDir, headDir, diff, declared });
@@ -80,7 +92,7 @@ export function createLiveOfficers({
     if (run.status !== "succeeded" || !spent.ok) {
       return { kind: "broken", reason: `the inspector run failed: ${spent.error ?? run.status}`, costUsd };
     }
-    return { ...collectExhibit(dir, fingerprint), costUsd };
+    return { ...judged(collectExhibit(dir, fingerprint), spent), costUsd };
   }
 
   /** After a kill: books a finished run's cost once, and hands back its exhibit when that is safe. */
@@ -94,7 +106,7 @@ export function createLiveOfficers({
       recordTirionRun(budget, { task: taskName(context), resultText, sandboxDegraded: sandbox.degraded });
     }
     if (!parsed.ok) return undefined;
-    const found = collectExhibit(context.dir, new Map(JSON.parse(saved)));
+    const found = judged(collectExhibit(context.dir, new Map(JSON.parse(saved))), parsed);
     return found.kind === "broken" ? undefined : { ...found, costUsd: parsed.costUsd };
   }
 

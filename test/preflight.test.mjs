@@ -16,6 +16,7 @@ before(async () => {
   root = await fs.mkdtemp(join(tmpdir(), "nc-preflight-test-"));
   await fs.mkdir(join(root, "data"));
   await fs.writeFile(join(root, "data", "runners.json"), JSON.stringify({ "o/a": {} }));
+  await fs.mkdir(join(root, "home", "Library", "Application Support", "Tirion", "runtime"), { recursive: true });
 });
 after(() => fs.rm(root, { recursive: true, force: true }));
 
@@ -31,8 +32,11 @@ function answer(command, args) {
     return said(args[0] === "rev-parse" ? `${SHA}\n` : `${SHA}\trefs/heads/main\n`);
   }
   if (args[0] === "--version") return said("v24.1.0\n");
+  if (args[0]?.endsWith("write-probe.mjs")) return said(JSON.stringify(WROTE));
   return said(JSON.stringify(BLOCKED));
 }
+
+const WROTE = { folder: "ok", runtime: "ok", support: "blocked" };
 
 const response = (status, body) => ({ status, json: async () => body });
 
@@ -40,7 +44,8 @@ function fakes(extra = {}) {
   return {
     rootDir: root,
     tmpDir: root,
-    env: { HOME: "/h" },
+    env: { HOME: join(root, "home") },
+    lookup: async () => ({ address: "192.0.2.1" }),
     execPath: "/node",
     nodeVersion: "22.18.0",
     exec: async (command, args) => (command === "wrapped" ? answer(args[0], args.slice(1)) : answer(command, args)),
@@ -51,7 +56,7 @@ function fakes(extra = {}) {
     secretDirs: () => [],
     nodeBinFor: () => ({ ok: true, binDir: "/n24/bin", version: "24.1.0" }),
     loadManifest: async () => ({ parcels: [{ repo: "o/a" }], rejected: [] }),
-    probeTarget: { host: "1.1.1.1", port: 443 },
+    probeTarget: { host: "registry.npmjs.org", port: 443 },
     ...extra,
   };
 }
@@ -90,16 +95,16 @@ test("power needs AC", async () => {
   await assertFails(checkPower, execSaying(said("AC Power", 1)), /charger/);
 });
 
-test("disk needs 12 GB, measured at the checkout before runs/ exists", async () => {
+test("disk needs 9 GB, measured at the checkout before runs/ exists", async () => {
   const asked = [];
   const statfs = async (path) => {
     asked.push(path);
     if (path.endsWith("runs")) throw Object.assign(new Error("none"), { code: "ENOENT" });
-    return { bavail: 12 * GIB, bsize: 1 };
+    return { bavail: 9 * GIB, bsize: 1 };
   };
   assert.equal((await checkDisk(fakes({ fs: { statfs } }))).ok, true);
   assert.deepEqual(asked, [join(root, "runs"), root]);
-  await assertFails(checkDisk, fakes({ fs: { statfs: async () => ({ bavail: GIB, bsize: 1 }) } }), /12 GB is needed/);
+  await assertFails(checkDisk, fakes({ fs: { statfs: async () => ({ bavail: GIB, bsize: 1 }) } }), /9 GB is needed/);
   const denied = async () => {
     throw Object.assign(new Error("denied"), { code: "EACCES" });
   };
@@ -119,7 +124,7 @@ test("tirion needs an anthropic line that says ok, asked with tracking off", asy
     return said("ok  anthropic  key");
   };
   assert.equal((await checkTirion(fakes({ exec }))).ok, true);
-  assert.deepEqual(env, { HOME: "/h", DO_NOT_TRACK: "1" });
+  assert.deepEqual(env, { HOME: join(root, "home"), DO_NOT_TRACK: "1" });
   for (const output of ["anthropic: missing, not ok", "openai: ok", "anthropic: expired\nopenai: ok"]) {
     await assertFails(checkTirion, execSaying(said(output)), /sign in/);
   }
@@ -149,6 +154,64 @@ test("the inspector sandbox runs auth status confined and needs an ok key", asyn
   await assertFails(checkInspectorSandbox, fakes({ confine: open }), /own Terminal/);
 });
 
+test("colour codes do not hide an ok key", async () => {
+  const coloured = execSaying(said("anthropic   \u001b[32m+\u001b[0m ok\n"));
+  assert.equal((await checkTirion(coloured)).ok, true);
+});
+
+test("the inspector sandbox proves real writes under the inspector's own profile", async () => {
+  const calls = [];
+  const confine = (command, args, options) => {
+    calls.push({ command, options });
+    return { command: "wrapped", args: [command, ...args], confined: true };
+  };
+  assert.equal((await checkInspectorSandbox(fakes({ confine }))).ok, true);
+  assert.deepEqual(calls.map((call) => call.command), ["tirion", "/node"]);
+  assert.deepEqual(calls[1].options, calls[0].options);
+  assert.ok(calls[1].options.readWrite.includes(join(root, "home", "Library", "Application Support", "Tirion")));
+
+  const reporting = (change) => fakes({
+    exec: async (command, args) => (args[1]?.endsWith("write-probe.mjs")
+      ? said(JSON.stringify({ ...WROTE, ...change }))
+      : said("anthropic: ok")),
+  });
+  await assertFails(checkInspectorSandbox, reporting({ folder: "EPERM" }), /inspection folder gave EPERM/);
+  await assertFails(checkInspectorSandbox, reporting({ runtime: "EPERM" }), /Tirion\/runtime gave EPERM/);
+  await assertFails(checkInspectorSandbox, reporting({ support: "ok" }), /listing Application Support gave ok/);
+  await assertFails(checkInspectorSandbox, fakes({ env: { HOME: join(root, "nobody") } }), /Tirion\/runtime is missing/);
+  const once = (command, args) => ({ command: "wrapped", args: [command, ...args], confined: command === "tirion" });
+  await assertFails(checkInspectorSandbox, fakes({ confine: once }), /own Terminal/);
+});
+
+test("the write probe really writes, cleans up and reports an open folder", async () => {
+  const confine = (command, args) => ({ command, args, confined: true });
+  const exec = async (command, args, options) => (command === "tirion" ? said("anthropic: ok") : runProcess(command, args, options));
+  const deps = fakes({ execPath: process.execPath, confine, exec });
+  const result = await checkInspectorSandbox(deps);
+  // Unconfined, so only the listing is wrong: both writes worked.
+  assert.equal(result.detail, "do not start the night: listing Application Support gave ok");
+  assert.deepEqual(await fs.readdir(join(root, "home", "Library", "Application Support", "Tirion", "runtime")), []);
+});
+
+test("without an address the network block cannot be proven", async () => {
+  const lookups = [async () => ({}), async () => { throw new Error("ENOTFOUND"); }];
+  for (const lookup of lookups) await assertFails(checkSandbox, fakes({ lookup }), /offline, so the block could not be proven/);
+});
+
+test("on battery: WARN only with a high charge and caffeinate, and WARN does not fail the run", async () => {
+  const awake = "   pid 7(caffeinate): [0x1] 00:01:00 PreventUserIdleSystemSleep named: \"caffeinate\"\n";
+  const battery = (percent, assertions) => async (command, args) => {
+    if (command !== "pmset") return fakes().exec(command, args);
+    if (args[1] === "assertions") return said(assertions);
+    return said(`Now drawing from 'Battery Power'\n -InternalBattery-0\t${percent}%; discharging;\n`);
+  };
+  const lines = [];
+  assert.equal(await main({ ...fakes({ exec: battery(81, awake) }), log: (line) => lines.push(line) }), 0);
+  assert.match(lines[0], /^WARN {2}power: .*will not survive a closed lid or an empty battery/);
+  await assertFails(checkPower, fakes({ exec: battery(80, awake) }), /above 80%/);
+  await assertFails(checkPower, fakes({ exec: battery(90, "PreventUserIdleSystemSleep 1\n") }), /caffeinate/);
+});
+
 test("the sandbox passes only when three probes are refused and the copy is readable", async () => {
   assert.equal((await checkSandbox(fakes())).ok, true);
   for (const change of [{ secret: "ok" }, { dotEnv: "ENOENT" }, { network: "timeout" }, { own: "blocked" }]) {
@@ -173,7 +236,8 @@ test("the sandbox probe is confined over made-up files and reports what really h
     output = await runProcess(command, args, given);
     return output;
   };
-  const deps = fakes({ execPath: process.execPath, confine, exec, probeTarget: { host: "127.0.0.1", port: 1 } });
+  const lookup = async () => ({ address: "127.0.0.1" });
+  const deps = fakes({ execPath: process.execPath, confine, exec, lookup, probeTarget: { host: "registry.npmjs.org", port: 1 } });
   await assertFails(checkSandbox, deps, /do not start/);
   assert.deepEqual(JSON.parse(output.stdout), { secret: "ok", dotEnv: "ok", network: "ECONNREFUSED", own: "ok" });
   assert.equal(options.denyRead.length, 1);

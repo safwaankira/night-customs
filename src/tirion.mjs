@@ -62,18 +62,27 @@ function externalSandbox(args) {
   return args.toSpliced(at + 1, 1, "external");
 }
 
+/** Where Tirion keeps its write leases; without it every file edit is refused. */
+export const tirionSupportDir = (home) => join(home, "Library/Application Support/Tirion");
+
+function confineOptions({ dir, home, writeFiles }) {
+  // Its own sign-in, session and lease files; nothing else under the home folder is opened again.
+  const own = [join(home, ".tirion"), tirionSupportDir(home)].filter((path) => existsSync(path));
+  return {
+    readWrite: [dir, ...own],
+    readOnly: [join(home, "Library/Keychains")].filter((path) => existsSync(path)),
+    denyRead: secretDirs(home),
+    writeFiles,
+    network: true,
+  };
+}
+
 /** The whole Tirion process under our own profile, so nothing it starts can reach the user's credentials. */
 export function confinedTirion({ binary = "tirion", args, dir, home = homedir(), confine = sandboxExec }) {
   const env = tirionEnv({ ...process.env, HOME: home });
   const at = args.indexOf("--result-file");
-  const wrapped = confine(binary, externalSandbox(args), {
-    // Its own sign-in and session files; nothing else under the home folder is opened again.
-    readWrite: [dir, ...[join(home, ".tirion")].filter((path) => existsSync(path))],
-    readOnly: [join(home, "Library/Keychains")].filter((path) => existsSync(path)),
-    denyRead: secretDirs(home),
-    writeFiles: at === -1 ? [] : [args[at + 1]],
-    network: true,
-  });
+  const writeFiles = at === -1 ? [] : [args[at + 1]];
+  const wrapped = confine(binary, externalSandbox(args), confineOptions({ dir, home, writeFiles }));
   if (!wrapped.confined) return { command: binary, args, env, confined: false };
   return { ...wrapped, env };
 }
@@ -89,6 +98,8 @@ function parseObject(text) {
 
 const stringOr = (value, fallback) => (typeof value === "string" ? value : fallback);
 const countOr = (value) => (Number.isFinite(value) && value >= 0 ? value : undefined);
+
+const toolFailures = (tools) => ({ errors: countOr(tools?.errors) ?? null, denials: countOr(tools?.denials) ?? null });
 
 function costOf(session) {
   const unpriced = Array.isArray(session?.pricing) && session.pricing.some((price) => price?.accounting_unavailable);
@@ -132,6 +143,7 @@ export function parseTirionResult(text) {
     exitStatus: stringOr(raw?.outcome?.status, null),
     error,
     usage: usageOf(raw?.usage?.session),
+    tools: toolFailures(raw?.tools),
     sandboxDegraded: typeof raw?.sandbox_degraded === "boolean" ? raw.sandbox_degraded : null,
   };
 }

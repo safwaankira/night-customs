@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BudgetExceededError, createBudget } from "../src/budget.mjs";
-import { runProcess } from "../src/process.mjs";
+import { confine as sandboxExec, profileFor, runProcess, secretDirs } from "../src/process.mjs";
 import { confinedTirion, createTirion, parseTirionResult, recordTirionRun, sandboxMode, tirionArgs, tirionEnv } from "../src/tirion.mjs";
 
 const fake = fileURLToPath(new URL("helpers/fake-tirion.mjs", import.meta.url));
@@ -173,6 +173,31 @@ test("confinedTirion opens only its own sign-in and the network", (t) => {
   const bare = confinedTirion({ args: ["--x"], dir, home: join(dir, "none"), confine });
   assert.deepEqual(bare.args, ["tirion", "--x", "--shell-sandbox", "external"]);
   assert.deepEqual([asked.readOnly, asked.writeFiles], [[], []]);
+});
+
+test("the profile opens Tirion's own support folder and no sibling of it", (t) => {
+  const { dir } = setup(t);
+  const home = join(realpathSync(dir), "home");
+  const support = join(home, "Library/Application Support");
+  for (const name of ["Tirion", "Other"]) mkdirSync(join(support, name), { recursive: true });
+  const confine = (command, args, options) => sandboxExec(command, args, { ...options, available: true });
+  const launch = confinedTirion({ args: [], dir, home, confine });
+  const profile = launch.args[1];
+  const allows = profile.split("\n").filter((line) => line.startsWith("(allow file-read* ") || line.startsWith("(allow file-write*"));
+  assert.equal(allows.filter((line) => line.includes(`(subpath "${support}/Tirion")`)).length, 2);
+  assert.ok(profile.includes(`(deny file-read* (subpath "${support}"))`));
+  assert.ok(!allows.some((line) => line.includes(`"${support}"`) || line.includes("Other")));
+
+  const tests = profileFor({ readWrite: [dir], denyRead: secretDirs(home) });
+  assert.ok(tests.includes(`(deny file-read* (subpath "${support}"))`));
+  assert.ok(!tests.includes(`${support}/Tirion`));
+});
+
+test("tool errors and denials are reported, and null when missing", () => {
+  const tools = (value) => parseTirionResult(JSON.stringify({ tools: value })).tools;
+  assert.deepEqual(tools({ errors: 1, denials: 0 }), { errors: 1, denials: 0 });
+  assert.deepEqual(tools({ errors: "1" }), { errors: null, denials: null });
+  assert.deepEqual(parseTirionResult("").tools, { errors: null, denials: null });
 });
 
 test("confinedTirion leaves the command unchanged when confinement is unavailable", () => {
