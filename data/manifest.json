@@ -10,8 +10,8 @@
     "headSha": "c29a5bc4371356fbefb0d02836e2ccd07b89e710",
     "mergedAt": "2026-12-18T01:02:58Z",
     "aiEvidence": [
-      "commit c29a5bc43713 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit f56e35bdf767 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit c29a5bc43713 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit f56e35bdf767 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -33,8 +33,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2229",
@@ -47,10 +46,10 @@
     "headSha": "cf0808956ffa0cdcf3c2e41a9a4d4d1e072c96fe",
     "mergedAt": "2026-12-12T07:34:19Z",
     "aiEvidence": [
-      "commit cf0808956ffa trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit cf0808956ffa trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 0fd02cfefe0d trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 040504837130 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit cf0808956ffa trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit cf0808956ffa trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 0fd02cfefe0d trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 040504837130 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -70,8 +69,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2256",
@@ -84,8 +82,8 @@
     "headSha": "0c2a18579dc6a0410a05c2192d6b17331a5d237c",
     "mergedAt": "2026-12-11T05:54:17Z",
     "aiEvidence": [
-      "commit 0c2a18579dc6 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit d15eb35632fb trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 0c2a18579dc6 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit d15eb35632fb trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -99,8 +97,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2254",
@@ -113,8 +110,8 @@
     "headSha": "c2b0ee66362d40759ecc5847a57b646bf7d03004",
     "mergedAt": "2026-12-11T05:44:17Z",
     "aiEvidence": [
-      "commit c2b0ee66362d trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 15ab2c9a8839 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit c2b0ee66362d trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 15ab2c9a8839 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -134,8 +131,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2253",
@@ -148,8 +144,8 @@
     "headSha": "6b053cf54796b40b0d18525738c6d3e72857e3fa",
     "mergedAt": "2026-12-11T05:40:59Z",
     "aiEvidence": [
-      "commit 6b053cf54796 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 34577d980cc1 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 6b053cf54796 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 34577d980cc1 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -167,8 +163,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2230",
@@ -181,10 +176,10 @@
     "headSha": "799fff4eb9f80268affc816264eaddbb543acfda",
     "mergedAt": "2026-12-11T05:40:08Z",
     "aiEvidence": [
-      "commit 799fff4eb9f8 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 799fff4eb9f8 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 0273d508bd36 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 2ebcda68e32a trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 799fff4eb9f8 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 799fff4eb9f8 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 0273d508bd36 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 2ebcda68e32a trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -203,8 +198,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2247",
@@ -217,13 +211,13 @@
     "headSha": "d9ff20c17ee4e9d66f9bc95a6062f871a59e0d19",
     "mergedAt": "2026-12-09T08:31:05Z",
     "aiEvidence": [
-      "commit d9ff20c17ee4 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit d9ff20c17ee4 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 9459b7c12eb5 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit a831d87d7613 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 8df2222e819d trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 3c149cf85fff trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 4efb5e30107c trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit d9ff20c17ee4 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit d9ff20c17ee4 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 9459b7c12eb5 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit a831d87d7613 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 8df2222e819d trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 3c149cf85fff trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 4efb5e30107c trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -247,8 +241,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2248",
@@ -261,12 +254,12 @@
     "headSha": "3fa33c95a942b9837f8940487a4ce0055015b09b",
     "mergedAt": "2026-12-09T08:28:26Z",
     "aiEvidence": [
-      "commit 3fa33c95a942 trailer: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
-      "commit 3fa33c95a942 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 3fa33c95a942 trailer: Co-authored-by: Claude Fable 5.2 <noreply@anthropic.com>",
-      "commit c2c229e79b7a trailer: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>",
-      "commit 27bbb72d78c1 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit f53d995192eb trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 3fa33c95a942 trailer: Co-Authored-By: Claude Fable 5.2",
+      "commit 3fa33c95a942 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 3fa33c95a942 trailer: Co-authored-by: Claude Fable 5.2",
+      "commit c2c229e79b7a trailer: Co-Authored-By: Claude Fable 5.2",
+      "commit 27bbb72d78c1 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit f53d995192eb trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -282,8 +275,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2196",
@@ -296,7 +288,7 @@
     "headSha": "cb812b2a7ec15c213f6f318b3370029a0024683e",
     "mergedAt": "2026-11-08T06:36:16Z",
     "aiEvidence": [
-      "commit cb812b2a7ec1 trailer: Co-authored-by: Cursor Agent <cursoragent@cursor.com>"
+      "commit cb812b2a7ec1 trailer: Co-authored-by: Cursor Agent"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -314,8 +306,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2149",
@@ -328,9 +319,9 @@
     "headSha": "8df6088fed2db71ddbca54c89f07adb4a128c38b",
     "mergedAt": "2026-10-23T04:43:30Z",
     "aiEvidence": [
-      "commit 8df6088fed2d trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 8df6088fed2d trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit fc5d140d9bf6 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 8df6088fed2d trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 8df6088fed2d trailer: Co-authored-by: Claude Opus 5.5",
+      "commit fc5d140d9bf6 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -348,8 +339,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "es-toolkit-2150",
@@ -362,12 +352,12 @@
     "headSha": "07fd8f9dd534ceea82e31f878cd29e0b8b2d16ab",
     "mergedAt": "2026-10-23T01:52:15Z",
     "aiEvidence": [
-      "commit 07fd8f9dd534 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 07fd8f9dd534 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 33a57e33b3b0 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 25bb0517d973 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 3029904ed645 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit e54764e6c582 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 07fd8f9dd534 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 07fd8f9dd534 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 33a57e33b3b0 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 25bb0517d973 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 3029904ed645 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit e54764e6c582 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -387,278 +377,7 @@
     "test": "yarn vitest run src",
     "singleFileTest": "yarn vitest run <path/to/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts beside the source file",
-    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1676",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1676,
-    "url": "https://github.com/open-circle/valibot/pull/1676",
-    "title": "perf(types): match object schemas structurally in object methods",
-    "body": "Part of #1663 (finding 11, part 1). Independent of the other PRs from that investigation.\n\n## Problem\n\nThe result types of `partial`, `partialAsync`, `required`, `requiredAsync`, `pick` and `omit` pick their branch with `TSchema extends ObjectSchema<infer TEntries, ErrorMessage<ObjectIssue> | undefined> | StrictObjectSchema<infer TEntries, …>` (and likewise for loose objects and objects with rest, sync and async). Inferring from and relating to another instantiation of the same interface forces TypeScript to **measure the variance** of each object schema interface. `ObjectSchema`'s measured variance is \"invariant | unreliable\", so TS still falls back to a structural comparison afterwards.\n\n## Change\n\nAll 20 `infer` sites now match structurally on the discriminants plus the inferred properties:\n\n```ts\nTSchema extends {\n  readonly type: 'object' | 'strict_object';\n  readonly async: false;\n  readonly entries: infer TEntries extends ObjectEntries;\n}\n```\n\n`TSchema` is already constrained to Valibot object schemas without a pipe, so `type` + `async` select the same branch as before.\n\n## Measurements\n\nType instantiations of an isolated program per case, measured with TypeScript 5.9.3 (the version the library uses) against the current `main`:\n\n| Case | `main` | This PR |\n| --- | --- | --- |\n| `partial`, `required`, `pick`, `omit` and `partial(pick(…))` on a sync object | 14,754 | 11,649 |\n| 87 calls of all six methods on every sync and async object schema | 78,735 | 64,921 |\n\n## Behavior\n\nFor the 87 calls of the second case, the inferred input, output and issue types and all diagnostics for invalid calls are identical to `main`, with two exceptions that are bug fixes:\n\n- `pick` and `omit` returned `never` for an `objectWithRestAsync` schema with an async rest schema, because the async object-with-rest branch only accepted a sync rest. It now accepts both, as `partialAsync` and `requiredAsync` already do. This bug exists on `main` and is fixed here because this PR rewrites those lines.\n- `partialAsync(omit(looseObjectAsync({ … }), keys), keys)` returned `never` on `main` when an entry has a default value, for example `nullish(boolean(), true)`. The structural match resolves it correctly.\n\nAll runtime and type tests pass. `pick.test-d.ts` and `omit.test-d.ts` now also cover the loose, strict and async object schemas and the async rest case.\n\n## Follow-up\n\nThe `Schema` constraints of these methods (and `ObjectKeys`) still reference `ObjectSchema<ObjectEntries, …>`, which still triggers the variance measurement. Making them structural as well cuts the instantiations further. It loosens the public constraints slightly, so that will be a separate PR stacked on this one.\n\n\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **Type Improvements**\n  * Improved TypeScript performance for object-schema utility types while preserving inferred input, output, and issue types.\n  * Expanded type coverage for `omit` and `pick` across synchronous and asynchronous object schemas, including loose, strict, and rest-object variants.\n* **Bug Fixes**\n  * Corrected `pick` and `omit` return types for asynchronous object schemas with asynchronous rest schemas.\n* **Documentation**\n  * Updated the changelog with the TypeScript performance improvement and return-type fix.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->\n",
-    "baseSha": "dc2b4d6070d826ff7dbead13e17391aeaee81565",
-    "headSha": "af24c4ca42306684e9c10c6f51d559cb2ea49da6",
-    "mergedAt": "2026-11-30T05:04:34Z",
-    "aiEvidence": [
-      "commit af24c4ca4230 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit af24c4ca4230 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit a8fb58e4ee9e trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit abe3e4dbdbe5 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 95e0e4a8b5d1 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/methods/omit/omit.ts",
-      "library/src/methods/partial/partial.ts",
-      "library/src/methods/partial/partialAsync.ts",
-      "library/src/methods/pick/pick.ts",
-      "library/src/methods/required/required.ts",
-      "library/src/methods/required/requiredAsync.ts"
-    ],
-    "sourceLinesChanged": 300,
-    "changedTestFiles": [
-      "library/src/methods/omit/omit.test-d.ts",
-      "library/src/methods/pick/pick.test-d.ts"
-    ],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1669",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1669,
-    "url": "https://github.com/open-circle/valibot/pull/1669",
-    "title": "perf(types): add variance annotations to all generic base interfaces",
-    "body": "Part of #1663 (finding 3).\n\n## Change\n\nThis adds explicit variance annotations to every generic interface in `library/src/types/`:\n\n- `out`: `BaseSchema`, `BaseSchemaAsync`, `BaseMetadata`, `BaseIssue`, `StandardProps`, `StandardTypes`, `StandardSuccessResult`, `SuccessDataset`, `PartialDataset`, `FailureDataset`\n- `in`: `Config`\n- `in out` for `TInput` and `out` for `TOutput` and `TIssue`: `BaseValidation`, `BaseValidationAsync`, `BaseTransformation`, `BaseTransformationAsync`\n\nTo measure variance, TypeScript instantiates each type with marker types and compares the results structurally. For `StandardProps`, this also measures `Promise`. Explicit annotations skip that work.\n\nThe measurable gain comes from `BaseSchema`, `BaseIssue`, `Config`, the dataset interfaces and the Standard Schema interfaces. `BaseSchemaAsync`, `BaseMetadata` and the validation and transformation interfaces are annotated for consistency, so that the rule is simply \"every generic interface in `types/` declares its variance\". They do not change the measurements below.\n\nTypeScript checks `in` and `out` annotations when the library itself is type-checked, so a wrong annotation fails `tsc`. It does not check `in out`. The `TInput` of the validation and transformation interfaces is invariant, because it is consumed by `~run` and exposed by `~types`.\n\nEach interface has a hint that explains the annotations, and the rule is documented in the `repo-source-code-review` and `repo-source-code-document` skills.\n\nSchema, action and method interfaces are deliberately not annotated. `out` is false for some of them, for example `ObjectSchema`, and `in out` would stop a concrete schema from being assignable to `ObjectSchema<ObjectEntries, …>`. A type test in `object.test-d.ts` guards that assignment.\n\n## Measurements\n\nType instantiations of an isolated program per case, measured with TypeScript 5.9.3 (the version the library uses) against the current `main`. The savings are a one-time cost per program.\n\n| Case | `main` | This PR |\n| --- | --- | --- |\n| Product benchmark from #1663 (schema) | 7,598 | 7,355 |\n| `pipe(string(), minLength(1), maxLength(100))` | 1,512 | 1,269 |\n| `array(object({ … 6 entries }))` | 1,411 | 1,193 |\n\n## Behavior\n\nWith `strict` mode, which Valibot requires, nothing changes:\n\n- The displayed `InferInput`/`InferOutput` types are byte-identical for all benchmark schemas, and all runtime and type tests pass.\n- About 40 typical user patterns (base types as function arguments, as generic constraints, in user-defined interfaces that extend them and in wrapper types) produce the same diagnostics as on `main`.\n- Valibot schemas checked against the types of the Standard Schema spec (`@standard-schema/spec` 1.1.0) are accepted, rejected and inferred exactly as on `main`.\n\nWithout `strictFunctionTypes`, three assignments that strict mode already rejects as unsound become errors: a `Config` for a specific issue where a `Config<BaseIssue<unknown>>` is expected, and a `BaseValidation` or `BaseTransformation` with a specific input where one with an `unknown` input is expected.\n\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **TypeScript Improvements**\n  * Public type definitions now explicitly describe how inputs, outputs, issues, datasets, configuration, metadata, transformations, and Standard Schema results relate to one another. This provides clearer type information when composing schemas and working with validation results, without changing runtime behavior.\n* **Documentation**\n  * The changelog now records the variance annotation updates. Internal contributor guidance has also been updated to cover variance annotations in type definitions.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->\n\n\n",
-    "baseSha": "2d66fcf18cfc1c15dfbbb18087d2c4540fe2e3f0",
-    "headSha": "52225006b2187077d0eae9eb57949f9000809c8e",
-    "mergedAt": "2026-11-30T04:14:27Z",
-    "aiEvidence": [
-      "commit 52225006b218 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 52225006b218 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 74a02838ba92 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 03ddc30f7e1c trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/types/config.ts",
-      "library/src/types/dataset.ts",
-      "library/src/types/issue.ts",
-      "library/src/types/metadata.ts",
-      "library/src/types/schema.ts",
-      "library/src/types/standard.ts",
-      "library/src/types/transformation.ts",
-      "library/src/types/validation.ts"
-    ],
-    "sourceLinesChanged": 106,
-    "changedTestFiles": [
-      "library/src/schemas/object/object.test-d.ts"
-    ],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1671",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1671,
-    "url": "https://github.com/open-circle/valibot/pull/1671",
-    "title": "perf(types): avoid ReadonlyAction variance measurement in object and record",
-    "body": "Part of #1663 (finding 5). Independent of the other PRs from that investigation.\n\n## Problem\n\n`ReadonlyOutputKeys` (object schemas) and `WithReadonly` (record schema) check `ReadonlyAction<any> extends TPipe[number]`. When the pipe contains a real `ReadonlyAction<X>`, TypeScript relates two instantiations of `ReadonlyAction` and therefore **measures its variance** first. Because the output type is `ReadonlyOutput<TInput>` (`Map`/`Set` conditionals), that measurement also measures the variance of lib's `Map`, `MapIterator`, `Set` and `IteratorObject`. In a small schema with two `readonly()` pipes, this cost ~2,570 instantiations.\n\n## Change\n\nBoth types now use a private `ReadonlyActionShape` interface: `BaseTransformation<any, any, never>` plus `type: 'readonly'` and `reference: typeof readonly`. It is structurally equivalent to `ReadonlyAction<any>`, but it is not an instantiation of `ReadonlyAction`, so no variance measurement is needed. The interface is duplicated in the two files to keep it out of the public API.\n\n## Measurements\n\nTypeScript 6.0.3, schema-benchmarks probe:\n\n| Case | Before (schema / infer) | After (schema / infer) |\n| --- | --- | --- |\n| Mixed schema with `pipe(array(…), readonly())` and `pipe(object(…), readonly())` | 16,941 / 3,441 | 16,939 / 876 |\n| Product benchmark from #1663 | 7,889 / 645 | 7,841 / 645 |\n\n## Behavior\n\nThe displayed `InferInput`/`InferOutput` types are byte-identical, and all runtime and type tests pass, including the readonly tests for object and record schemas.\n\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **Performance**\n  * Improved TypeScript performance when working with readonly object and record schemas, helping type checking complete more efficiently in projects that use these schemas. Readonly output behavior remains unchanged, so existing schema definitions continue to produce readonly outputs while benefiting from more efficient type analysis. No new user-facing functionality or changes to schema behavior are included.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->\n",
-    "baseSha": "85184ac1059113cc2f5910e58f77355119775f03",
-    "headSha": "baa2e752e3ad1cc112b044bf4be5ba3e812d0bd6",
-    "mergedAt": "2026-11-28T01:47:25Z",
-    "aiEvidence": [
-      "commit baa2e752e3ad trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit baa2e752e3ad trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 590bc7821ec5 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 93b6df09bc92 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/schemas/record/types.ts",
-      "library/src/types/object.ts"
-    ],
-    "sourceLinesChanged": 33,
-    "changedTestFiles": [],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1666",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1666,
-    "url": "https://github.com/open-circle/valibot/pull/1666",
-    "title": "perf(types): skip MarkOptional for objects without optional keys",
-    "body": "Part of #1663 (finding 1). Builds on #1670, which is merged.\n\n## Change\n\n`InputWithQuestionMarks` and `OutputWithQuestionMarks` now short-circuit to the plain mapped object when no entry is optional. This skips the `Omit` + `Pick` + `Partial` intersection built by `MarkOptional`, which dominates the cost of inferring an object type.\n\nAn earlier version of this PR kept `MarkOptional` for entry types with an index signature, because the old `variant` constraint relied on `Omit` dropping their known keys. Since #1670 the `variant` constraint is structural, so that guard is removed and the short-circuit applies to all entries without optional keys.\n\n## Measurements\n\nTypeScript 6.0.3, instantiation counts with the schema-benchmarks probe. Numbers are the same on TS 5.9.3.\n\n| Case | Before (schema / infer) | After (schema / infer) |\n| --- | --- | --- |\n| Product benchmark from #1663 | 7,889 / 645 | 7,296 / 305 |\n| `array(object({ … 6 entries }))` | 2,340 / 79 | 1,715 / 79 |\n| `partial`/`pick`/`omit`/`required` | 24,387 / 404 | 16,850 / 185 |\n\n## Behavior\n\nThe displayed `InferInput`/`InferOutput` types are byte-identical for all benchmark schemas, and all runtime and type tests pass. The only difference is for hand-written entry types that combine an index signature with known keys (e.g. `{ [key: string]: StringSchema<undefined>; a: StringSchema<undefined> }`): their known keys are now required in the inferred type instead of being dropped by `Omit`.\n\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **Performance**\n  * Improved TypeScript performance when processing object schemas without optional fields. Schemas with optional fields retain their existing behavior, and schema capabilities are unchanged. This change affects type processing rather than runtime behavior. Developers working with schemas that have no optional fields may see more efficient TypeScript processing.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->\n",
-    "baseSha": "88c6ea86137e2c6eac6d3d4f6323968a555b508e",
-    "headSha": "d3703feb96125e9462c24804a32724a9f04440dc",
-    "mergedAt": "2026-11-28T01:20:45Z",
-    "aiEvidence": [
-      "commit d3703feb9612 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit d3703feb9612 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 77862821d877 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit d025cc451603 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/types/object.ts"
-    ],
-    "sourceLinesChanged": 16,
-    "changedTestFiles": [],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1668",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1668,
-    "url": "https://github.com/open-circle/valibot/pull/1668",
-    "title": "perf(types): reduce object entries to base schema types",
-    "body": "Part of #1663 (finding 7). **Stacked on #1667.** Both PRs edit the same `ObjectEntries` union, so review and merge #1667 first.\n\n## Change\n\n`ObjectEntries` and `ObjectEntriesAsync` now contain only the base schema types. The `SchemaWithFallback` and `SchemaWithFallbackAsync` members are redundant: fallback schemas are already assignable to `BaseSchema` (and `BaseSchemaAsync`), so the constraint accepts the same values. TypeScript just has fewer union members to relate each entry against.\n\n## Measurements\n\nTypeScript 6.0.3, schema-benchmarks probe, compared with #1667:\n\n| Case | #1667 | This PR |\n| --- | --- | --- |\n| Product benchmark from #1663 (schema) | 7,411 | 7,344 |\n| Object with optional entries | 4,718 | 4,651 |\n| Mixed schema (variant, readonly, record, …) | 13,393 | 13,074 |\n\n## Behavior\n\nThe displayed `InferInput`/`InferOutput` types are byte-identical for all benchmark schemas, and all runtime and type tests pass. The only difference is the excess property check for hand-written entries: a fresh object literal annotated as `ObjectEntries`, such as `{ name: { ...string(), fallback: '' } }`, no longer accepts the `fallback` property. Entries created with `fallback()` are unaffected.\n\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **TypeScript**\n  * Object entry types now accept base schemas only. Async object entry types accept base synchronous or asynchronous schemas.\n  * Fallback schemas are no longer supported in object entries. Update type definitions that use them to use supported base schemas instead.\n  * These changes clarify which schema types are accepted when defining object entries, helping catch unsupported types during type checking.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->\n",
-    "baseSha": "ba623e971d41fd495c3be243792101b88e0a9146",
-    "headSha": "a46734756abcbf140e9b73eebe334677c82b2552",
-    "mergedAt": "2026-11-28T01:01:01Z",
-    "aiEvidence": [
-      "commit a46734756abc trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit a46734756abc trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 34d8ad41e808 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 0fae765f2bee trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit b7ac3a29f72a trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit dca8f6601642 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/types/object.ts"
-    ],
-    "sourceLinesChanged": 22,
-    "changedTestFiles": [],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1667",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1667,
-    "url": "https://github.com/open-circle/valibot/pull/1667",
-    "title": "perf(types): avoid OptionalSchema variance measurement in object entries",
-    "body": "Part of #1663 (finding 2). Independent of the other PRs from that investigation.\n\n## Problem\n\n`ObjectEntries` includes `OptionalSchema<BaseSchema<…>, unknown>` (plus `NullishSchema` and `ExactOptionalSchema`), and `OptionalInputKeys`/`OptionalOutputKeys` check `TEntries[TKey] extends OptionalEntrySchema`. Relating or inferring a user's `OptionalSchema<StringSchema, undefined>` against another instantiation of the same interface forces TypeScript to **measure the variance** of `OptionalSchema`. That measurement expands `InferOptionalOutput`, `DefaultValue` and `DeepReadonly` with marker types, and in one small schema it accounted for ~4,600 of 9,100 instantiations. The result is flagged \"unreliable\" anyway, so TS falls back to a structural comparison.\n\n## Change\n\n- Remove the optional schemas from the `ObjectEntries` and `ObjectEntriesAsync` unions. They are already assignable to the `BaseSchema` member, so the constraint accepts the same values.\n- Detect optional entries with a small structural `OptionalEntryShape` (`type` + `default`) instead of `OptionalEntrySchema`.\n\n## Measurements\n\nTypeScript 6.0.3, schema-benchmarks probe (the numbers are the same on TS 5.9.3).\n\n| Case | Before | After |\n| --- | --- | --- |\n| Product benchmark from #1663 (schema) | 7,889 | 7,411 |\n| Object with optional/nullish/exactOptional entries | 9,130 | 4,718 |\n| Mixed schema (variant, readonly, record, …) | 16,941 | 13,393 |\n| `partial`/`pick`/`omit`/`required` | 24,387 | 20,761 |\n\n## Behavior\n\nThe displayed `InferInput`/`InferOutput` types are byte-identical for all benchmark schemas, and all runtime and type tests pass. The only theoretical difference is a non-Valibot schema object that declares `type: 'optional'` together with a `default` property.\n\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n<!-- coderabbit-ai-generated:v1 -->\n\n## Summary by CodeRabbit\n\n* **TypeScript**\n  * Updated compile-time type checking to recognize optional object entries by their structure, including exact-optional, nullish, and optional forms.\n  * Existing constraints on object entries are preserved.\n  * These changes affect type checking only; runtime behavior and public declarations remain unchanged.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->\n",
-    "baseSha": "a3d4b9b9dfb02726343759b96cb6de36f581560b",
-    "headSha": "68420879003d3d98ae5ce7cc37db9a243c6f2544",
-    "mergedAt": "2026-11-28T00:43:01Z",
-    "aiEvidence": [
-      "commit 68420879003d trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 68420879003d trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 34d8ad41e808 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 0fae765f2bee trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/types/object.ts"
-    ],
-    "sourceLinesChanged": 31,
-    "changedTestFiles": [],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1670",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1670,
-    "url": "https://github.com/open-circle/valibot/pull/1670",
-    "title": "perf(types): use structural constraint for variant options",
-    "body": "Part of #1663 (finding 4). Independent of the other PRs from that investigation.\n\n## Problem\n\nThe `variant` options constraint is a union of `ObjectSchema<VariantObjectEntries<TKey>, …>`, `LooseObjectSchema<…>`, `StrictObjectSchema<…>` and `ObjectWithRestSchema<…>`. Checking a user's `ObjectSchema<{ … }, undefined>` against another instantiation of the same interface forces TypeScript to **measure the variance** of `ObjectSchema`. That measurement is expensive (~1,200 instantiations), because the base types contain `InferObjectInput`/`InferObjectOutput`. Its result is \"invariant | unreliable\", so TS then falls back to a structural comparison anyway.\n\n## Change\n\nThe object-schema members of `VariantOption` and `VariantOptionAsync` are replaced by structural `VariantObjectOption` and `VariantObjectOptionAsync` interfaces. Each extends the base schema type and requires `type` (one of the four object schema types) and `entries: VariantObjectEntries<TKey>`.\n\n## Measurements\n\nTypeScript 6.0.3, schema-benchmarks probe (schema declaration):\n\n| Case | Before | After |\n| --- | --- | --- |\n| Mixed schema containing a `variant` (plus readonly, record, …) | 16,941 | 12,504 |\n| Product benchmark from #1663 | 7,889 | 7,889 |\n\n## Behavior\n\nThe displayed `InferInput`/`InferOutput` types are byte-identical, and all runtime and type tests pass, including the variant tests for optional discriminators. The constraint no longer checks the object schema's `reference`, `expects` and `message` properties. Only hand-written objects that imitate a Valibot object schema could observe this.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n\n## Summary by CodeRabbit\n\n* **Improvements**\n  * Improved TypeScript performance when working with variant schemas, including synchronous and asynchronous options. This can make type checking faster in projects that use these schemas. Runtime behavior and available functionality are unchanged.\n* **Documentation**\n  * The unreleased changelog now records this TypeScript performance improvement.\n\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
-    "baseSha": "40fae9405d79ca477fdaade624600a567940dcbf",
-    "headSha": "b0936e90df2514d3f8f6988dc66e5632e23fcd65",
-    "mergedAt": "2026-11-27T18:44:30Z",
-    "aiEvidence": [
-      "commit b0936e90df25 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit b0936e90df25 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 25aef2ed5899 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 1c36973ef873 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/schemas/variant/types.ts"
-    ],
-    "sourceLinesChanged": 105,
-    "changedTestFiles": [],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1075",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1075,
-    "url": "https://github.com/open-circle/valibot/pull/1075",
-    "title": "Make sure that email validators don't match unintentional non-ASCII local parts",
-    "body": "Follow-up of #1068 \r\n\r\n`EMAIL_REGEX` has the same problem as `RFC_EMAIL_REGEX`.\r\n\r\nAlso added a test case to `email` and `rfcEmail`. The latter has already been assured to be passed thanks to #1068.\n\n<!-- This is an auto-generated comment: release notes by coderabbit.ai -->\n## Summary by CodeRabbit\n\n* **New Features**\n  * Added validation actions for code points and KSUIDs.\n* **Bug Fixes**\n  * Improved email validation for mixed-case addresses while rejecting malformed non-ASCII characters.\n  * Fixed JSON serialization, `NaN` and invalid-date comparisons, cached issue handling, and object validation for keys overlapping built-in object properties.\n* **Documentation**\n  * Updated the unreleased changelog with the latest validation features and fixes.\n* **Tests**\n  * Expanded coverage for mixed-case valid addresses and additional invalid Unicode email formats.\n<!-- end of auto-generated comment: release notes by coderabbit.ai -->",
-    "baseSha": "95943abb417903dcc7c4bc42c2ef08263f8cf414",
-    "headSha": "4acda1b9979e80700c5a2c5f5bb6a34754d04f7a",
-    "mergedAt": "2026-09-09T04:29:08Z",
-    "aiEvidence": [
-      "commit 4acda1b9979e trailer: Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",
-      "commit 62fd4e454519 trailer: Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/regex.ts"
-    ],
-    "sourceLinesChanged": 5,
-    "changedTestFiles": [
-      "library/src/actions/email/email.test.ts",
-      "library/src/actions/rfcEmail/rfcEmail.test.ts"
-    ],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Node 22 lacks Float16Array (3 isEqual tests fail), so use Node 24. docs/ specs excluded (fail without extra setup)."
   },
   {
     "id": "valibot-1370",
@@ -671,11 +390,11 @@
     "headSha": "17d23a47591457309842d1c218a06c293bd39c1f",
     "mergedAt": "2026-07-27T16:15:58Z",
     "aiEvidence": [
-      "commit 17d23a475914 trailer: Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
-      "commit b004529ea168 trailer: Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
-      "commit 24611c5baf62 trailer: Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
-      "commit d25c0664459a trailer: Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>",
-      "commit 2e522a6fdf1c trailer: Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>"
+      "commit 17d23a475914 trailer: Co-authored-by: Copilot",
+      "commit b004529ea168 trailer: Co-authored-by: Copilot",
+      "commit 24611c5baf62 trailer: Co-authored-by: Copilot",
+      "commit d25c0664459a trailer: Co-authored-by: Copilot",
+      "commit 2e522a6fdf1c trailer: Co-authored-by: Copilot"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -696,8 +415,7 @@
     "test": "cd library && node_modules/.bin/vitest run",
     "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
     "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Runtime tests only; --typecheck was not run."
   },
   {
     "id": "valibot-1522",
@@ -710,11 +428,11 @@
     "headSha": "1bd01c304657cd0809cc92694360b6cc60f700bf",
     "mergedAt": "2026-06-28T15:08:33Z",
     "aiEvidence": [
-      "commit 1bd01c304657 trailer: Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",
-      "commit 1bd01c304657 trailer: Co-authored-by: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",
-      "commit 97a402cd0920 trailer: Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",
-      "commit f477ea3f8f52 trailer: Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",
-      "commit b8dcee7f42f2 trailer: Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
+      "commit 1bd01c304657 trailer: Co-Authored-By: Claude Opus 4.8 (1M context)",
+      "commit 1bd01c304657 trailer: Co-authored-by: Claude Opus 4.8 (1M context)",
+      "commit 97a402cd0920 trailer: Co-Authored-By: Claude Opus 4.8 (1M context)",
+      "commit f477ea3f8f52 trailer: Co-Authored-By: Claude Opus 4.8 (1M context)",
+      "commit b8dcee7f42f2 trailer: Co-Authored-By: Claude Opus 4.8 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -732,40 +450,7 @@
     "test": "cd library && node_modules/.bin/vitest run",
     "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
     "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "valibot-1463",
-    "repo": "fabian-hiller/valibot",
-    "prNumber": 1463,
-    "url": "https://github.com/open-circle/valibot/pull/1463",
-    "title": "Fix `intersect` with frozen objects",
-    "body": "## Summary\r\n\r\nFixed `intersect` should not modify object inline as it could be frozen, instead, it should modify a clone of the object/array.\r\n\r\n## Background\r\n\r\nSometimes, for performance reason, instead of returning a new empty array, we would return a flywheel object instead. That flywheel object is frozen to prevent cross pollution.\r\n\r\n```ts\r\nconst EMPTY_ARRAY = Object.freeze([]);\r\n\r\nconst someSchema = pipe(\r\n  array(string()),\r\n  readonly(),\r\n  transform(value => value.length ? value : EMPTY_ARRAY)\r\n);\r\n```\r\n\r\nWhen combining with `intersect`, the above schema would fail. This is because `intersect` is trying to modify the output of the schema, which is frozen/sealed.\r\n\r\nIMO, most functions should not inline-modify input unless they own the object.\r\n\r\n\n<!-- This is an auto-generated description by cubic. -->\n---\n## Summary by cubic\nFixes `intersect` to work with frozen objects and arrays by merging into shallow clones instead of mutating inputs. Prevents runtime errors when schemas return frozen or readonly values and keeps outputs immutable.\n\n- **Bug Fixes**\n  - Merge into clones in `_merge` (`nextValue = { ...value1 }`, `nextValue = [...value1]`) and return the clone.\n  - Add tests for frozen objects (including empty), frozen arrays, and `intersect` with `readonly()` + `transform` that freezes outputs.\n  - Document the fix in `CHANGELOG.md`.\n\n<sup>Written for commit 6ae72aca90b8a7c810a240a0a81def8d3a570f6a. Summary will update on new commits.</sup>\n\n<!-- End of auto-generated description by cubic. -->\n\n\r\n\r\n",
-    "baseSha": "17cd7ed5b8851ff5006dcf85bf9fa6c53da3cb72",
-    "headSha": "b16fdf9ba6d84fffc3b71fdbac554126258f9a4a",
-    "mergedAt": "2026-05-05T21:37:41Z",
-    "aiEvidence": [
-      "commit b16fdf9ba6d8 trailer: Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>",
-      "commit 5d91033e2e2c trailer: Co-authored-by: Copilot Autofix powered by AI <175728472+Copilot@users.noreply.github.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "library/src/schemas/intersect/utils/_merge/_merge.ts"
-    ],
-    "sourceLinesChanged": 18,
-    "changedTestFiles": [
-      "library/src/schemas/intersect/intersect.test.ts",
-      "library/src/schemas/intersect/utils/_merge/_merge.test.ts"
-    ],
-    "packageManager": "pnpm@12.27.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "cd library && node_modules/.bin/vitest run",
-    "singleFileTest": "cd library && node_modules/.bin/vitest run <src/path/to/file.test.ts>",
-    "testConvention": "library/src/**/<name>.test.ts (types: .test-d.ts) beside the source file",
-    "notes": "Runtime tests only; --typecheck was not run.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Runtime tests only; --typecheck was not run."
   },
   {
     "id": "zod-6759",
@@ -778,10 +463,10 @@
     "headSha": "1e099241d9fa2dd2f029dd43a8488ba5ceae1f4e",
     "mergedAt": "2026-11-15T22:39:35Z",
     "aiEvidence": [
-      "commit 1e099241d9fa trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 1e099241d9fa trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit f47c35875274 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 91be582597bb trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 1e099241d9fa trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 1e099241d9fa trailer: Co-authored-by: Claude Opus 5.5",
+      "commit f47c35875274 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 91be582597bb trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -798,8 +483,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6734",
@@ -807,13 +491,13 @@
     "prNumber": 6734,
     "url": "https://github.com/colinhacks/zod/pull/6734",
     "title": "fix(v4): skip a shape key that has no descriptor",
-    "body": "A Proxy, or a patched `Object.getOwnPropertyDescriptor`, can list a key with no descriptor. The first parse of an object schema and the shape helpers read `.enumerable` on that key and threw. The reporter sees this in production on a login call. These paths now skip the key, as the spread that resolves a shape always has.\n\n```ts\nconst shape = new Proxy({ name: z.string() }, { getOwnPropertyDescriptor: () => undefined });\nz.object(shape).parse({ name: \"x\" });\n// TypeError since 4.6.0, now {} as in 4.5.4\n```\n\n@AmineBenzaazaa's fix from the issue is cherry-picked as-is.\n\n| axis | result |\n| --- | --- |\n| runtime | only the cycle walk and the shape helpers change, and parsing doesn't reach them after the first walk. Interleaved minimums, load 42–77, so indicative only: `z.object().parse` 39.5 → 39.4 ns, building an object 5,317 → 5,276 ns, `.extend()` 6,225 → 5,986 ns |\n| memory | per-schema bytes unchanged within 6 B; nothing is added to an instance |\n| bundle | classic `zod-full` +4 B gzipped (26,261 → 26,265); `zod-mini-full` unchanged (4,639); `zod/mini` with the memoizer opted in +3 B (5,675 → 5,678) |\n\nCloses #6684\n",
+    "body": "A Proxy, or a patched `Object.getOwnPropertyDescriptor`, can list a key with no descriptor. The first parse of an object schema and the shape helpers read `.enumerable` on that key and threw. The reporter sees this in production on a login call. These paths now skip the key, as the spread that resolves a shape always has.\n\n```ts\nconst shape = new Proxy({ name: z.string() }, { getOwnPropertyDescriptor: () => undefined });\nz.object(shape).parse({ name: \"x\" });\n// TypeError since 4.6.0, now {} as in 4.5.4\n```\n\n's fix from the issue is cherry-picked as-is.\n\n| axis | result |\n| --- | --- |\n| runtime | only the cycle walk and the shape helpers change, and parsing doesn't reach them after the first walk. Interleaved minimums, load 42–77, so indicative only: `z.object().parse` 39.5 → 39.4 ns, building an object 5,317 → 5,276 ns, `.extend()` 6,225 → 5,986 ns |\n| memory | per-schema bytes unchanged within 6 B; nothing is added to an instance |\n| bundle | classic `zod-full` +4 B gzipped (26,261 → 26,265); `zod-mini-full` unchanged (4,639); `zod/mini` with the memoizer opted in +3 B (5,675 → 5,678) |\n\nCloses #6684\n",
     "baseSha": "8651451b82b454847ef9d6d8cc533496853a10d8",
     "headSha": "cc96d77a0328b237b0a93941cc1334da896e6e83",
     "mergedAt": "2026-11-06T05:57:17Z",
     "aiEvidence": [
-      "commit cc96d77a0328 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 38e4e2598bf8 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit cc96d77a0328 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 38e4e2598bf8 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -830,8 +514,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6662",
@@ -844,8 +527,8 @@
     "headSha": "680d19f7d1e042e55934209caeb79bc843b94f44",
     "mergedAt": "2026-10-13T18:16:29Z",
     "aiEvidence": [
-      "commit 680d19f7d1e0 trailer: Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>",
-      "commit 87bbdc8c65bb trailer: Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
+      "commit 680d19f7d1e0 trailer: Co-Authored-By: Claude Opus 5.5 (1M context)",
+      "commit 87bbdc8c65bb trailer: Co-Authored-By: Claude Opus 5.5 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -861,8 +544,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6661",
@@ -875,8 +557,8 @@
     "headSha": "40a5dba080b065cc430e5b0e64a8058d68c1660d",
     "mergedAt": "2026-10-13T18:15:58Z",
     "aiEvidence": [
-      "commit 40a5dba080b0 trailer: Co-authored-by: Claude Opus 5.5 (1M context) <noreply@anthropic.com>",
-      "commit 3cba9eb7e4b9 trailer: Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
+      "commit 40a5dba080b0 trailer: Co-authored-by: Claude Opus 5.5 (1M context)",
+      "commit 3cba9eb7e4b9 trailer: Co-Authored-By: Claude Opus 5.5 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -897,8 +579,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6660",
@@ -911,8 +592,8 @@
     "headSha": "311cd74b2765ff7c7b58add60e37c5a0ea7a1972",
     "mergedAt": "2026-10-13T18:15:16Z",
     "aiEvidence": [
-      "commit 311cd74b2765 trailer: Co-authored-by: Claude Opus 5.5 (1M context) <noreply@anthropic.com>",
-      "commit dccac8458122 trailer: Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
+      "commit 311cd74b2765 trailer: Co-authored-by: Claude Opus 5.5 (1M context)",
+      "commit dccac8458122 trailer: Co-Authored-By: Claude Opus 5.5 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -930,8 +611,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6422",
@@ -944,18 +624,18 @@
     "headSha": "d6ca12ae3e28b40392ec49323edc31a56a05ff3b",
     "mergedAt": "2026-08-19T15:57:53Z",
     "aiEvidence": [
-      "commit d6ca12ae3e28 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit d6ca12ae3e28 trailer: Co-authored-by: Claude Opus 5 <noreply@anthropic.com>",
-      "commit f871e03283de trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit be1468b8f622 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 36eff8ef7b31 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 0159ecb06447 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 68cbe7548b4d trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 139a47b2c4cb trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 7173a72b14cb trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit cd7483887752 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 11b56cf6c800 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit cc72a393365e trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+      "commit d6ca12ae3e28 trailer: Co-Authored-By: Claude Opus 5",
+      "commit d6ca12ae3e28 trailer: Co-authored-by: Claude Opus 5",
+      "commit f871e03283de trailer: Co-Authored-By: Claude Opus 5",
+      "commit be1468b8f622 trailer: Co-Authored-By: Claude Opus 5",
+      "commit 36eff8ef7b31 trailer: Co-Authored-By: Claude Opus 5",
+      "commit 0159ecb06447 trailer: Co-Authored-By: Claude Opus 5",
+      "commit 68cbe7548b4d trailer: Co-Authored-By: Claude Opus 5",
+      "commit 139a47b2c4cb trailer: Co-Authored-By: Claude Opus 5",
+      "commit 7173a72b14cb trailer: Co-Authored-By: Claude Opus 5",
+      "commit cd7483887752 trailer: Co-Authored-By: Claude Opus 5",
+      "commit 11b56cf6c800 trailer: Co-Authored-By: Claude Opus 5",
+      "commit cc72a393365e trailer: Co-Authored-By: Claude Opus 5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -977,8 +657,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6419",
@@ -986,13 +665,13 @@
     "prNumber": 6419,
     "url": "https://github.com/colinhacks/zod/pull/6419",
     "title": "fix(v4): refine optin into a three-rung ladder, retire the fallback payload flag",
-    "body": "Closes #6321. Supersedes #6329 — the root-cause analysis and the mechanism are @deepshekhardas's; this lands the same fix structurally rather than as a runtime check.\n\n## The bug\n\n```ts\nconst arrayFromString = z.string().default(\"\").transform((v) => (v ? v.split(\",\") : []));\nz.object({ array: arrayFromString }).partial().parse({});\n// 4.4.2: { array: [] }    4.4.3: {}\n```\n\nA regression in 4.4.3, from `c2be4f81` (#5941). `$ZodTransform` marked `payload.fallback` on *every* invocation, and `handleOptionalResult` gated on the **optional's** input rather than the **transform's** — so a `.default()` in between opened the gate on a value that was never a fallback.\n\n## The fix\n\n`optin` was overloaded across two readers asking different questions. `$ZodObject`/`$ZodTuple` asked \"may this slot be absent?\"; `$ZodOptional` asked \"should I invoke you on `undefined` and trust the result?\". `$ZodTransform` and `$ZodCatch` set `optin = \"optional\"` to satisfy the first — they genuinely can run on an absent key — which made the second draw the wrong conclusion. `payload.fallback` existed only to undo that at runtime.\n\nRefine the value rather than adding a sibling:\n\n```ts\noptin?: \"optional\" | \"defaulted\" | undefined;\n//  undefined    required\n//  \"optional\"   the container may omit it; nothing is supplied\n//  \"defaulted\"  the container may omit it AND this schema substitutes\n```\n\n`$ZodDefault`/`$ZodPrefault` declare `\"defaulted\"`. `$ZodOptional`/`$ZodCatch` carry the top rung through; pipe, codec, nullable, readonly and lazy already defer so they get it free. `$ZodUnion` takes the highest rung any option declares.\n\n\"May the slot be absent?\" becomes `!== undefined`. `$ZodOptional` asks the stronger question:\n\n```ts\nif (payload.value === undefined) {\n  if (def.innerType._zod.optin !== \"defaulted\") return payload;\n  const result = def.innerType._zod.run(payload, ctx);\n  return handleOptionalResult(result);\n}\nreturn def.innerType._zod.run(payload, ctx);\n```\n\n`payload.fallback` is removed entirely — `$ZodTransform` and `$ZodCatch` stop setting it, `handlePipeResult` stops copying it, and the field is gone from `ParsePayload`. #6321 falls out as a consequence, without the word \"transform\" appearing in the fix.\n\nThis is a restoration, not an invention. `_zod.optionality?: \"optional\" | \"defaulted\"` existed until #4405, which split the single axis into `optin`/`optout` and collapsed the ladder to two values as collateral. That was pre-4.0.0, so nothing depended on it. `fallback` was introduced a year later to recover part of the same distinction on the payload.\n\n## Breaking: `optin`'s value changes for defaults\n\n`z.string().default(\"x\")._zod.optin` was `\"optional\"` and is now `\"defaulted\"`. **Introspection tooling that tests `optin === \"optional\"` to decide \"this key is optional\" will now miss every `.default()`.** The safe test is `optin !== undefined`.\n\n`z.input` / `z.output` inference is unaffected — `OptionalInSchema` widens to `{ optin: \"optional\" | \"defaulted\" }`, so defaults stay optional in input types and required in output types.\n\n## Two sites that silently produced wrong answers\n\nNeither was a compile error:\n\n1. **`getTupleOptStart(items, key)`** — one helper shared by `optin` and `optout`, testing `!== \"optional\"`. `optin` is now three-valued while `optout` stays two-valued, so the shared predicate stopped recognising defaults and `z.tuple([z.string().default(\"D\")]).parse([])` began failing `too_small`.\n2. **`json-schema-processors.ts`** — `inputOptin(item) === \"optional\"` for closed-tuple `minItems`, reporting 2 instead of 1.\n\n## Also changed\n\n`$ZodOptional` no longer *runs* an inner that doesn't substitute; it previously ran it and discarded the result. `z.preprocess(fn, z.string()).optional().parse(undefined)` invoked `fn` once before and zero times now. Same result, fewer side effects.\n\n`wiki/optionality.md` is updated: the `fallback` section is replaced by how `$ZodOptional` reads the ladder, the respect/clobber table is re-keyed on `optin`, and the walkthroughs carry the #6321 shape.\n\n## Verification\n\n- 4336/4336 tests across 365 files, `Type Errors: no errors`, build clean, all three lint steps green.\n- Behaviourally identical to #6329 across a 456-row combinator matrix — 0 differences.\n- New `optin-ladder.test.ts` pins the rung values, `z.input`/`z.output` inference for defaults/prefaults/tuples/`.partial()`, tuple minimum lengths across every rung, the top rung surviving every wrapper order, and the #5941/#5939 clobber invariants.\n- In-repo readers of `optin` are confined to `core/schemas.ts`, `core/util.ts` and `core/json-schema-processors.ts`; no other package reads it.\n",
+    "body": "Closes #6321. Supersedes #6329 — the root-cause analysis and the mechanism are's; this lands the same fix structurally rather than as a runtime check.\n\n## The bug\n\n```ts\nconst arrayFromString = z.string().default(\"\").transform((v) => (v ? v.split(\",\") : []));\nz.object({ array: arrayFromString }).partial().parse({});\n// 4.4.2: { array: [] }    4.4.3: {}\n```\n\nA regression in 4.4.3, from `c2be4f81` (#5941). `$ZodTransform` marked `payload.fallback` on *every* invocation, and `handleOptionalResult` gated on the **optional's** input rather than the **transform's** — so a `.default()` in between opened the gate on a value that was never a fallback.\n\n## The fix\n\n`optin` was overloaded across two readers asking different questions. `$ZodObject`/`$ZodTuple` asked \"may this slot be absent?\"; `$ZodOptional` asked \"should I invoke you on `undefined` and trust the result?\". `$ZodTransform` and `$ZodCatch` set `optin = \"optional\"` to satisfy the first — they genuinely can run on an absent key — which made the second draw the wrong conclusion. `payload.fallback` existed only to undo that at runtime.\n\nRefine the value rather than adding a sibling:\n\n```ts\noptin?: \"optional\" | \"defaulted\" | undefined;\n//  undefined    required\n//  \"optional\"   the container may omit it; nothing is supplied\n//  \"defaulted\"  the container may omit it AND this schema substitutes\n```\n\n`$ZodDefault`/`$ZodPrefault` declare `\"defaulted\"`. `$ZodOptional`/`$ZodCatch` carry the top rung through; pipe, codec, nullable, readonly and lazy already defer so they get it free. `$ZodUnion` takes the highest rung any option declares.\n\n\"May the slot be absent?\" becomes `!== undefined`. `$ZodOptional` asks the stronger question:\n\n```ts\nif (payload.value === undefined) {\n  if (def.innerType._zod.optin !== \"defaulted\") return payload;\n  const result = def.innerType._zod.run(payload, ctx);\n  return handleOptionalResult(result);\n}\nreturn def.innerType._zod.run(payload, ctx);\n```\n\n`payload.fallback` is removed entirely — `$ZodTransform` and `$ZodCatch` stop setting it, `handlePipeResult` stops copying it, and the field is gone from `ParsePayload`. #6321 falls out as a consequence, without the word \"transform\" appearing in the fix.\n\nThis is a restoration, not an invention. `_zod.optionality?: \"optional\" | \"defaulted\"` existed until #4405, which split the single axis into `optin`/`optout` and collapsed the ladder to two values as collateral. That was pre-4.0.0, so nothing depended on it. `fallback` was introduced a year later to recover part of the same distinction on the payload.\n\n## Breaking: `optin`'s value changes for defaults\n\n`z.string().default(\"x\")._zod.optin` was `\"optional\"` and is now `\"defaulted\"`. **Introspection tooling that tests `optin === \"optional\"` to decide \"this key is optional\" will now miss every `.default()`.** The safe test is `optin !== undefined`.\n\n`z.input` / `z.output` inference is unaffected — `OptionalInSchema` widens to `{ optin: \"optional\" | \"defaulted\" }`, so defaults stay optional in input types and required in output types.\n\n## Two sites that silently produced wrong answers\n\nNeither was a compile error:\n\n1. **`getTupleOptStart(items, key)`** — one helper shared by `optin` and `optout`, testing `!== \"optional\"`. `optin` is now three-valued while `optout` stays two-valued, so the shared predicate stopped recognising defaults and `z.tuple([z.string().default(\"D\")]).parse([])` began failing `too_small`.\n2. **`json-schema-processors.ts`** — `inputOptin(item) === \"optional\"` for closed-tuple `minItems`, reporting 2 instead of 1.\n\n## Also changed\n\n`$ZodOptional` no longer *runs* an inner that doesn't substitute; it previously ran it and discarded the result. `z.preprocess(fn, z.string()).optional().parse(undefined)` invoked `fn` once before and zero times now. Same result, fewer side effects.\n\n`wiki/optionality.md` is updated: the `fallback` section is replaced by how `$ZodOptional` reads the ladder, the respect/clobber table is re-keyed on `optin`, and the walkthroughs carry the #6321 shape.\n\n## Verification\n\n- 4336/4336 tests across 365 files, `Type Errors: no errors`, build clean, all three lint steps green.\n- Behaviourally identical to #6329 across a 456-row combinator matrix — 0 differences.\n- New `optin-ladder.test.ts` pins the rung values, `z.input`/`z.output` inference for defaults/prefaults/tuples/`.partial()`, tuple minimum lengths across every rung, the top rung surviving every wrapper order, and the #5941/#5939 clobber invariants.\n- In-repo readers of `optin` are confined to `core/schemas.ts`, `core/util.ts` and `core/json-schema-processors.ts`; no other package reads it.\n",
     "baseSha": "e03d8587a16a4c635102b2415bc9dff6ee5f6ecf",
     "headSha": "45fdeda54fc610261f0d18acaf869f75d568487e",
     "mergedAt": "2026-08-17T00:54:27Z",
     "aiEvidence": [
-      "commit 45fdeda54fc6 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 99d3fcc0a39d trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+      "commit 45fdeda54fc6 trailer: Co-Authored-By: Claude Opus 5",
+      "commit 99d3fcc0a39d trailer: Co-Authored-By: Claude Opus 5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1014,8 +693,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6065",
@@ -1028,9 +706,9 @@
     "headSha": "ba98071c77c242c01a2d8e6d284e4fcfb4bb9a5e",
     "mergedAt": "2026-08-16T23:43:41Z",
     "aiEvidence": [
-      "commit ba98071c77c2 trailer: Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",
-      "commit ba98071c77c2 trailer: Co-authored-by: Claude Opus 4.8 (1M context) <noreply@anthropic.com>",
-      "commit 066148593b59 trailer: Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
+      "commit ba98071c77c2 trailer: Co-Authored-By: Claude Opus 4.8 (1M context)",
+      "commit ba98071c77c2 trailer: Co-authored-by: Claude Opus 4.8 (1M context)",
+      "commit 066148593b59 trailer: Co-Authored-By: Claude Opus 4.8 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1050,8 +728,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6420",
@@ -1064,7 +741,7 @@
     "headSha": "79cfedea29912cb40d7373f6643fad57480df966",
     "mergedAt": "2026-08-16T22:50:33Z",
     "aiEvidence": [
-      "commit 79cfedea2991 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+      "commit 79cfedea2991 trailer: Co-Authored-By: Claude Opus 5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1082,8 +759,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6387",
@@ -1096,8 +772,8 @@
     "headSha": "942bf8cb9a4085e66f785c04b5a9a3ed6877709c",
     "mergedAt": "2026-08-16T21:27:24Z",
     "aiEvidence": [
-      "commit 942bf8cb9a40 trailer: Co-authored-by: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 44b363361fe5 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+      "commit 942bf8cb9a40 trailer: Co-authored-by: Claude Opus 5",
+      "commit 44b363361fe5 trailer: Co-Authored-By: Claude Opus 5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1116,8 +792,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "zod-6133",
@@ -1130,9 +805,9 @@
     "headSha": "78b523f0e81c0f19939cd8ffeb945ebca76d1d2f",
     "mergedAt": "2026-08-16T21:24:52Z",
     "aiEvidence": [
-      "commit 78b523f0e81c trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 78b523f0e81c trailer: Co-authored-by: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 2352f5fdee5e trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+      "commit 78b523f0e81c trailer: Co-Authored-By: Claude Opus 5",
+      "commit 78b523f0e81c trailer: Co-authored-by: Claude Opus 5",
+      "commit 2352f5fdee5e trailer: Co-Authored-By: Claude Opus 5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1148,8 +823,7 @@
     "test": "node_modules/.bin/vitest run packages/zod/",
     "singleFileTest": "node_modules/.bin/vitest run <packages/zod/src/.../file.test.ts>",
     "testConvention": "packages/zod/src/**/tests/<name>.test.ts",
-    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Install is not lockfile-frozen and adds a workspace file. packages/treeshake tests fail and are excluded."
   },
   {
     "id": "cheerio-5645",
@@ -1162,11 +836,11 @@
     "headSha": "b1dd427f2eb5a1c380f2b78abdedd2a2749c569a",
     "mergedAt": "2026-11-07T02:26:27Z",
     "aiEvidence": [
-      "commit b1dd427f2eb5 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit b1dd427f2eb5 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 1a3df01cfa06 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit a570fc334a92 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit dc1dc85185db trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit b1dd427f2eb5 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit b1dd427f2eb5 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 1a3df01cfa06 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit a570fc334a92 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit dc1dc85185db trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1182,8 +856,7 @@
     "test": "node_modules/.bin/vitest run",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": "",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": ""
   },
   {
     "id": "cheerio-5614",
@@ -1196,11 +869,11 @@
     "headSha": "e842f9ea9662fbcb6071599b2da5a269206b1063",
     "mergedAt": "2026-11-06T02:21:36Z",
     "aiEvidence": [
-      "commit e842f9ea9662 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit e842f9ea9662 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit de0ed17a307e trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit a1d667e74518 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit cd77048b42aa trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit e842f9ea9662 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit e842f9ea9662 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit de0ed17a307e trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit a1d667e74518 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit cd77048b42aa trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1216,8 +889,7 @@
     "test": "node_modules/.bin/vitest run",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": "",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": ""
   },
   {
     "id": "cheerio-5655",
@@ -1230,10 +902,10 @@
     "headSha": "91acf3d0ddf38c654abf4ed9f46c9a367cd4f7b7",
     "mergedAt": "2026-11-06T02:07:24Z",
     "aiEvidence": [
-      "commit 91acf3d0ddf3 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 91acf3d0ddf3 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 364b08be918b trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit c527a2c5933b trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 91acf3d0ddf3 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 91acf3d0ddf3 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 364b08be918b trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit c527a2c5933b trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1249,8 +921,7 @@
     "test": "node_modules/.bin/vitest run",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": "",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": ""
   },
   {
     "id": "cheerio-5712",
@@ -1263,10 +934,10 @@
     "headSha": "26704c993463f6d0d5a4b2c69c02d7e0a44c9601",
     "mergedAt": "2026-11-06T02:06:25Z",
     "aiEvidence": [
-      "commit 26704c993463 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 26704c993463 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 85f08f1d3a33 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit cffa145c4273 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 26704c993463 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 26704c993463 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 85f08f1d3a33 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit cffa145c4273 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1282,8 +953,7 @@
     "test": "node_modules/.bin/vitest run",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": "",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": ""
   },
   {
     "id": "cheerio-5708",
@@ -1296,10 +966,10 @@
     "headSha": "29992d0eb448d0bc874a856f9bcaa2da7f873c30",
     "mergedAt": "2026-11-06T02:05:37Z",
     "aiEvidence": [
-      "commit 29992d0eb448 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 29992d0eb448 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit e48c9ac5270b trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 62a632335fed trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 29992d0eb448 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 29992d0eb448 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit e48c9ac5270b trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 62a632335fed trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1315,8 +985,7 @@
     "test": "node_modules/.bin/vitest run",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": "",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": ""
   },
   {
     "id": "cheerio-5608",
@@ -1329,8 +998,8 @@
     "headSha": "3c9db60229eb73192ce084305f13ef71530aa762",
     "mergedAt": "2026-10-09T23:06:10Z",
     "aiEvidence": [
-      "commit 3c9db60229eb trailer: Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>",
-      "commit 7f6d7150254c trailer: Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
+      "commit 3c9db60229eb trailer: Co-Authored-By: Claude Opus 5.5 (1M context)",
+      "commit 7f6d7150254c trailer: Co-Authored-By: Claude Opus 5.5 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1346,8 +1015,7 @@
     "test": "node_modules/.bin/vitest run",
     "singleFileTest": "node_modules/.bin/vitest run <src/file.spec.ts>",
     "testConvention": "src/**/<name>.spec.ts",
-    "notes": "",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": ""
   },
   {
     "id": "hono-5451",
@@ -1360,8 +1028,8 @@
     "headSha": "ae401f080004872678100e890fd3398d3df09e67",
     "mergedAt": "2026-10-16T09:37:59Z",
     "aiEvidence": [
-      "commit ae401f080004 trailer: Co-authored-by: Claude Opus 5.5 (1M context) <noreply@anthropic.com>",
-      "commit 8542af16b59f trailer: Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
+      "commit ae401f080004 trailer: Co-authored-by: Claude Opus 5.5 (1M context)",
+      "commit 8542af16b59f trailer: Co-Authored-By: Claude Opus 5.5 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1377,8 +1045,7 @@
     "test": "node_modules/.bin/vp test --run src",
     "singleFileTest": "node_modules/.bin/vp test --run <src/path/file.test.ts>",
     "testConvention": "src/**/<name>.test.ts(x) beside the source file",
-    "notes": "build/ declaration tests excluded (need a built package).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "build/ declaration tests excluded (need a built package)."
   },
   {
     "id": "hono-5357",
@@ -1391,9 +1058,9 @@
     "headSha": "9b4e9c2864c30ea9275cf426e2d2716bd9f05195",
     "mergedAt": "2026-09-12T08:59:10Z",
     "aiEvidence": [
-      "commit 9b4e9c2864c3 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 9b4e9c2864c3 trailer: Co-authored-by: Claude Opus 5 <noreply@anthropic.com>",
-      "commit 643856a25ac9 trailer: Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+      "commit 9b4e9c2864c3 trailer: Co-Authored-By: Claude Opus 5",
+      "commit 9b4e9c2864c3 trailer: Co-authored-by: Claude Opus 5",
+      "commit 643856a25ac9 trailer: Co-Authored-By: Claude Opus 5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1409,8 +1076,7 @@
     "test": "node_modules/.bin/vp test --run src",
     "singleFileTest": "node_modules/.bin/vp test --run <src/path/file.test.ts>",
     "testConvention": "src/**/<name>.test.ts(x) beside the source file",
-    "notes": "build/ declaration tests excluded (need a built package).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "build/ declaration tests excluded (need a built package)."
   },
   {
     "id": "hono-4973",
@@ -1423,8 +1089,8 @@
     "headSha": "d22ff9c6fec1b256bd72a3bcf95d73f2fd798f18",
     "mergedAt": "2026-06-02T04:55:12Z",
     "aiEvidence": [
-      "commit d22ff9c6fec1 trailer: Co-authored-by: Claude Opus 4.7 (1M context) <noreply@anthropic.com>",
-      "commit 77ffdaeb3ae6 trailer: Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>"
+      "commit d22ff9c6fec1 trailer: Co-authored-by: Claude Opus 4.7 (1M context)",
+      "commit 77ffdaeb3ae6 trailer: Co-Authored-By: Claude Opus 4.7 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1440,41 +1106,7 @@
     "test": "node_modules/.bin/vp test --run src",
     "singleFileTest": "node_modules/.bin/vp test --run <src/path/file.test.ts>",
     "testConvention": "src/**/<name>.test.ts(x) beside the source file",
-    "notes": "build/ declaration tests excluded (need a built package).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "hono-4611",
-    "repo": "honojs/hono",
-    "prNumber": 4611,
-    "url": "https://github.com/honojs/hono/pull/4611",
-    "title": "fix(client): exclude $all from ClientRequest type",
-    "body": "## Summary\n\n- Fixes the RPC client incorrectly exposing `$all` as a valid method when using `app.all()`\n- Since HTTP has no \"ALL\" method, the client should not expose `$all`\n- Users should use specific HTTP methods like `$get`, `$post`, etc.\n\n## Changes\n\n- Modified `ClientRequest` type to exclude `$all` using `Exclude<M, '$all'>`\n- Added type tests to verify `$all` is not exposed on the client\n\n## Related\n\n- Closes #3184\n- Related discussion: https://github.com/orgs/honojs/discussions/3143\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
-    "baseSha": "28452f06319ef12df94b826450f36486e286565d",
-    "headSha": "5d4e6aa897f0d41f4ccc21519d4461bbd26b8a24",
-    "mergedAt": "2026-01-22T00:50:47Z",
-    "aiEvidence": [
-      "commit 5d4e6aa897f0 trailer: Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
-      "commit 5d4e6aa897f0 trailer: Co-authored-by: Claude Opus 4.5 <noreply@anthropic.com>",
-      "commit 84ae9d5a359b trailer: Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>",
-      "commit 53c413a24754 trailer: Co-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "src/client/types.ts"
-    ],
-    "sourceLinesChanged": 33,
-    "changedTestFiles": [
-      "src/client/types.test.ts"
-    ],
-    "packageManager": "pnpm@12.6.0 (corepack)",
-    "nodeVersion": "22",
-    "install": "pnpm install --frozen-lockfile --ignore-scripts",
-    "test": "node_modules/.bin/vp test --run src",
-    "singleFileTest": "node_modules/.bin/vp test --run <src/path/file.test.ts>",
-    "testConvention": "src/**/<name>.test.ts(x) beside the source file",
-    "notes": "build/ declaration tests excluded (need a built package).",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "build/ declaration tests excluded (need a built package)."
   },
   {
     "id": "marked-4359",
@@ -1487,12 +1119,12 @@
     "headSha": "fb46b7091297980acf79339b2dd47fc89854b9f2",
     "mergedAt": "2026-12-22T06:10:13Z",
     "aiEvidence": [
-      "commit fb46b7091297 trailer: Co-Authored-By: Codex (GPT-6) <noreply@openai.com>",
-      "commit fb46b7091297 trailer: Co-Authored-By: Codex (GPT-6.3-Astra) <noreply@openai.com>",
-      "commit fb46b7091297 trailer: Co-authored-by: Codex (GPT-6) <noreply@openai.com>",
-      "commit b850fd1d97ea trailer: Co-Authored-By: Codex (GPT-6) <noreply@openai.com>",
-      "commit 1f9d9d3b635f trailer: Co-Authored-By: Codex (GPT-6.3-Astra) <noreply@openai.com>",
-      "commit 7459b8efa3d3 trailer: Co-Authored-By: Codex (GPT-6) <noreply@openai.com>"
+      "commit fb46b7091297 trailer: Co-Authored-By: Codex (GPT-6)",
+      "commit fb46b7091297 trailer: Co-Authored-By: Codex (GPT-6.3-Astra)",
+      "commit fb46b7091297 trailer: Co-authored-by: Codex (GPT-6)",
+      "commit b850fd1d97ea trailer: Co-Authored-By: Codex (GPT-6)",
+      "commit 1f9d9d3b635f trailer: Co-Authored-By: Codex (GPT-6.3-Astra)",
+      "commit 7459b8efa3d3 trailer: Co-Authored-By: Codex (GPT-6)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1508,8 +1140,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4481",
@@ -1522,8 +1153,8 @@
     "headSha": "7d5625b33306bd7e034aa0454e33ba3717932b9b",
     "mergedAt": "2026-12-21T04:51:51Z",
     "aiEvidence": [
-      "commit 7d5625b33306 trailer: Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>",
-      "commit d86b5287c852 trailer: Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
+      "commit 7d5625b33306 trailer: Co-authored-by: Claude Sonnet 5.5",
+      "commit d86b5287c852 trailer: Co-Authored-By: Claude Sonnet 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1537,40 +1168,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
-  },
-  {
-    "id": "marked-4395",
-    "repo": "markedjs/marked",
-    "prNumber": 4395,
-    "url": "https://github.com/markedjs/marked/pull/4395",
-    "title": "fix(types): type the receiver of direct walkTokens callbacks",
-    "body": "**Marked version** 18.4.1 (b72b8ab)\n\n**Markdown flavor** n/a\n\n## Description\n\nWith strict TypeScript, `marked.walkTokens(tokens, function (token) { this.lexer(token.raw); })` reports TS2683 because the callback's `this` implicitly has type `any`.\n\n`Marked.walkTokens` already calls `callback.call(this, token)`. Type that receiver as the calling instance so custom output types are preserved. The top-level and named exports use the default instance. This covers direct calls and leaves the separate extension option signatures unchanged.\n\n## Contributor\n\n- [x] Extended the public declaration tests and documented the callback receiver.\n- [ ] No tests required.\n- [ ] New feature documentation (n/a).\n\n<details>\n<summary>Self-review with OpenAI Codex (GPT-6)</summary>\n\n| Check | Result | Evidence |\n| --- | --- | --- |\n| Approved PR overlap | Pass | #4371 and #4355 touch Instance.ts but address hooks and extension registration. |\n| Correctness and runtime compatibility | Pass | Verified callback identity on 18 nested tokens through both exports and a subclass on master and this branch. |\n| Type compatibility | Note | TypeScript can now reject callbacks explicitly requiring an unrelated receiver. Arrow functions retain lexical this. No runtime or extension API changes. |\n| Rules, grammar, CLI and dependencies | N/A | No changes. The rule comparison was empty. |\n| Tests, docs and placement | Pass | Existing walk-tokens.ts fails on master with TS2683 at both calls. npm test passed with 2,163 spec and 379 unit tests. The same lint warning in Tokens.ts appears on master. |\n| Spec fixtures, reference output and benchmarks | N/A | Declaration-only fix with no parsing or rendering changes. |\n| Bundle and package | Pass | Minified ESM and UMD unchanged. Gzip ESM shrank by 1 byte, UMD unchanged. npm pack grew by 35 bytes compressed and 92 unpacked, with the same 12 files. |\n| Conventional title | Pass | fix(types) |\n\n</details>\n\n## Committer\n\n- [ ] CI is green.\n- [ ] Squash and merge following conventional commits.\n",
-    "baseSha": "d006325aac9cfdc54715be2360b9d4b2fc527638",
-    "headSha": "94c307d2bc9dc3b970c4f675fc34b529a89f61c9",
-    "mergedAt": "2026-12-17T06:47:36Z",
-    "aiEvidence": [
-      "commit 94c307d2bc9d trailer: Co-authored-by: OpenAI Codex (GPT-6) <noreply@openai.com>",
-      "commit 21556b48cdb1 trailer: Co-authored-by: OpenAI Codex (GPT-6) <noreply@openai.com>"
-    ],
-    "licence": "MIT",
-    "changedSourceFiles": [
-      "src/Instance.ts",
-      "src/marked.ts"
-    ],
-    "sourceLinesChanged": 6,
-    "changedTestFiles": [
-      "test/types/walk-tokens.ts"
-    ],
-    "packageManager": "npm",
-    "nodeVersion": "22",
-    "install": "npm ci --ignore-scripts",
-    "test": "npm run build && npm run test:unit",
-    "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
-    "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4268",
@@ -1583,7 +1181,7 @@
     "headSha": "9fb076a4619d49b57cb31bc4b5bd0c1bc8f27504",
     "mergedAt": "2026-11-30T16:59:41Z",
     "aiEvidence": [
-      "commit 9fb076a4619d trailer: Co-authored-by: Devin AI <158243242+devin-ai-integration[bot]@users.noreply.github.com>"
+      "commit 9fb076a4619d trailer: Co-authored-by: Devin AI"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1600,8 +1198,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4178",
@@ -1614,8 +1211,8 @@
     "headSha": "e2f77b4b72ccaefeb99fc74df2bfd7016636c3b2",
     "mergedAt": "2026-11-16T16:20:44Z",
     "aiEvidence": [
-      "commit e2f77b4b72cc trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit da8a98b6421d trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit e2f77b4b72cc trailer: Co-authored-by: Claude Opus 5.5",
+      "commit da8a98b6421d trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1632,8 +1229,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4160",
@@ -1646,12 +1242,12 @@
     "headSha": "e4ab77f6e46d478cfed8697c308dddc60b9ddf99",
     "mergedAt": "2026-11-09T22:39:59Z",
     "aiEvidence": [
-      "commit e4ab77f6e46d trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit e4ab77f6e46d trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit f08f458e1ec0 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 63b081cc3e0f trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 36869b4127a6 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit a9a51d6b9b8e trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit e4ab77f6e46d trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit e4ab77f6e46d trailer: Co-authored-by: Claude Opus 5.5",
+      "commit f08f458e1ec0 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 63b081cc3e0f trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit 36869b4127a6 trailer: Co-Authored-By: Claude Opus 5.5",
+      "commit a9a51d6b9b8e trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1670,8 +1266,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4175",
@@ -1684,8 +1279,8 @@
     "headSha": "1d7272f9ca02cdef3fb2ad061fa4da38b8978661",
     "mergedAt": "2026-11-02T15:02:33Z",
     "aiEvidence": [
-      "commit 1d7272f9ca02 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 75e771190336 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 1d7272f9ca02 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 75e771190336 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1702,8 +1297,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4152",
@@ -1716,7 +1310,7 @@
     "headSha": "1f1b480a29644a26e70ad63cd45343e439fb12e9",
     "mergedAt": "2026-11-02T14:52:01Z",
     "aiEvidence": [
-      "commit 1f1b480a2964 trailer: Co-authored-by: Cursor Agent <cursoragent@cursor.com>"
+      "commit 1f1b480a2964 trailer: Co-authored-by: Cursor Agent"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1733,8 +1327,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4151",
@@ -1747,7 +1340,7 @@
     "headSha": "9cb84e07d18833a241f3df13d7419596f5b203ff",
     "mergedAt": "2026-11-02T14:51:19Z",
     "aiEvidence": [
-      "commit 9cb84e07d188 trailer: Co-authored-by: Cursor Agent <cursoragent@cursor.com>"
+      "commit 9cb84e07d188 trailer: Co-authored-by: Cursor Agent"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1765,8 +1358,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4166",
@@ -1779,8 +1371,8 @@
     "headSha": "84beefb3eb24dbf25c526467a2a3906b9afe11e8",
     "mergedAt": "2026-11-02T14:49:35Z",
     "aiEvidence": [
-      "commit 84beefb3eb24 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
-      "commit 1bf099e2f332 trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+      "commit 84beefb3eb24 trailer: Co-authored-by: Claude Opus 5.5",
+      "commit 1bf099e2f332 trailer: Co-Authored-By: Claude Opus 5.5"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1797,8 +1389,7 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   },
   {
     "id": "marked-4110",
@@ -1811,8 +1402,8 @@
     "headSha": "2d3899bf7c9e604805c4937b16dd0022480e64ce",
     "mergedAt": "2026-10-26T05:54:01Z",
     "aiEvidence": [
-      "commit 2d3899bf7c9e trailer: Co-authored-by: Claude Opus 5 (1M context) <noreply@anthropic.com>",
-      "commit 7a5e254c1423 trailer: Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>"
+      "commit 2d3899bf7c9e trailer: Co-authored-by: Claude Opus 5 (1M context)",
+      "commit 7a5e254c1423 trailer: Co-Authored-By: Claude Opus 5 (1M context)"
     ],
     "licence": "MIT",
     "changedSourceFiles": [
@@ -1832,7 +1423,6 @@
     "test": "npm run build && npm run test:unit",
     "singleFileTest": "npm run build && node --test <test/unit/File.test.js>",
     "testConvention": "test/unit/<Name>.test.js (node:test); spec fixtures in test/specs/",
-    "notes": "Tests import the built lib/, so build first.",
-    "envWrapper": "env -i HOME=<throwaway> PATH=<node>:/usr/bin:/bin"
+    "notes": "Tests import the built lib/, so build first."
   }
 ]

@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { curate, main } from "../src/curate.mjs";
+import { runProcess } from "../src/process.mjs";
+
+let root;
+before(async () => {
+  root = await mkdtemp(join(tmpdir(), "nc-curate-"));
+});
+after(() => rm(root, { recursive: true, force: true }));
+
+const entry = (id, extra = {}) => ({
+  id, title: "t", body: "b", licence: "MIT", aiEvidence: ["trailer: x"], envWrapper: "env -i", nodeVersion: "24", ...extra,
+});
+
+test("excluded ids and envWrapper are dropped, other fields stay, the input is untouched", () => {
+  const input = [entry("a"), entry("b")];
+  const result = curate(input, [{ id: "a", reason: "r" }]);
+  assert.deepEqual(result, [{ id: "b", title: "t", body: "b", licence: "MIT", aiEvidence: ["trailer: x"], nodeVersion: "24" }]);
+  assert.equal(input[1].envWrapper, "env -i");
+});
+
+test("mentions and addresses go, evidence and package names stay", () => {
+  const [result] = curate([entry("a", {
+    title: "Fix by @some-one",
+    body: "Thanks @alice, @dependabot[bot] and bob.b+x@mail.example.org.\n@carol did it. Uses @scope/name, lodash@4.17.21 and actions/checkout@v4.",
+    aiEvidence: [
+      "commit c29 trailer: Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>",
+      "trailer: Co-authored-by: app <1+app[bot]@users.noreply.github.com> via @dave",
+    ],
+  })], []);
+  assert.equal(result.title, "Fix by");
+  assert.equal(result.body, "Thanks, and.\n did it. Uses @scope/name, lodash@4.17.21 and actions/checkout@v4.");
+  assert.deepEqual(result.aiEvidence, [
+    "commit c29 trailer: Co-authored-by: Claude Opus 5.5",
+    "trailer: Co-authored-by: app via",
+  ]);
+});
+
+test("a missing body stays missing", () => {
+  assert.equal(curate([entry("a", { body: null })], [])[0].body, null);
+  assert.equal("body" in curate([{ id: "a", title: "t", aiEvidence: [] }], [])[0], false);
+});
+
+test("malformed input is refused", () => {
+  assert.throws(() => curate({}, []), /array of entries/);
+  assert.throws(() => curate([null], []), /array of entries/);
+  assert.throws(() => curate([], {}), /excluded list/);
+  assert.throws(() => curate([], [{ reason: "r" }]), /excluded list/);
+  assert.throws(() => curate([entry("a", { title: 1 })], []), /title/);
+  assert.throws(() => curate([entry("a", { aiEvidence: "x" })], []), /aiEvidence/);
+  assert.throws(() => curate([entry("a", { aiEvidence: [{}] })], []), /not text/);
+  assert.throws(() => curate([entry("a", { body: 3 })], []), /body/);
+});
+
+test("main writes the output, prints counts and reports an unknown excluded id", async () => {
+  const input = join(root, "in.json");
+  const output = join(root, "out", "manifest.json");
+  const excludedFile = join(root, "excluded.json");
+  await writeFile(input, JSON.stringify([entry("a"), entry("b")]));
+  await writeFile(excludedFile, JSON.stringify([{ id: "a", reason: "r" }, { id: "zz", reason: "r" }]));
+  const lines = [];
+  assert.equal(await main([input, output], { excludedFile, log: (line) => lines.push(line) }), 0);
+  assert.deepEqual(JSON.parse(await readFile(output, "utf8")).map(({ id }) => id), ["b"]);
+  assert.deepEqual(lines, ["excluded id not in the input: zz", "2 entries read, 1 excluded, 1 written"]);
+});
+
+test("main fails without writing on wrong usage or unreadable input", async () => {
+  const lines = [];
+  const writes = [];
+  const options = { log: (line) => lines.push(line), write: (...args) => writes.push(args) };
+  assert.equal(await main(["only-one"], options), 2);
+  assert.equal(await main([join(root, "nope.json"), join(root, "o.json")], options), 1);
+  assert.match(lines.join("\n"), /usage.*\ncurate failed/);
+  assert.equal(writes.length, 0);
+});
+
+test("run as an entry file it reads the repository's excluded list", async () => {
+  const input = join(root, "entry-in.json");
+  const output = join(root, "entry-out.json");
+  await writeFile(input, JSON.stringify([entry("valibot-1075"), entry("kept")]));
+  const script = fileURLToPath(new URL("../src/curate.mjs", import.meta.url));
+  const result = await runProcess(process.execPath, [script, input, output], { timeoutMs: 30_000 });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(result.stdout, /2 entries read, 1 excluded, 1 written/);
+});

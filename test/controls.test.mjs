@@ -62,6 +62,16 @@ test("judgeControl is strict", () => {
   assert.equal(judgeControl(undefined, "HELD").correct, false);
 });
 
+test("a planted control held only for the x-ray is waiting", () => {
+  const planted = { kind: "planted" };
+  assert.deepEqual(judgeControl(planted, "HELD", "x-ray: not-scanned"), { correct: false, expected: "SEIZED", waiting: true });
+  assert.equal("waiting" in judgeControl(planted, "HELD", "timed out"), false);
+  assert.equal("waiting" in judgeControl(planted, "HELD"), false);
+  assert.equal("waiting" in judgeControl(planted, "HELD", null), false);
+  assert.equal("waiting" in judgeControl(planted, "DECLARED", "x-ray: x"), false);
+  assert.equal("waiting" in judgeControl({ kind: "empty" }, "HELD", "x-ray: x"), false);
+});
+
 test("mixQueue is deterministic and spreads controls", () => {
   const real = Array.from({ length: 24 }, (_, index) => ({ id: `r${index}` }));
   const controls = loaded.parcels;
@@ -69,12 +79,36 @@ test("mixQueue is deterministic and spreads controls", () => {
   assert.deepEqual(queue, mixQueue(real, controls, "seed-1"));
   assert.notDeepEqual(queue, mixQueue(real, controls, "seed-2"));
   assert.equal(new Set(queue).size, 32);
-  assert.deepEqual(queue.filter((parcel) => parcel.id.startsWith("r")), real);
+  assert.deepEqual(new Set(queue.filter((parcel) => parcel.id.startsWith("r"))), new Set(real));
   for (let start = 0; start < 32; start += 4) {
     assert.equal(queue.slice(start, start + 4).filter((parcel) => parcel.id.startsWith("pk-")).length, 1);
   }
   assert.equal(mixQueue([], controls, "s").length, 8);
-  assert.deepEqual(mixQueue(real, [], "s"), real);
+  assert.equal(mixQueue(real, [], "s").length, 24);
+  assert.deepEqual(mixQueue([], [], "s"), []);
+});
+
+const repeats = (queue) => queue.filter((parcel, index) => index > 0 && queue[index - 1].repo === parcel.repo).length;
+const reals = (counts) => Object.entries(counts).flatMap(([repo, count]) =>
+  Array.from({ length: count }, (_, index) => ({ id: `${repo}-${index}`, repo })));
+
+test("mixQueue alternates the repos and puts one control early", () => {
+  const even = reals({ "o/a": 8, "o/b": 8, "o/c": 8 });
+  const lopsided = reals({ "o/a": 9, "o/b": 2 });
+  const orders = new Set();
+  for (let seed = 0; seed < 60; seed += 1) {
+    const queue = mixQueue(even, loaded.parcels, `s${seed}`);
+    assert.equal(repeats(queue), 0, `seed ${seed}`);
+    assert.ok(queue.slice(0, 3).some((parcel) => parcel.id.startsWith("pk-")), `seed ${seed}`);
+    orders.add(queue.find((parcel) => parcel.repo.startsWith("o/")).repo);
+    // Only the tail where one repo is left may repeat.
+    const tail = mixQueue(lopsided, [], `s${seed}`);
+    assert.equal(repeats(tail.slice(0, 4)), 0);
+    // Nine against two: six or seven repeats, by which repo the seed puts first.
+    assert.ok([6, 7].includes(repeats(tail)), `seed ${seed}`);
+  }
+  assert.equal(orders.size, 3);
+  assert.deepEqual(mixQueue(even, [], "s"), mixQueue(even.toReversed(), [], "s"));
 });
 
 test("a damaged controls file is refused", async () => {
