@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "Map.reduce and Set.reduce now read elements through entries() and values() instead of the collection's own iterator, so subclasses that override Symbol.iterator are traversed differently.",
+  "before": "For a Set subclass whose iterator yields sorted items, built from 'c','a','b', concatenating with reduce and seed '' returns 'abc'. A Map subclass with a sorted iterator is likewise visited in sorted key order.",
+  "after": "The same Set call returns 'cab' (insertion order), and the Map subclass is visited in insertion order, giving 'ba' for keys inserted as 'b','a'."
+}
