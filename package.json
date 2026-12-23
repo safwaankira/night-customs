@@ -17,6 +17,7 @@
     "report": "node src/report.mjs",
     "preflight": "node src/preflight.mjs",
     "opencheck": "node src/opencheck.mjs",
+    "inspectorcheck": "node src/inspectorcheck.mjs",
     "curate": "node src/curate.mjs"
   },
   "dependencies": {

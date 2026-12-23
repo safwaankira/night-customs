@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { runProcess } from "../src/process.mjs";
-import { unpackParcel as unpackWithDefaults } from "../src/workcopy.mjs";
+import { pinCommonjs, unpackParcel as unpackWithDefaults } from "../src/workcopy.mjs";
 
 const passing = "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { v } from './v.mjs';\ntest('v', () => assert.ok(v > 0));\n";
 let root;
@@ -315,4 +315,32 @@ test("a Node that is not installed holds the parcel before anything runs", async
   const calls = [];
   const result = await unpackParcel({ ...real, nodeVersion: "3" }, join(root, "s7"), { run: fakeRun(calls) });
   assert.deepEqual([result.ok, result.reason, result.nodeBin, calls.length], [false, "needs Node 3, which is not installed", null, 0]);
+});
+
+test("the cache folder is pinned to CommonJS before any step, replacing a different package.json", async () => {
+  const cacheDir = join(root, "pin", "cache");
+  await tree("pin", { "cache/package.json": '{"type":"module"}\n' });
+  const seen = [];
+  const run = async (command, args, options) => {
+    if (args.includes("ci")) seen.push(JSON.parse(await readFile(join(cacheDir, "package.json"), "utf8")));
+    return fakeRun([])(command, args, options);
+  };
+  const result = await unpackParcel(parcel({ installCommand: "npm ci" }), join(root, "pin", "w"), { run, confine: fakeConfine([]), cacheDir });
+  assert.equal(result.ok, true, result.error);
+  assert.deepEqual(seen, [{ type: "commonjs" }, { type: "commonjs" }]);
+  await assert.rejects(pinCommonjs(join(root, "absent-cache")), /ENOENT/);
+});
+
+test("a CommonJS file in the pinned cache runs, though a parent folder says module", async () => {
+  const parent = await tree("esm-parent", {
+    "package.json": '{"type":"module"}\n',
+    "cache/yarn/bin/yarn.js": "const util = require('node:util');\nprocess.stdout.write(util.format('ok'));\n",
+  });
+  const cacheDir = join(parent, "cache");
+  const script = join(cacheDir, "yarn", "bin", "yarn.js");
+  const runScript = () => runProcess(process.execPath, [script], { cwd: cacheDir, env: process.env, timeoutMs: 20_000 });
+  assert.notEqual((await runScript()).code, 0, "without the pin the module type breaks it");
+  await pinCommonjs(cacheDir);
+  const ran = await runScript();
+  assert.deepEqual([ran.code, ran.stdout], [0, "ok"]);
 });

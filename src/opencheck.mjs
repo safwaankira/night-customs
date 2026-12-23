@@ -2,6 +2,7 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs as parseArgv } from "node:util";
 import { freeBytes, sweepWork } from "./housekeeping.mjs";
 import { loadManifest } from "./manifest.mjs";
 import { canConfine as sandboxAvailable } from "./process.mjs";
@@ -17,6 +18,20 @@ function firstPerRepo(parcels) {
     if (!first.has(parcel.repo)) first.set(parcel.repo, parcel);
   }
   return [...first.values()];
+}
+
+/** Reads `--only <repo or parcel id>`; anything else on the command line is refused. */
+export function parseArgs(argv) {
+  const { values } = parseArgv({ args: argv, options: { only: { type: "string" } }, strict: true });
+  return { only: values.only ?? null };
+}
+
+/** A parcel id picks that parcel; a repo, full or by its last part, picks its first parcel. */
+export function chooseParcels(parcels, only) {
+  if (only === null) return firstPerRepo(parcels);
+  const byId = parcels.filter((parcel) => parcel.id === only);
+  if (byId.length > 0) return byId;
+  return firstPerRepo(parcels.filter((parcel) => parcel.repo === only || parcel.repo?.endsWith(`/${only}`)));
 }
 
 const suitePassed = (result) => result.ok === true && result.base?.ok === true && result.head?.ok === true;
@@ -78,23 +93,29 @@ async function clearOldWork(sweep, workDir, print) {
 export async function main(options) {
   const {
     root = ROOT, load = loadManifest, unpack = unpackParcel, canConfine = sandboxAvailable, free = freeBytes, sweep = sweepWork,
-    now = () => performance.now(), print = console.log,
+    now = () => performance.now(), print = console.log, argv = [],
   } = options ?? {};
   if (!canConfine()) {
     print("opencheck stopped: the OS sandbox is not available, so no third-party code was run");
     return 1;
   }
   try {
+    const { only } = parseArgs(argv);
     const { parcels, rejected } = await load(resolve(root, "data", "manifest.json"));
     for (const { id, reason } of rejected) print(`FAIL manifest entry ${id ?? "without an id"}: ${reason}`);
     if (parcels.length === 0) {
       print("opencheck stopped: the manifest has no usable parcel");
       return 1;
     }
+    const selected = chooseParcels(parcels, only);
+    if (selected.length === 0) {
+      print(`opencheck stopped: no parcel in the manifest matches --only ${only}`);
+      return 1;
+    }
     const workDir = resolve(root, "work");
     await mkdir(workDir, { recursive: true });
     await clearOldWork(sweep, workDir, print);
-    const code = await checkAll(firstPerRepo(parcels), { workDir, unpack, canConfine, free, now, print });
+    const code = await checkAll(selected, { workDir, unpack, canConfine, free, now, print });
     return rejected.length > 0 ? 1 : code;
   } catch (error) {
     print(`opencheck failed: ${scrub(error.message)}`);
@@ -103,5 +124,5 @@ export async function main(options) {
 }
 
 if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
-  process.exitCode = await main();
+  process.exitCode = await main({ argv: process.argv.slice(2) });
 }

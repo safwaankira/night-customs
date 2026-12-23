@@ -12,8 +12,8 @@ const FLOOR_BYTES = 3 * GB;
 const PAUSE_MS = 5 * 60_000;
 const STALE_MS = 3_600_000;
 const TEMP_DIR = /^nc-(?:scales|ask|unplug)-/;
-// Work folders a killed opencheck or unplug run leaves behind; the cache and publish-* stay out of this.
-const WORK_DIR = /^(?:opencheck|unplug)-[A-Za-z0-9]{6}$/;
+// Work folders a killed opencheck, unplug or inspectorcheck run leaves behind; the cache and publish-* stay out of this.
+const WORK_DIR = /^(?:opencheck|unplug|inspectorcheck)-[A-Za-z0-9]{6}$/;
 
 async function statOrNull(fs, path) {
   try {

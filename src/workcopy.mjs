@@ -1,4 +1,4 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, delimiter, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canConfine as sandboxAvailable, confine as sandbox, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
@@ -126,6 +126,18 @@ async function diffCopies(workDir, home, run) {
   return { diff: capped ? Buffer.from(diff).subarray(0, DIFF_CAP).toString("utf8") : diff, capped };
 }
 
+const CACHE_PACKAGE = `${JSON.stringify({ type: "commonjs" }, null, 2)}\n`;
+
+/**
+ * Corepack's yarn.js sits in the cache, which lives under this repo whose package.json says module;
+ * Node would load it as ESM and it would crash. A different or unreadable file is replaced.
+ */
+export async function pinCommonjs(cacheDir) {
+  const file = join(cacheDir, "package.json");
+  const current = await readFile(file, "utf8").catch(() => null);
+  if (current !== CACHE_PACKAGE) await writeFile(file, CACHE_PACKAGE);
+}
+
 /** Download caches only; everything else a package manager keeps stays in the parcel's own HOME. */
 function cacheEnv(cacheDir) {
   if (!cacheDir) return {};
@@ -206,6 +218,7 @@ async function inspectCopies(parcel, workDir, { run, resolveNode, cacheDir, conf
   if (!parcel.fixture || steps.some((step) => step.name === "install")) {
     context.cacheDir = resolve(cacheDir);
     await mkdir(context.cacheDir, { recursive: true });
+    await pinCommonjs(context.cacheDir);
     outcome.cacheDir = context.cacheDir;
   }
   await prepare(parcel, paths, run);

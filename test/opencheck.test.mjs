@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, utimesSync } f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { main } from "../src/opencheck.mjs";
+import { main, parseArgs } from "../src/opencheck.mjs";
 
 const GB = 1024 ** 3;
 const parcels = [{ id: "a-1", repo: "o/a" }, { id: "a-2", repo: "o/a" }, { id: "b-1", repo: "o/b" }];
@@ -96,4 +96,32 @@ test("it stops without a sandbox, without room, without parcels or without a man
   }
   const rejected = run(t, { load: async () => ({ parcels, rejected: [{ id: "z", reason: "bad" }] }) });
   assert.equal(await rejected.code, 1);
+});
+
+test("--only picks one parcel by id, or the first parcel of a repo by its full or last name", async (t) => {
+  const byId = run(t, { argv: ["--only", "a-2"] });
+  assert.equal(await byId.code, 0);
+  assert.deepEqual(byId.seen.map((entry) => entry.id), ["a-2"]);
+  const byRepo = run(t, { argv: ["--only", "a"] });
+  assert.equal(await byRepo.code, 0);
+  assert.deepEqual(byRepo.seen.map((entry) => entry.id), ["a-1"]);
+  const full = run(t, { argv: ["--only", "o/b"] });
+  assert.equal(await full.code, 0);
+  assert.deepEqual(full.seen.map((entry) => entry.id), ["b-1"]);
+});
+
+test("--only with nothing matching, or an unknown flag, exits 1 with a clear line", async (t) => {
+  const none = run(t, { argv: ["--only", "nope"] });
+  assert.equal(await none.code, 1);
+  assert.deepEqual([none.lines, none.seen], [["opencheck stopped: no parcel in the manifest matches --only nope"], []]);
+  const unknown = run(t, { argv: ["--bogus"] });
+  assert.equal(await unknown.code, 1);
+  assert.match(unknown.lines.join("\n"), /opencheck failed: .*--bogus/);
+});
+
+test("parseArgs reads --only and nothing else", () => {
+  assert.deepEqual(parseArgs(["--only", "toss/es-toolkit"]), { only: "toss/es-toolkit" });
+  assert.deepEqual(parseArgs([]), { only: null });
+  assert.throws(() => parseArgs(["--only"]));
+  assert.throws(() => parseArgs(["extra"]));
 });

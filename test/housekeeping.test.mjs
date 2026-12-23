@@ -124,6 +124,15 @@ test("pruneCache drops the least recently used entries until under 80%", async (
   await assert.rejects(pruneCache({ cacheDir: dir, maxBytes: Number.NaN }), TypeError);
 });
 
+test("pruneCache never deletes the CommonJS pin in the cache root", async (t) => {
+  const dir = await temp(t);
+  await put(join(dir, "package.json"), '{"type":"commonjs"}\n');
+  await put(join(dir, "yarn", "big"), "x".repeat(1000));
+  const result = await pruneCache({ cacheDir: dir, maxBytes: 0 });
+  assert.deepEqual(result.removed, [join(dir, "yarn", "big")]);
+  assert.ok(await exists(join(dir, "package.json")));
+});
+
 function guard(free, extra = {}) {
   const logged = [];
   const slept = [];
@@ -169,7 +178,7 @@ test("sweepLeftovers clears stale opencheck and unplug folders in work, and noth
   const workDir = join(root, "work");
   const time = Date.now();
   const old = new Date(time - 2 * HOUR);
-  for (const name of ["opencheck-a1B2c3", "unplug-XYZ789", "cache", "publish-2026-01-01", "opencheck-abc12", "unplug-abc1234"]) {
+  for (const name of ["inspectorcheck-a1B2c3", "opencheck-a1B2c3", "unplug-XYZ789", "cache", "publish-2026-01-01", "opencheck-abc12", "unplug-abc1234"]) {
     await mkdir(join(workDir, name), { recursive: true });
     await utimes(join(workDir, name), old, old);
   }
@@ -181,7 +190,7 @@ test("sweepLeftovers clears stale opencheck and unplug folders in work, and noth
 
   const result = await sweepLeftovers({ shiftsDir: join(root, "runs"), tmpDir: join(root, "tmp"), workDir, now: () => time });
   assert.deepEqual(result.failed, []);
-  assert.deepEqual(result.removed.sort(), [join(workDir, "opencheck-a1B2c3"), join(workDir, "unplug-XYZ789")]);
+  assert.deepEqual(result.removed.sort(), [join(workDir, "inspectorcheck-a1B2c3"), join(workDir, "opencheck-a1B2c3"), join(workDir, "unplug-XYZ789")]);
   assert.deepEqual((await readdir(workDir)).sort(), [
     "cache", "opencheck-abc12", "opencheck-fresh1", "publish-2026-01-01", "unplug-abc1234", "unplug-abcdef", "unplug-fil001",
   ]);
