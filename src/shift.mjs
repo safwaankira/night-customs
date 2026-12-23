@@ -1,0 +1,110 @@
+// Entry point of a shift: flags in, live officers built, the loop run.
+import { existsSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { createBudget } from "./budget.mjs";
+import { readEvents } from "./eventlog.mjs";
+import { createLiveOfficers } from "./officers.mjs";
+import { canConfine, runProcess } from "./process.mjs";
+import { createPublisher } from "./publish.mjs";
+import { runShift } from "./shift-loop.mjs";
+import { createJournal } from "./store.mjs";
+import { createTirion, sandboxMode } from "./tirion.mjs";
+import { createXrayReader } from "./xray.mjs";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const REPO_SLUG = "safwaankira/night-customs";
+const DATE = /\d{4}-\d{2}-\d{2}/;
+
+const FLAGS = {
+  hours: { type: "string", default: "6.25" },
+  cap: { type: "string", default: "18" },
+  "shift-id": { type: "string" },
+  only: { type: "string" },
+  publish: { type: "boolean", default: false },
+  "project-key": { type: "string", default: "safwaankira_night-customs" },
+  "runs-dir": { type: "string", default: "runs" },
+  manifest: { type: "string", default: "data/manifest.json" },
+};
+
+export const defaultShiftId = (date) => date.toISOString().slice(0, 16).replace("T", "-").replace(":", "");
+
+function number(name, text, atLeast) {
+  const value = Number(text);
+  if (text.trim() === "" || !Number.isFinite(value) || value < atLeast) throw new TypeError(`--${name} is not a usable number: ${text}`);
+  return value;
+}
+
+export function parseFlags(argv, now = Date.now) {
+  const { values } = parseArgs({ args: argv, options: FLAGS });
+  const shiftId = values["shift-id"] ?? defaultShiftId(new Date(now()));
+  if (!/^\w[\w.-]*$/.test(shiftId)) throw new TypeError(`--shift-id is not a plain name: ${shiftId}`);
+  return {
+    hours: number("hours", values.hours, 0),
+    cap: number("cap", values.cap, 0),
+    shiftId,
+    only: values.only,
+    publish: values.publish,
+    projectKey: values["project-key"],
+    runsDir: resolve(ROOT, values["runs-dir"]),
+    manifest: resolve(ROOT, values.manifest),
+  };
+}
+
+/** For the publisher only: git and gh need the user's own sign-in. */
+export function userExec(run = runProcess) {
+  return (command, args, { cwd }) => run(command, args, { cwd, env: process.env, timeoutMs: 120_000, maxOutput: 5_000_000 });
+}
+
+// A shift that crosses midnight must keep its first branch.
+function branchDate(shiftId, shiftDir, now) {
+  const named = DATE.exec(shiftId)?.[0];
+  if (named) return named;
+  const file = join(shiftDir, "events.jsonl");
+  const first = existsSync(file) ? readEvents(file).find((event) => event.type === "shift.started") : undefined;
+  return (first?.at ?? new Date(now()).toISOString()).slice(0, 10);
+}
+
+export function buildPublisher(options, shiftDir, { exec = userExec(), now = Date.now, rootDir = ROOT } = {}) {
+  const date = branchDate(options.shiftId, shiftDir, now);
+  return createPublisher({
+    repoDir: rootDir,
+    workDir: join(rootDir, "work", `publish-${date}`),
+    remoteUrl: `https://github.com/${REPO_SLUG}.git`,
+    repoSlug: REPO_SLUG,
+    branch: `shift/${date}`,
+    journal: createJournal(join(shiftDir, "publish-journal.jsonl")),
+    exec,
+    now,
+  });
+}
+
+export async function main(argv, { shift = runShift, now = Date.now, print = console.log, fail = console.error } = {}) {
+  try {
+    const options = parseFlags(argv, now);
+    const shiftDir = join(options.runsDir, options.shiftId);
+    mkdirSync(shiftDir, { recursive: true });
+    const budget = createBudget({ file: join(shiftDir, "spend.jsonl"), capUsd: options.cap });
+    const sandbox = sandboxMode({ canConfine });
+    const officers = createLiveOfficers({
+      tirion: createTirion({ budget, sandbox }),
+      budget,
+      sandbox,
+      xray: createXrayReader({ projectKey: options.projectKey }),
+      publisher: options.publish ? buildPublisher(options, shiftDir, { now }) : undefined,
+    });
+    const { reason } = await shift({
+      options: { ...options, sandboxDegraded: sandbox.degraded }, officers, budget, rootDir: ROOT, print,
+    });
+    // Non-zero asks the watchman for another go.
+    return reason === "error" ? 1 : 0;
+  } catch (error) {
+    fail(`shift failed: ${error.message}`);
+    return 1;
+  }
+}
+
+if (import.meta.main ?? process.argv[1] === fileURLToPath(import.meta.url)) {
+  process.exitCode = await main(process.argv.slice(2));
+}

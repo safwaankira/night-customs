@@ -1,0 +1,19 @@
+{
+  "recorded": true,
+  "note": "RECORDED REPLIES, written by hand for the demo and tests. This is not live model output.",
+  "desk": { "declared": [] },
+  "inspect": {
+    "source": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\nimport { slugify } from \"./src/slug.mjs\";\n\ntest(\"slugify transliterates accented letters\", () => {\n  assert.equal(slugify(\"Crème brûlée\"), \"creme-brulee\");\n});\n",
+    "claim": {
+      "changedBehaviour": "slugify drops accented letters instead of transliterating them",
+      "before": "slugify(\"Crème brûlée\") returns \"creme-brulee\"",
+      "after": "slugify(\"Crème brûlée\") returns \"crme-brle\""
+    }
+  },
+  "appeals": {
+    "verdict": "undeclared",
+    "quote": "Compiles the patterns once and does fewer passes over the string.",
+    "reason": "A performance change does not declare different slugs."
+  },
+  "xray": { "status": "clean", "reason": "recorded x-ray, no scan was run" }
+}

@@ -1,0 +1,329 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { BudgetExceededError, createBudget } from "../src/budget.mjs";
+import { readEvents, verifyEventLog } from "../src/eventlog.mjs";
+import { createRecordedProvider } from "../src/provider.mjs";
+import { runShift } from "../src/shift-loop.mjs";
+import { buildPublisher, defaultShiftId, main, parseFlags, userExec } from "../src/shift.mjs";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const temp = mkdtempSync(join(tmpdir(), "nc-shift-"));
+after(() => rmSync(temp, { recursive: true, force: true }));
+
+const HOUR = 3_600_000;
+const EXHIBIT = { kind: "exhibit", source: "// t", claim: { changedBehaviour: "a", before: "b", after: "c" } };
+
+const body = (request) => request.messages.at(-1).content.split(/<<<(?:UNTRUSTED|END) PR DESCRIPTION \w+>>>/)[1].trim();
+
+const provider = () => createRecordedProvider({
+  replies: {
+    "desk-officer": '{"declared":[]}',
+    "appeals-officer": (request) => JSON.stringify({ verdict: "undeclared", quote: body(request), reason: "r" }),
+  },
+});
+
+const officersWith = (change) => ({
+  mode: "recorded",
+  provider: provider(),
+  inspect: async () => ({ kind: "nothing" }),
+  xray: async () => ({ status: "not-scanned", reason: "publishing is off" }),
+  ...change,
+});
+
+let count = 0;
+function harness({ only, hours = 6, cap = 18, manifest, officers = officersWith(), ...deps } = {}) {
+  count += 1;
+  const runsDir = join(temp, `runs-${count}`);
+  const clock = { at: Date.parse("2026-01-02T03:00:00Z") };
+  const budget = createBudget({ file: join(runsDir, "spend.jsonl"), capUsd: cap });
+  const options = { shiftId: "night", hours, cap, only, runsDir, manifest: manifest ?? join(runsDir, "none.json") };
+  const file = join(runsDir, "night", "events.jsonl");
+  const run = () => runShift({
+    options, officers, budget, rootDir: ROOT, now: () => clock.at, print: () => {},
+    sleep: async (ms) => {
+      clock.at += ms;
+    },
+    unpack: async (parcel, workDir) => ({ ok: true, reason: null, baseDir: workDir, headDir: workDir, diff: "d" }),
+    scales: async () => ({ accepted: true, voidReason: null }),
+    ...deps,
+  });
+  const events = () => readEvents(file);
+  const of = (type) => events().filter((event) => event.type === type).map((event) => event.data);
+  return { run, events, of, clock, budget, file, shiftDir: join(runsDir, "night") };
+}
+
+const incidents = (job) => job.of("incident").map((data) => `${data.where}: ${data.message}`).join("\n");
+
+test("controls only: every parcel is stamped, green ones looked at again, restarts skip them", async () => {
+  const angles = [];
+  const job = harness({
+    officers: officersWith({
+      inspect: async (context) => {
+        angles.push(context.angle);
+        return { kind: "nothing" };
+      },
+    }),
+  });
+  const result = await job.run();
+  assert.equal(result.reason, "queue done");
+  assert.match(incidents(job), /no manifest; running controls only/);
+  const stamps = job.of("parcel.stamped");
+  assert.equal(stamps.length, 32);
+  assert.deepEqual([...new Set(angles)], [0, 1, 2, 3]);
+  assert.ok(stamps.every((data) => data.outcome === "GREEN CHANNEL" && ["planted", "empty"].includes(data.control)));
+  assert.equal(stamps.filter((data) => data.pass === 0 && data.controlCorrect).length, 3);
+  assert.equal(job.of("shift.finished")[0].reason, "queue done");
+  assert.ok(existsSync(join(job.shiftDir, "report.html")));
+  assert.match(readFileSync(join(job.shiftDir, "shift.log"), "utf8"), /UTC \| .* IST \| parcel\.stamped pk-10/);
+
+  await job.run();
+  assert.equal(job.of("parcel.started").length, 32);
+  assert.equal(job.of("shift.restarted").length, 1);
+  assert.equal(job.of("shift.started").length, 1);
+  assert.equal(job.of("incident").length, 1);
+  assert.equal(verifyEventLog(job.file).ok, true);
+});
+
+test("the deadline counts from the first start, not the restart", async () => {
+  const job = harness({
+    hours: 1,
+    parcelRunner: async () => {
+      job.clock.at += 0.6 * HOUR;
+      return { outcome: "HELD", reason: "r" };
+    },
+  });
+  assert.equal((await job.run()).reason, "deadline");
+  assert.equal(job.of("parcel.stamped").length, 2);
+  assert.equal((await job.run()).reason, "deadline");
+  assert.equal(job.of("parcel.stamped").length, 2);
+});
+
+test("the budget ends the shift cleanly, mid-parcel or between parcels", async () => {
+  let calls = 0;
+  const job = harness({
+    cap: 1,
+    parcelRunner: async () => {
+      calls += 1;
+      if (calls > 1) throw new BudgetExceededError(1, 1);
+      job.budget.record({ costUsd: 0.4 });
+      return { outcome: "HELD", reason: "r" };
+    },
+  });
+  assert.equal((await job.run()).reason, "budget");
+  assert.equal(job.of("parcel.stamped")[0].costUsd, 0.4);
+  assert.deepEqual(job.of("budget.exceeded"), [{ totalUsd: 0.4, capUsd: 1 }]);
+  assert.equal(job.of("shift.finished")[0].totalUsd, 0.4);
+
+  const spent = harness({ cap: 0 });
+  assert.equal((await spent.run()).reason, "budget");
+  assert.equal(spent.of("parcel.started").length, 0);
+});
+
+test("bad manifest entries become incidents and good ones are worked", async () => {
+  const manifest = join(temp, "manifest.json");
+  const entry = {
+    id: "real-one", repo: "o/r", prNumber: 1, url: "https://github.com/o/r/pull/1", title: "t",
+    body: "A long enough description.", baseSha: "a".repeat(40), headSha: "b".repeat(40), aiEvidence: ["x"], test: "node --test",
+  };
+  writeFileSync(manifest, JSON.stringify([entry, { ...entry, id: "Bad Id" }, { ...entry, id: "pk-101" }]));
+  const job = harness({ manifest, only: "real-one" });
+  await job.run();
+  assert.match(incidents(job), /Bad Id skipped/);
+  assert.match(incidents(job), /pk-101 skipped: the id is already in use/);
+  const [stamp] = job.of("parcel.stamped");
+  assert.deepEqual([stamp.id, stamp.url, stamp.control, stamp.controlCorrect], ["real-one", entry.url, null, null]);
+
+  writeFileSync(manifest, "{");
+  const broken = harness({ manifest, only: "nobody" });
+  await broken.run();
+  assert.match(incidents(broken), /unreadable manifest/);
+  assert.match(incidents(broken), /no parcel matches nobody/);
+});
+
+test("an unexpected error and a failing report are recorded, not thrown", async () => {
+  const job = harness({
+    parcelRunner: async () => {
+      throw new Error("boom\nmore");
+    },
+    report: async () => {
+      throw new Error("no paper");
+    },
+  });
+  assert.equal((await job.run()).reason, "error");
+  assert.match(incidents(job), /shift: boom\nreport: no paper/);
+  assert.equal(job.of("shift.finished")[0].reason, "error");
+
+  const lost = harness({
+    parcelRunner: async () => {
+      throw new BudgetExceededError(1, 1);
+    },
+  });
+  assert.equal((await lost.run()).reason, "budget");
+});
+
+/** Behaves like the real publisher: commits on stage, pushes at most once an hour. */
+function fakePublisher(clock) {
+  const state = { head: 0, pushed: 0, nextAt: 0, unstaged: [] };
+  const commit = () => {
+    state.head += 1;
+    return { commitSha: `s${state.head}` };
+  };
+  return {
+    state,
+    stage: async () => commit(),
+    unstage: async (id) => {
+      state.unstaged.push(id);
+      return commit();
+    },
+    pushIfDue: async () => {
+      const due = state.head !== state.pushed && clock() >= state.nextAt;
+      if (due) {
+        state.pushed = state.head;
+        state.nextAt = clock() + HOUR;
+      }
+      return { pushed: due, commitSha: state.pushed ? `s${state.pushed}` : null, nextAt: state.nextAt, pullRequest: 7 };
+    },
+  };
+}
+
+function xrayJob(statuses, { inspect = async () => EXHIBIT, hours, before = 0, ...deps } = {}) {
+  const queries = [];
+  const parts = {};
+  const next = async (query) => {
+    queries.push(query);
+    const status = statuses.length > 1 ? statuses.shift() : statuses[0];
+    return { status, issues: status === "issues" ? [{ rule: "S1", message: "m" }] : [] };
+  };
+  const officers = officersWith({ inspect, reader: { read: next, waitFor: next } });
+  const job = harness({ only: "pk-104", officers, hours, ...deps });
+  parts.publisher = fakePublisher(() => job.clock.at);
+  if (before) parts.publisher.state.nextAt = job.clock.at + before;
+  officers.publisher = parts.publisher;
+  officers.xray = async () => {
+    const { commitSha } = await parts.publisher.stage();
+    return { status: "not-scanned", pending: true, commitSha };
+  };
+  return { ...job, ...parts, queries };
+}
+
+test("a clean x-ray restamps a pending parcel as seized", async () => {
+  const job = xrayJob(["clean"]);
+  await job.run();
+  assert.equal(job.of("parcel.stamped")[0].reason, "x-ray: not-scanned");
+  const [again] = job.of("parcel.restamped");
+  assert.deepEqual([again.outcome, again.pending, again.controlCorrect], ["SEIZED", false, true]);
+  assert.deepEqual(job.queries, [{ pullRequest: 7, commitSha: "s1", paths: ["exhibits/pk-104"] }]);
+});
+
+test("issues are reworked, then either pass or are unstaged and held", async () => {
+  const fixed = xrayJob(["issues", "clean"]);
+  await fixed.run();
+  assert.equal(fixed.of("parcel.reworked").length, 1);
+  assert.equal(fixed.of("parcel.restamped")[0].outcome, "SEIZED");
+  assert.equal(fixed.queries.at(-1).commitSha, "s2");
+
+  const stubborn = xrayJob(["issues"]);
+  await stubborn.run();
+  assert.deepEqual(stubborn.of("parcel.reworked").map((data) => data.attempt), [1, 2]);
+  const [held] = stubborn.of("parcel.restamped");
+  assert.deepEqual([held.outcome, held.reason, held.exhibitFile], ["HELD", "x-ray: issues", null]);
+  assert.deepEqual(stubborn.publisher.state.unstaged, ["pk-104"]);
+  assert.equal(stubborn.publisher.state.pushed, stubborn.publisher.state.head, "the removal is published");
+});
+
+test("a rework that cannot be done unstages the exhibit", async () => {
+  for (const failure of [new Error("inspector gone"), new BudgetExceededError(2, 2), null]) {
+    let calls = 0;
+    const inspect = async () => {
+      calls += 1;
+      if (calls === 1) return EXHIBIT;
+      if (failure) throw failure;
+      return { kind: "broken", reason: "no" };
+    };
+    const job = xrayJob(["issues"], { inspect });
+    await job.run();
+    assert.equal(job.of("parcel.restamped")[0].outcome, "HELD");
+    assert.deepEqual(job.publisher.state.unstaged, ["pk-104"]);
+    assert.equal(job.of("budget.exceeded").length, failure instanceof BudgetExceededError ? 1 : 0);
+  }
+});
+
+test("a failed gate is given until the end, then unstaged", async () => {
+  const job = xrayJob(["gate-failed"]);
+  await job.run();
+  assert.equal(job.of("parcel.restamped")[0].reason, "x-ray: gate-failed");
+});
+
+test("a throttled push is waited for, unless the shift would be over", async () => {
+  const waited = xrayJob(["clean"], { before: HOUR });
+  await waited.run();
+  assert.equal(waited.of("parcel.restamped")[0].outcome, "SEIZED");
+
+  const late = xrayJob(["clean"], { before: 2 * HOUR, hours: 1 });
+  await late.run();
+  assert.equal(late.of("parcel.restamped").length, 0);
+  assert.match(incidents(late), /no verdict for pk-104/);
+});
+
+test("no analysis or a broken publisher leaves the parcel held", async () => {
+  const silent = xrayJob(["not-scanned"]);
+  await silent.run();
+  assert.match(incidents(silent), /no verdict for pk-104/);
+
+  const broken = xrayJob(["clean"]);
+  broken.publisher.pushIfDue = async () => {
+    throw new Error("gh is not signed in");
+  };
+  await broken.run();
+  assert.match(incidents(broken), /x-ray: gh is not signed in/);
+  assert.equal(broken.of("shift.finished").length, 1);
+});
+
+test("flags have the stated defaults and reject nonsense", () => {
+  const options = parseFlags([], () => Date.parse("2026-03-04T05:06:07Z"));
+  assert.deepEqual(
+    [options.hours, options.cap, options.shiftId, options.publish, options.projectKey],
+    [6.25, 18, "2026-03-04-0506", false, "safwaankira_night-customs"],
+  );
+  assert.equal(options.manifest, join(ROOT, "data", "manifest.json"));
+  assert.equal(options.runsDir, join(ROOT, "runs"));
+  assert.equal(defaultShiftId(new Date(0)), "1970-01-01-0000");
+  for (const argv of [["--hours", "x"], ["--cap", "-1"], ["--cap", ""], ["--shift-id", ".."], ["--nope"]]) {
+    assert.throws(() => parseFlags(argv), undefined, argv.join(" "));
+  }
+});
+
+test("main builds live officers and turns a failure into exit code 1", async () => {
+  const runsDir = join(temp, "main-runs");
+  const seen = [];
+  const shift = async (input) => {
+    seen.push(input);
+    return { reason: seen.length === 1 ? "queue done" : "error" };
+  };
+  const argv = ["--runs-dir", runsDir, "--shift-id", "2026-01-02", "--publish"];
+  assert.equal(await main(argv, { shift }), 0);
+  assert.equal(await main(argv.slice(0, -1), { shift }), 1);
+  assert.deepEqual([seen[0].officers.mode, typeof seen[0].officers.publisher.pushIfDue], ["live", "function"]);
+  assert.equal(seen[1].officers.publisher, undefined);
+  const messages = [];
+  assert.equal(await main(["--nope"], { shift, fail: (text) => messages.push(text) }), 1);
+  assert.match(messages[0], /shift failed/);
+});
+
+test("the publisher keeps the first day's branch, and exec uses the user's env", async () => {
+  const shiftDir = join(temp, "dated");
+  mkdirSync(shiftDir, { recursive: true });
+  assert.ok(buildPublisher({ shiftId: "nightly" }, shiftDir));
+  const job = harness({ only: "pk-102" });
+  await job.run();
+  assert.ok(buildPublisher({ shiftId: "nightly" }, job.shiftDir));
+
+  const calls = [];
+  await userExec(async (...args) => calls.push(args))("git", ["status"], { cwd: temp });
+  assert.equal(calls[0][2].env, process.env);
+  assert.equal(calls[0][2].cwd, temp);
+});
