@@ -86,3 +86,40 @@ test("the imported names and the members read off them are listed", () => {
   const source = 'import d, { a } from "./index.ts";\nimport * as n from "./index.ts";\nimport { test } from "vitest";\nd.parse(a); n.other; x.a.b;';
   assert.deepEqual(parcelImports(source), ["d", "a", "n", "d.parse", "n.other"]);
 });
+
+test("a catch must bind the error and check its message", () => {
+  const refused = [
+    ["try { uniq(1); } catch {}", "a catch must bind the error it handles"],
+    ["try { uniq(1); } catch ({ message }) { expect(message).toBe('x'); }", "a catch must bind the error it handles"],
+    ["try { uniq(1); } catch (error) { expect(1).toBe(1); }", "a catch must check error.message"],
+    ["try { uniq(1); } catch (error) { expect(error.name).toBe('x'); }", "a catch must check error.message"],
+  ];
+  for (const [body, reason] of refused) assert.ok(check(vitest(UNIQ, body)).problems.includes(reason), body);
+  const allowed = [
+    "try { uniq(1); } catch (error) { expect(error.message).toBe('x'); }",
+    "try { uniq(1); } catch (error) { const message = error.message; expect(message).toBe('x'); }",
+  ];
+  for (const body of allowed) assert.deepEqual(check(vitest(UNIQ, body)).problems, [], body);
+});
+
+test("then, catch and finally calls are refused, but not in strings or comments", () => {
+  const reason = "use await instead of then, catch or finally";
+  const refused = ["await Promise.resolve(1).then(f);", "Promise.resolve(1).catch(f);", "Promise.resolve(1).finally(f);", "Promise.resolve(1)?.then(f);"];
+  for (const line of refused) assert.ok(check(vitest(UNIQ, `expect(1).toBe(1);\n  ${line}`)).problems.includes(reason), line);
+  const quiet = ["const a = 'x.then(1)';", 'const b = "p.catch(f)";', "// note: p.finally(f)", "const c = `x.then(1)`;"];
+  for (const line of quiet) assert.deepEqual(check(vitest(UNIQ, `expect(1).toBe(1);\n  ${line}`)).problems, [], line);
+});
+
+test("a member read straight off an imported name is refused", () => {
+  const reason = (text) => `${text} reads the function itself, not what it does`;
+  const refused = [["expect(uniq.toString()).toBe('x');", "uniq.toString"], ["expect(uniq.length).toBe(1);", "uniq.length"], ["expect(uniq.name).toBe('uniq');", "uniq.name"]];
+  for (const [line, text] of refused) assert.ok(check(vitest(UNIQ, line)).problems.includes(reason(text)), line);
+  const ns = 'import * as lib from "./index";';
+  assert.ok(check(vitest(ns, "expect(lib.uniq.length).toBe(1);")).problems.includes(reason("lib.uniq.length")));
+  const allowed = [
+    [UNIQ, "expect(uniq([1]).length).toBe(1);"],
+    [UNIQ, "const result = { name: 'x' };\n  expect(result.name).toBe('x');"],
+    [ns, "expect(lib.uniq([1]).length).toBe(1);"],
+  ];
+  for (const [imports, body] of allowed) assert.deepEqual(check(vitest(imports, body)).problems, [], body);
+});

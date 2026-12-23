@@ -177,6 +177,73 @@ const isRelative = (specifier) => specifier.startsWith("./") || specifier.starts
 // `a.b` is a property, `...b` is not.
 const isProperty = (tokens, index) => tokens[index - 1]?.value === "." && tokens[index - 2]?.value !== ".";
 
+const CATCH_BINDING = "a catch must bind the error it handles";
+const CATCH_MESSAGE = "a catch must check error.message";
+const CHAIN = "use await instead of then, catch or finally";
+// Read off an imported function, these describe the function rather than what it does.
+const FUNCTION_READS = new Set(["toString", "length", "name"]);
+
+function blockEnd(tokens, open) {
+  let depth = 0;
+  for (let at = open; at < tokens.length; at += 1) {
+    if (tokens[at].type === "punct" && tokens[at].value === "{") depth += 1;
+    if (tokens[at].type === "punct" && tokens[at].value === "}") depth -= 1;
+    if (depth === 0) return at;
+  }
+  return tokens.length;
+}
+
+function checksMessage(tokens, name, open) {
+  const end = blockEnd(tokens, open);
+  return tokens.slice(open, end).some(({ type, value }, offset) => {
+    const at = open + offset;
+    return type === "name" && value === name && tokens[at + 1]?.value === "."
+      && tokens[at + 2]?.value === "message" && !isProperty(tokens, at);
+  });
+}
+
+function catchProblem(tokens, index) {
+  if (tokens[index + 1]?.value === "{") return CATCH_BINDING;
+  if (tokens[index + 1]?.value !== "(") return null;
+  const bound = tokens[index + 2]?.type === "name" && tokens[index + 3]?.value === ")" && tokens[index + 4]?.value === "{";
+  if (!bound) return CATCH_BINDING;
+  return checksMessage(tokens, tokens[index + 2].value, index + 4) ? null : CATCH_MESSAGE;
+}
+
+function catchKeywordProblem(tokens, index) {
+  const { type, value } = tokens[index];
+  if (type !== "name" || value !== "catch" || isProperty(tokens, index)) return null;
+  return catchProblem(tokens, index);
+}
+
+function chainProblem(tokens, index) {
+  const { type, value } = tokens[index];
+  const chained = type === "name" && ["then", "catch", "finally"].includes(value)
+    && tokens[index - 1]?.value === "." && tokens[index + 1]?.value === "(";
+  return chained ? CHAIN : null;
+}
+
+// A crash must stay a crash: these turn it into a checked value or a chained promise.
+function crashProblem(tokens, index) {
+  return catchKeywordProblem(tokens, index) ?? chainProblem(tokens, index);
+}
+
+function functionReads(tokens, clauses) {
+  const direct = new Set(clauses.flatMap(({ defaultName, named }) => [defaultName, ...named]).filter(Boolean));
+  const spaces = new Set(clauses.map(({ namespace }) => namespace).filter(Boolean));
+  const reads = [];
+  tokens.forEach(({ type, value }, index) => {
+    if (type !== "name" || isProperty(tokens, index) || tokens[index + 1]?.value !== ".") return;
+    const member = tokens[index + 2];
+    if (direct.has(value) && FUNCTION_READS.has(member?.value)) reads.push(`${value}.${member.value}`);
+    const inner = tokens[index + 4];
+    if (spaces.has(value) && member?.type === "name" && tokens[index + 3]?.value === "." && FUNCTION_READS.has(inner?.value)) {
+      reads.push(`${value}.${member.value}.${inner.value}`);
+    }
+  });
+  return reads;
+}
+
 function readNames(tokens, open) {
   const names = [];
   let at = open + 1;
@@ -363,6 +430,7 @@ function runnerProblems(source, tokens, runner) {
     ...tokens.map((_, index) => matcherProblem(tokens, index)),
     wholeUseProblem(tokens, parcel),
     typeofProblem(tokens, new Set(parcel.flatMap(bindingsOf))),
+    ...functionReads(tokens, parcel).map((text) => `${text} reads the function itself, not what it does`),
   ];
   if (runner.kind === "vitest") problems.push(...tokens.map((_, index) => vitestProblem(tokens, index)));
   if (parcel.filter((clause) => clause.defaultName).length > 1) problems.push("more than one default import");
@@ -390,7 +458,10 @@ export function checkExhibitSource(source, { runner } = {}) {
   if (typeof source !== "string") return { ok: false, problems: ["the exhibit is not text"] };
   const { tokens, comments, error } = tokenize(source);
   const allowed = specifierRule(runner);
-  const problems = tokens.map((_, index) => checkToken(tokens, index, allowed)).filter(Boolean);
+  const problems = [
+    ...tokens.map((_, index) => checkToken(tokens, index, allowed)),
+    ...tokens.map((_, index) => crashProblem(tokens, index)),
+  ].filter(Boolean);
   const wording = wordingProblem(comments, tokens);
   if (wording) problems.push(wording);
   if (runner) problems.push(...runnerProblems(source, tokens, runner));

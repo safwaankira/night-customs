@@ -91,7 +91,7 @@ function exhibitRules(runner) {
 - Write it to ${TEST_FILE} in this folder. It will be copied to ${folder} as ${runner.exhibitFile}, and imports are relative to THAT folder.
 - Public entry files, the only parts of the package you may import (* stands for one file or folder name): ${entries}. ${runner.importHint}
 - Use plain named imports, at most one default import, and import * only from an index file. No dynamic import, no "as".
-- It must PASS on base and FAIL on head. Compare a returned value with an expected value on both sides instead of checking whether something throws. Where a call may throw, catch it and compare error.message or error.name, but the head outcome must never be a TypeError or ReferenceError. Every name you import must exist in both copies.
+- It must PASS on base and FAIL on head. Compare a returned value with an expected value on both sides instead of checking whether something throws. Where a call may throw, catch it and compare error.message, but the head outcome must never be a TypeError or ReferenceError. Never use then, catch or finally calls, nor read .toString, .length or .name directly on an imported name. Every name you import must exist in both copies.
 - Never contradict tests the pull request itself added or changed: what they expect is intended.
 - No not-to-throw checks, no toThrow() without an expected value, no typeof on an imported name, no @ signs before a name and no email addresses.
 - No network, clock, timers, random, fs or process. A checker also refuses these words: require, eval, Date, crypto, global, globalThis, constructor, module, stack, skip, todo, only, doesNotThrow, doesNotReject, ${framework.banned}.

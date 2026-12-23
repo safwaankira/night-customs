@@ -214,7 +214,7 @@ const valueCopies = (name, headText, baseText = "export const value = () => 'old
 
 test("a crash wrapped in an assertion is void", async () => {
   const dirs = await valueCopies("wrapped", "export const value = () => null.x;\n");
-  const body = "let error = null;\n  try { value(); } catch (caught) { error = caught; }\n  assert.equal(error, null);";
+  const body = "assert.equal(value(), 'old value');";
   const result = await weighExhibit({ source: exhibit(VALUE, body), ...dirs, runs: 2 });
   assert.equal(result.accepted, false);
   assert.match(result.voidReason, /TypeError instead of failing an assertion/);
