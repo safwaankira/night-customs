@@ -56,6 +56,7 @@ Without `--publish` nothing leaves the machine, and proven finds stay HELD becau
 ## Honest limits
 
 - GREEN CHANNEL means nothing was found. It does not mean there is nothing there.
+- The Inspector's own process can still read Tirion's sign-in, which it needs to work. It has no shell, and Tirion's file tools refuse reads outside the inspection folder.
 - A find is an open question for a maintainer, not a verdict on anyone's work.
 - It only knows the repos in [data/runners.json](data/runners.json), and looks only at their public entry points.
 - It prefers to miss a change over reporting a doubtful one. Changes that show up as a crash or a missing export are not reported.

@@ -28,3 +28,4 @@
 {"at":"2026-12-23T06:36:34Z","task":"live-xray-rework (pk-104, fake scanner) and two read tests","model":"claude-sonnet-5-6","session":null,"costUsd":0.0892,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:39:53.292Z","task":"T18","model":"claude-sonnet-5-6","session":"sess_4515c8b399c788a6","costUsd":0.541632,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:42:07.678Z","task":"T19","model":"claude-haiku-5-5","session":"sess_9a0c3df20d91a6fa","costUsd":0.018598,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:43:27Z","task":"live-shift-check (pk-104 through the hardened shift)","model":"claude-sonnet-5-6","session":null,"costUsd":0.10227,"sandboxDegraded":true,"exitCode":0}
