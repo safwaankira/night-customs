@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "retry with an AbortSignal: when an attempt rejects with null or undefined and the signal is aborted during that attempt or during the delay that follows, the rejection value of retry differs.",
+  "before": "retry rejects with the value the last attempt rejected with (null or undefined).",
+  "after": "retry rejects with a new Error: \"The retry operation was aborted due to an abort signal.\""
+}
