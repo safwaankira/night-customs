@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "The serialized form of a Semaphore instance, for example through JSON.stringify, shows its list of waiting acquirers differently. The list is held in a field that TypeScript marks private but that exists on the object at runtime.",
+  "before": "deferredTasks serializes as an array with one entry per waiting acquire, so one waiter gives [null].",
+  "after": "deferredTasks serializes as an empty object {} however many acquirers are waiting."
+}
