@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "slugify no longer transliterates accented or special letters; it removes them from the slug.",
+  "before": "slugify(\"Crème Brûlée\") returns \"creme-brulee\".",
+  "after": "slugify(\"Crème Brûlée\") returns \"crme-brle\"."
+}
