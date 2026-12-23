@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { createPublisher } from "../src/publish.mjs";
+import { createJournal } from "../src/store.mjs";
 
 const SLUG = "safwaankira/night-customs";
 const REMOTE = `https://github.com/${SLUG}.git`;
@@ -97,7 +98,7 @@ async function setup(t) {
   const make = (extra) => createPublisher({ ...options, ...extra });
   const remote = (...args) => git(bare, ...args);
   const count = (command, word) => world.calls.filter((call) => call[0] === command && call.includes(word)).length;
-  return { root, repoDir, workDir, git, remote, world, clock, journal, make, count };
+  return { root, repoDir, workDir, git, remote, world, clock, journal, make, count, exec };
 }
 
 test("the constructor refuses any other target", () => {
@@ -182,6 +183,59 @@ test("an interrupted push of an older commit still counts towards the hour", asy
   s.journal.add(`push:${BRANCH}:${"b".repeat(40)}`, "started");
   const result = await publisher.pushIfDue();
   assert.deepEqual([result.pushed, result.commitSha, result.nextAt], [false, null, s.clock.time + HOUR]);
+});
+
+// A real journal and a push that never returns: what a kill leaves behind is a "started" line.
+async function killedPush(t, { reached }) {
+  const s = await setup(t);
+  const journal = createJournal(join(s.root, "journal.jsonl"), { now: () => new Date(s.clock.time) });
+  let killed;
+  const dead = new Promise((resolve) => {
+    killed = resolve;
+  });
+  const exec = async (command, args, options) => {
+    if (!args.includes("push")) return s.exec(command, args, options);
+    if (reached) await s.exec(command, args, options);
+    killed();
+    return new Promise(() => {});
+  };
+  const { commitSha } = await s.make({ journal }).stage({ parcelId: "p-1", files: FILES });
+  s.make({ journal, exec }).pushIfDue();
+  await dead;
+  return { s, journal, commitSha };
+}
+
+test("a kill between the push and its record is reconciled, not pushed again", async (t) => {
+  const { s, journal, commitSha } = await killedPush(t, { reached: true });
+  const before = s.count("git", "push");
+  const result = await s.make({ journal }).pushIfDue();
+  assert.deepEqual([result.pushed, result.commitSha, result.pullRequest], [false, commitSha, 4]);
+  assert.equal(s.count("git", "push"), before);
+  assert.equal(journal.entries().findLast((e) => e.key.startsWith("push:")).state, "finished");
+});
+
+test("a push killed before GitHub got it waits for the hour, then goes", async (t) => {
+  const { s, journal, commitSha } = await killedPush(t, { reached: false });
+  s.clock.time += HOUR - 1;
+  const early = await s.make({ journal }).pushIfDue();
+  assert.deepEqual([early.pushed, early.commitSha, s.count("git", "push")], [false, null, 0]);
+  s.clock.time += 1;
+  const due = await s.make({ journal }).pushIfDue();
+  assert.deepEqual([due.pushed, due.commitSha], [true, commitSha]);
+  assert.equal(await s.remote("rev-parse", BRANCH), commitSha);
+});
+
+test("the hour is shared by every branch in the journal", async (t) => {
+  for (const state of ["finished", "started"]) {
+    const s = await setup(t);
+    await s.make().stage({ parcelId: "p-1", files: FILES });
+    s.journal.add(`push:shift/2026-01-01:${"c".repeat(40)}`, state);
+    s.clock.time += HOUR - 1;
+    const early = await s.make().pushIfDue();
+    assert.deepEqual([early.pushed, early.commitSha, early.nextAt], [false, null, s.clock.time + 1], state);
+    s.clock.time += 1;
+    assert.equal((await s.make().pushIfDue()).pushed, true, state);
+  }
 });
 
 test("failed pushes and PR creation fail loudly and can be retried", async (t) => {

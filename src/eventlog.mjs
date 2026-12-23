@@ -38,23 +38,48 @@ export function verifyEventLog(file) {
   return { ok: true, count, brokenAt: null };
 }
 
-export function openEventLog(file, { now = () => new Date() } = {}) {
+export function openEventLog(file, { now = () => new Date(), write = appendJsonLine } = {}) {
   const log = readJsonLines(file);
   const chain = checkChain(log.values);
   if (chain.brokenAt !== null) {
     throw new Error(`event log ${file} has a broken chain at line ${chain.brokenAt}`);
   }
   let { count: seq, last: prev } = chain;
+  const queue = [];
+  let failed = false;
+
+  // A failed write may have left a torn tail, or the whole line with only the sync failing.
+  function catchUp() {
+    const disk = readJsonLines(file);
+    repairTail(file, disk);
+    while (queue.length > 0 && queue[0].seq <= disk.values.length) queue.shift();
+  }
+
+  function flush() {
+    try {
+      if (failed) catchUp();
+      while (queue.length > 0) {
+        write(file, queue[0]);
+        queue.shift();
+      }
+      failed = false;
+    } catch {
+      // A full or failing disk must not end the shift; the queue goes out with a later append.
+      failed = true;
+    }
+  }
 
   function append(type, data = {}) {
     const event = seal({ seq: seq + 1, at: now().toISOString(), type, data, prev });
-    appendJsonLine(file, event);
+    // A copy, so a caller changing `data` later cannot break the hash of a queued line.
+    queue.push(JSON.parse(JSON.stringify(event)));
     seq = event.seq;
     prev = event.hash;
+    flush();
     return event;
   }
 
   repairTail(file, log);
   if (log.torn) append("log.repaired", { reason: "torn last line cut off" });
-  return { append };
+  return { append, pending: () => queue.length };
 }

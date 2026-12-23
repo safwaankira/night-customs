@@ -68,7 +68,7 @@ export function createPublisher({
   checkTarget({ repoSlug, remoteUrl, branch });
   checkDependencies({ repoDir, workDir, journal, exec, minPushIntervalMs });
   const parcelPrefix = `parcel:${branch}:`;
-  const pushPrefix = `push:${branch}:`;
+  const pushPrefix = "push:";
   const remoteRef = `refs/heads/${branch}`;
 
   async function run(command, args, cwd) {
@@ -185,7 +185,10 @@ export function createPublisher({
     }
     return [...latest.values()]
       .filter((entry) => entry.state !== "failed")
-      .map((entry) => ({ sha: entry.key.slice(pushPrefix.length), state: entry.state, at: timeOf(entry) }))
+      .map((entry) => {
+        const [, pushedBranch, sha] = entry.key.split(":");
+        return { branch: pushedBranch, sha, state: entry.state, at: timeOf(entry) };
+      })
       .sort((a, b) => a.at - b.at);
   }
 
@@ -223,7 +226,7 @@ export function createPublisher({
 
   async function push(sha) {
     const { reused } = await journal.once(
-      `${pushPrefix}${sha}`,
+      `${pushPrefix}${branch}:${sha}`,
       async () => {
         await git(workDir, "push", remoteUrl, `${sha}:${remoteRef}`);
         return { commitSha: sha };
@@ -244,10 +247,17 @@ export function createPublisher({
     if (!staged) return report(false, null, null);
     await ensureWorktree();
     const sha = await head();
+    // Every branch in the journal counts towards the hour; only this one says what GitHub has here.
     const history = pushHistory();
-    const finished = history.filter((item) => item.state === "finished");
-    const others = history.filter((item) => item.state === "finished" || item.sha !== sha);
-    const lastPushAt = others.at(-1)?.at ?? null;
+    const own = history.filter((item) => item.branch === branch);
+    // An interrupted push that did reach GitHub only needs recording, whatever the hour.
+    const interrupted = own.some((item) => item.sha === sha && item.state === "started");
+    if (interrupted && (await remoteTip(remoteRef)) === sha) {
+      await push(sha);
+      return report(false, sha, Number(now()));
+    }
+    const finished = own.filter((item) => item.state === "finished");
+    const lastPushAt = history.at(-1)?.at ?? null;
     const alreadyPushed = finished.some((item) => item.sha === sha);
     const tooSoon = lastPushAt !== null && Number(now()) - lastPushAt < minPushIntervalMs;
     // commitSha is always what GitHub has, never a commit that is still waiting.

@@ -62,6 +62,26 @@ test("a torn last line is charged; a damaged complete line refuses to open", (t)
   assert.throws(() => createBudget({ file, capUsd: 5 }), /damaged spend ledger/);
 });
 
+test("headroom is kept back, growing with the largest cost of its kind", (t) => {
+  const file = ledger(t);
+  const budget = createBudget({ file, capUsd: 2 });
+  assert.deepEqual(["inspect", "rework", "ask"].map((kind) => budget.headroomFor(kind)), [0.4, 0.4, 0.05]);
+  budget.record({ sessionId: "a", task: "inspect:p", costUsd: 0.6 });
+  budget.record({ task: "rework:p", costUsd: 0.4 });
+  budget.record({ task: "desk", costUsd: 0.1 });
+  const reopened = createBudget({ file, capUsd: 2 });
+  for (const [kind, expected] of [["inspect", 0.9], ["rework", 0.6], ["ask", 0.15]]) {
+    assert.ok(Math.abs(reopened.headroomFor(kind) - expected) < 1e-9, kind);
+  }
+  reopened.assertCanSpend(0.9);
+  assert.throws(() => reopened.assertCanSpend(0.91), BudgetExceededError);
+  assert.throws(() => reopened.assertCanSpend(Number.NaN), TypeError);
+  assert.throws(() => reopened.headroomFor("lunch"), TypeError);
+  assert.deepEqual(["a", "b", null].map((id) => reopened.hasSession(id)), [true, false, false]);
+  budget.record({ sessionId: "b", costUsd: 0 });
+  assert.equal(budget.hasSession("b"), true);
+});
+
 test("a cap or price that is not a number is refused", (t) => {
   const file = ledger(t);
   for (const capUsd of [undefined, Number.NaN, -1]) {

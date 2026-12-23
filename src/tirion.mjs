@@ -1,4 +1,7 @@
-import { runProcess } from "./process.mjs";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { confine as sandboxExec, runProcess, secretDirs } from "./process.mjs";
 
 const ENV_ALLOWED = ["PATH", "HOME", "TMPDIR", "LANG", "USER"];
 const DEFAULT_TIMEOUT_SEC = 300;
@@ -22,9 +25,12 @@ function sandboxFlag(sandbox) {
   return flag === "best-effort" ? "best-effort" : "required";
 }
 
-export function tirionArgs({ mode, model, cwd, timeoutSec = DEFAULT_TIMEOUT_SEC, sandbox, outputSchema, resultFile, denyTools = [] }) {
+export function tirionArgs({ mode, model, cwd, timeoutSec = DEFAULT_TIMEOUT_SEC, sandbox, outputSchema, resultFile, denyTools = [], maxModelRequests }) {
   if (!mode || !model || !cwd) throw new TypeError("tirion needs a mode, a model and a cwd");
   if (!Number.isFinite(timeoutSec) || timeoutSec <= 0) throw new TypeError("timeoutSec must be a positive number");
+  if (maxModelRequests !== undefined && !(Number.isInteger(maxModelRequests) && maxModelRequests > 0)) {
+    throw new TypeError("maxModelRequests must be a positive whole number");
+  }
   // The officers that use ask mode need no tools at all.
   const denied = new Set(mode === "ask" ? [...denyTools, "*"] : denyTools);
   const args = [
@@ -45,8 +51,31 @@ export function tirionArgs({ mode, model, cwd, timeoutSec = DEFAULT_TIMEOUT_SEC,
     args.push("--output-schema", typeof outputSchema === "string" ? outputSchema : JSON.stringify(outputSchema));
   }
   if (resultFile !== undefined) args.push("--result-file", resultFile);
+  if (maxModelRequests !== undefined) args.push("--max-model-requests", String(maxModelRequests));
   args.push("-C", cwd);
   return args;
+}
+
+function externalSandbox(args) {
+  const at = args.indexOf("--shell-sandbox");
+  if (at === -1) return [...args, "--shell-sandbox", "external"];
+  return args.toSpliced(at + 1, 1, "external");
+}
+
+/** The whole Tirion process under our own profile, so nothing it starts can reach the user's credentials. */
+export function confinedTirion({ binary = "tirion", args, dir, home = homedir(), confine = sandboxExec }) {
+  const env = tirionEnv({ ...process.env, HOME: home });
+  const at = args.indexOf("--result-file");
+  const wrapped = confine(binary, externalSandbox(args), {
+    // Its own sign-in and session files; nothing else under the home folder is opened again.
+    readWrite: [dir, ...[join(home, ".tirion")].filter((path) => existsSync(path))],
+    readOnly: [join(home, "Library/Keychains")].filter((path) => existsSync(path)),
+    denyRead: secretDirs(home),
+    writeFiles: at === -1 ? [] : [args[at + 1]],
+    network: true,
+  });
+  if (!wrapped.confined) return { command: binary, args, env, confined: false };
+  return { ...wrapped, env };
 }
 
 function parseObject(text) {
@@ -158,7 +187,7 @@ export function createTirion({ binary = "tirion", budget, run = runTirion, model
   }
 
   async function call({ prompt, task, mode, cwd, timeoutSec = DEFAULT_TIMEOUT_SEC, outputSchema }) {
-    budget.assertCanSpend();
+    budget.assertCanSpend(budget.headroomFor("ask"));
     const args = tirionArgs({ mode, model, cwd, timeoutSec, sandbox, outputSchema });
     const outcome = await launch(args, {
       cwd,

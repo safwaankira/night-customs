@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { mkdtemp, mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { canConfine, confine, runProcess, scrubbedEnv, secretDirs } from "../src/process.mjs";
+import { canConfine, confine, profileFor, runProcess, scrubbedEnv, secretDirs } from "../src/process.mjs";
 
 const node = process.execPath;
 let root;
@@ -74,12 +75,57 @@ test("confine builds an escaped profile over real paths", async () => {
   assert.ok(profile.includes(String.raw`wo\"rk`));
   assert.ok(profile.includes(`(deny file-read* (subpath "${await realpath(root)}"))`));
   const open = confine("node", [], { available: true, network: true }).args[1];
-  assert.ok(!open.includes("network") && !open.includes("file-read"));
+  assert.ok(!open.includes("network") && !open.includes("file-read-metadata"));
+  assert.ok(open.includes(String.raw`(deny file-read* (regex #"/\.env(\.[^/]*)?$"))`));
+  assert.ok(open.includes('(deny file-read* (subpath "/Library/Keychains"))'));
+});
+
+test("profileFor puts every deny before what it opens again", async () => {
+  const [hidden, ro, rw] = ["h", "h/ro", "h/rw"].map((name) => join(root, "order", name));
+  await mkdir(ro, { recursive: true });
+  await mkdir(rw);
+  const text = profileFor({ readWrite: [rw], readOnly: [ro], denyRead: [hidden], writeFiles: [join(rw, "out.json")] });
+  const lastDeny = text.lastIndexOf("(deny file-read*");
+  assert.ok(text.indexOf("(allow file-read") > lastDeny);
+  assert.ok(text.includes(`(require-any (subpath "${await realpath(ro)}"))`));
+  assert.ok(text.includes(`(allow file-read* (subpath "${await realpath(rw)}"))`));
+  assert.match(text, /\(allow file-write\* .*out\\\.json\[\^\/\]\*\$"\)\)/);
+  const writes = text.split("\n").find((line) => line.startsWith("(allow file-write*"));
+  assert.ok(!writes.includes(`/h/ro"`));
 });
 
 test("secretDirs lists only what exists", async () => {
   await writeFile(join(root, ".netrc"), "x");
   assert.deepEqual(secretDirs(root), [join(root, ".netrc")]);
+  const home = join(root, "full-home");
+  const names = [
+    ".ssh", ".aws", ".gnupg", ".config", ".netrc", ".npmrc", ".git-credentials", ".docker", ".tirion", ".claude", ".claude.json",
+    ".codex", ".gemini", ".grok", ".kube", ".azure", ".cargo/credentials.toml", ".zsh_history", ".bash_history", ".zshrc",
+    ".zprofile", "Library/Keychains", "Library/Application Support", "Library/Cookies", "Library/Safari", "Library/Containers",
+    "Library/Group Containers", "Library/Messages", "Library/Mail", "Documents", "Desktop", "Downloads",
+  ];
+  for (const name of names) await mkdir(join(home, name), { recursive: true });
+  assert.deepEqual(secretDirs(home).sort(), names.map((name) => join(home, name)).sort());
+});
+
+test("a working sandbox hides secrets and .env files and cuts the network", { skip: !canConfine() && "sandbox-exec unavailable here" }, async () => {
+  const home = await mkdtemp(join(root, "home-"));
+  const copy = await mkdtemp(join(root, "copy-"));
+  await mkdir(join(home, ".ssh"));
+  await writeFile(join(home, ".ssh", "id"), "s");
+  await writeFile(join(home, ".env"), "s");
+  await writeFile(join(copy, "file"), "f");
+  const server = createServer((socket) => socket.end());
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const paths = [join(home, ".ssh", "id"), join(home, ".env"), join(copy, "file")];
+    const script = `const fs = require('node:fs'); for (const p of ${JSON.stringify(paths)}) { try { fs.readFileSync(p); console.log('open'); } catch { console.log('shut'); } } const s = require('node:net').connect(${server.address().port}, '127.0.0.1'); s.on('connect', () => { console.log('open'); s.destroy(); }); s.on('error', () => console.log('shut'));`;
+    const wrapped = confine(node, ["-e", script], { readWrite: [copy], denyRead: secretDirs(home) });
+    const result = await runProcess(wrapped.command, wrapped.args, { cwd: copy, env: scrubbedEnv(copy), timeoutMs: 20_000 });
+    assert.equal(result.stdout, "shut\nshut\nopen\nshut\n", result.stderr);
+  } finally {
+    server.close();
+  }
 });
 
 test("a working sandbox blocks outside writes and hidden reads", { skip: !canConfine() && "sandbox-exec unavailable here" }, async () => {

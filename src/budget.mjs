@@ -1,6 +1,13 @@
 import { appendJsonLine, readJsonLines, repairTail } from "./store.mjs";
 
 const MICROS = 1_000_000;
+const FLOORS = new Map([["inspect", 0.4], ["rework", 0.4], ["ask", 0.05]]);
+const MARGIN = 1.5;
+
+function kindOf(task) {
+  const prefix = String(task).split(":", 1)[0];
+  return String(task).includes(":") && (prefix === "inspect" || prefix === "rework") ? prefix : "ask";
+}
 
 export class BudgetExceededError extends Error {
   constructor(totalUsd, capUsd) {
@@ -26,6 +33,16 @@ export function createBudget({ file, capUsd, now = () => new Date(), unknownCost
   // Rounded to millionths so that float drift cannot leave a full budget a hair under its cap.
   const add = (sum, amount) => Math.round((sum + amount) * MICROS) / MICROS;
   let total = 0;
+  const largest = new Map();
+  const sessions = new Set();
+
+  function count(entry) {
+    const cost = chargeOf(entry);
+    const kind = kindOf(entry.task);
+    total = add(total, cost);
+    largest.set(kind, Math.max(cost, largest.get(kind) ?? 0));
+    if (entry.sessionId) sessions.add(entry.sessionId);
+  }
 
   function record(entry) {
     const known = isAmount(entry.costUsd);
@@ -40,7 +57,7 @@ export function createBudget({ file, capUsd, now = () => new Date(), unknownCost
       ...(known ? {} : { estimated: true }),
     };
     appendJsonLine(file, stored);
-    total = add(total, chargeOf(stored));
+    count(stored);
     return stored;
   }
 
@@ -49,7 +66,7 @@ export function createBudget({ file, capUsd, now = () => new Date(), unknownCost
     if (log.values.some((value) => typeof value !== "object" || value === null)) {
       throw new Error(`damaged spend ledger ${file}`);
     }
-    total = log.values.reduce((sum, entry) => add(sum, chargeOf(entry)), 0);
+    log.values.forEach(count);
     if (!log.exists) return;
     repairTail(file, log);
     // A torn line was a run that cost something, so it must not vanish from the total.
@@ -62,8 +79,15 @@ export function createBudget({ file, capUsd, now = () => new Date(), unknownCost
     record,
     totalUsd: () => total,
     remainingUsd: () => Math.max(0, add(capUsd, -total)),
-    assertCanSpend() {
-      if (total >= capUsd) throw new BudgetExceededError(total, capUsd);
+    hasSession: (sessionId) => sessions.has(sessionId),
+    headroomFor(kind) {
+      const floor = FLOORS.get(kind);
+      if (floor === undefined) throw new TypeError(`unknown kind of spend: ${kind}`);
+      return Math.max(floor, MARGIN * (largest.get(kind) ?? 0));
+    },
+    assertCanSpend(headroomUsd = 0) {
+      requireAmount("headroomUsd", headroomUsd);
+      if (total >= capUsd || add(total, headroomUsd) > capUsd) throw new BudgetExceededError(total, capUsd);
     },
   };
 }

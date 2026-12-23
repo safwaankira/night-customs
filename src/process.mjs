@@ -1,12 +1,20 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 const SANDBOX_EXEC = "/usr/bin/sandbox-exec";
 const PASSED_THROUGH = ["PATH", "LANG", "TMPDIR"];
 const ALWAYS_WRITABLE = ["/private/tmp", "/private/var/folders", "/dev"];
-const SECRET_PATHS = [".ssh", ".aws", ".gnupg", ".config", ".netrc", ".npmrc", ".git-credentials", ".docker", ".tirion", "Library/Keychains", ".claude"];
+const SECRET_PATHS = [
+  ".ssh", ".aws", ".gnupg", ".config", ".netrc", ".npmrc", ".git-credentials", ".docker", ".tirion", ".claude", ".claude.json",
+  ".codex", ".gemini", ".grok", ".kube", ".azure", ".cargo/credentials.toml", ".zsh_history", ".bash_history", ".zshrc",
+  ".zprofile", "Library/Keychains", "Library/Application Support", "Library/Cookies", "Library/Safari", "Library/Containers",
+  "Library/Group Containers", "Library/Messages", "Library/Mail", "Documents", "Desktop", "Downloads",
+];
+const SYSTEM_KEYCHAINS = "/Library/Keychains";
+// Projects keep their secrets in these wherever they live, so a list of folders cannot cover them.
+const ENV_FILES = String.raw`(regex #"/\.env(\.[^/]*)?$")`;
 const DRAIN_MS = 500;
 
 /** An allowlist, so a credential added to the parent env later cannot leak by default. */
@@ -126,24 +134,47 @@ function ancestors(path) {
   return found;
 }
 
-function profile(writable, hidden, network) {
-  const rules = ["(version 1)", "(allow default)"];
-  if (!network) rules.push("(deny network*)");
-  rules.push("(deny file-write*)", `(allow file-write* ${subpaths([...writable, ...ALWAYS_WRITABLE])})`);
+const escapeRegex = (text) => text.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
+
+// The file itself and the temporary siblings an atomic write makes, not the rest of its folder.
+function fileWrites(path) {
+  const pattern = `^${escapeRegex(dirname(path))}/\\.?${escapeRegex(basename(path))}[^/]*$`;
+  return `(regex #"${pattern.replaceAll('"', String.raw`\"`)}")`;
+}
+
+// In SBPL the last matching rule wins: every deny comes first, then what is opened again.
+function readRules(writable, readable, hidden) {
+  const rules = [];
   // A rule with no filter would match every file, so empty lists add nothing.
   if (hidden.length > 0) rules.push(`(deny file-read* ${subpaths(hidden)})`);
-  if (hidden.length > 0 && writable.length > 0) {
+  rules.push(`(deny file-read* (subpath ${quote(SYSTEM_KEYCHAINS)}))`, `(deny file-read* ${ENV_FILES})`);
+  const opened = [...writable, ...readable];
+  if (opened.length > 0) {
     // Path resolution has to stat the parents of a readable dir that sits inside a hidden one.
-    const parents = [...new Set(writable.flatMap(ancestors))].map((path) => `(literal ${quote(path)})`);
-    rules.push(`(allow file-read-metadata ${parents.join(" ")})`, `(allow file-read* ${subpaths(writable)})`);
+    const parents = [...new Set(opened.flatMap(ancestors))].map((path) => `(literal ${quote(path)})`);
+    rules.push(`(allow file-read-metadata ${parents.join(" ")})`);
   }
+  // Read-only dirs do not get their .env files back.
+  if (readable.length > 0) rules.push(`(allow file-read* (require-all (require-any ${subpaths(readable)}) (require-not ${ENV_FILES})))`);
+  if (writable.length > 0) rules.push(`(allow file-read* ${subpaths(writable)})`);
+  return rules;
+}
+
+/** The sandbox-exec profile text for these options. Every path but a `writeFiles` one must exist. */
+export function profileFor({ readWrite = [], readOnly = [], denyRead = [], writeFiles = [], network = false } = {}) {
+  const real = (paths) => paths.map((path) => realpathSync(path));
+  const writable = real(readWrite);
+  const files = writeFiles.map((path) => fileWrites(join(realpathSync(dirname(path)), basename(path))));
+  const rules = ["(version 1)", "(allow default)"];
+  if (!network) rules.push("(deny network*)");
+  const writes = [subpaths([...writable, ...ALWAYS_WRITABLE]), ...files].join(" ");
+  rules.push("(deny file-write*)", `(allow file-write* ${writes})`, ...readRules(writable, real(readOnly), real(denyRead)));
   return rules.join("\n");
 }
 
 /** `network: true` is only for dependency installs, which must reach a registry. */
-export function confine(command, args, { readWrite = [], denyRead = [], available = canConfine(), network = false } = {}) {
+export function confine(command, args, { available = canConfine(), ...options } = {}) {
   if (!available) return { command, args, confined: false };
-  const real = (paths) => paths.map((path) => realpathSync(path));
-  const text = profile(real(readWrite), real(denyRead), network);
+  const text = profileFor(options);
   return { command: SANDBOX_EXEC, args: ["-p", text, command, ...args], confined: true };
 }

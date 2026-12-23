@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BudgetExceededError, createBudget } from "../src/budget.mjs";
 import { runProcess } from "../src/process.mjs";
-import { createTirion, parseTirionResult, recordTirionRun, sandboxMode, tirionArgs, tirionEnv } from "../src/tirion.mjs";
+import { confinedTirion, createTirion, parseTirionResult, recordTirionRun, sandboxMode, tirionArgs, tirionEnv } from "../src/tirion.mjs";
 
 const fake = fileURLToPath(new URL("helpers/fake-tirion.mjs", import.meta.url));
 const sample = (name) => readFileSync(new URL(`../docs/tirion/results/${name}`, import.meta.url), "utf8");
@@ -143,6 +143,48 @@ test("a run that rejects, or a binary that cannot run tirion flags, is a recorde
 test("an exhausted budget stops the call before anything runs", async (t) => {
   const run = () => assert.fail("must not run");
   const { call } = setup(t, { capUsd: 0, run });
+  await assert.rejects(call("x"), BudgetExceededError);
+});
+
+test("maxModelRequests is passed on only as a positive whole number", () => {
+  const base = { mode: "build", model: "m", cwd: "/w" };
+  assert.deepEqual(valuesOf(tirionArgs({ ...base, maxModelRequests: 12 }), "--max-model-requests"), ["12"]);
+  assert.ok(!tirionArgs(base).includes("--max-model-requests"));
+  for (const maxModelRequests of [0, 1.5, "3"]) assert.throws(() => tirionArgs({ ...base, maxModelRequests }), TypeError);
+});
+
+test("confinedTirion opens only its own sign-in and the network", (t) => {
+  const { dir } = setup(t);
+  const home = join(dir, "home");
+  for (const name of [".tirion", ".ssh", "Library/Keychains"]) mkdirSync(join(home, name), { recursive: true });
+  const args = tirionArgs({ mode: "build", model: "m", cwd: dir, resultFile: "/r/out.json" });
+  let asked;
+  const confine = (command, wrappedArgs, options) => {
+    asked = options;
+    return { command: "box", args: [command, ...wrappedArgs], confined: true };
+  };
+  const launch = confinedTirion({ binary: "t", args, dir, home, confine });
+  assert.deepEqual([launch.command, launch.args[0], launch.confined, launch.env.HOME], ["box", "t", true, home]);
+  assert.deepEqual(valuesOf(launch.args, "--shell-sandbox"), ["external"]);
+  assert.deepEqual(asked.readWrite, [dir, join(home, ".tirion")]);
+  assert.deepEqual(asked.readOnly, [join(home, "Library/Keychains")]);
+  assert.ok(asked.denyRead.includes(join(home, ".ssh")));
+  assert.deepEqual([asked.network, asked.writeFiles], [true, ["/r/out.json"]]);
+  const bare = confinedTirion({ args: ["--x"], dir, home: join(dir, "none"), confine });
+  assert.deepEqual(bare.args, ["tirion", "--x", "--shell-sandbox", "external"]);
+  assert.deepEqual([asked.readOnly, asked.writeFiles], [[], []]);
+});
+
+test("confinedTirion leaves the command unchanged when confinement is unavailable", () => {
+  const args = ["--shell-sandbox", "required"];
+  const confine = (command, wrappedArgs) => ({ command, args: wrappedArgs, confined: false });
+  const launch = confinedTirion({ binary: "t", args, dir: "/d", home: "/nowhere", confine });
+  assert.deepEqual([launch.command, launch.args, launch.confined], ["t", args, false]);
+});
+
+test("a call without headroom for itself does not start", async (t) => {
+  const run = () => assert.fail("must not run");
+  const { call } = setup(t, { capUsd: 0.04, run });
   await assert.rejects(call("x"), BudgetExceededError);
 });
 

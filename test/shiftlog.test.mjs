@@ -27,6 +27,24 @@ test("createShiftLog appends and echoes to a function or a stream", (t) => {
   assert.deepEqual(seen, [`${stamp} | one`, `${stamp} | two\n`]);
 });
 
+test("line never throws; a failed write is echoed with a note", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "shiftlog-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const seen = [];
+  const append = () => {
+    throw new Error("ENOSPC");
+  };
+  createShiftLog(join(dir, "a.log"), { now: () => date, echo: (text) => seen.push(text), append }).line("one");
+  createShiftLog(join(dir, "a.log"), { now: () => new Date("nope"), echo: (text) => seen.push(text), append }).line("two");
+  const closed = () => {
+    throw new Error("EPIPE");
+  };
+  createShiftLog(join(dir, "b.log"), { echo: closed }).line("three");
+  assert.equal(seen[0], `${stamp} | one [not written to shift.log: ENOSPC]`);
+  assert.match(seen[1], /^unreadable log line/);
+  assert.match(readFileSync(join(dir, "b.log"), "utf8"), /three/);
+});
+
 test("startHeartbeat logs on each tick, unrefs the timer and can be stopped", () => {
   const logged = [];
   const calls = [];

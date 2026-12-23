@@ -21,13 +21,32 @@ function send(echo, text) {
   else echo?.write(`${text}\n`);
 }
 
-export function createShiftLog(file, { now = () => new Date(), echo } = {}) {
+function compose(now, message) {
+  try {
+    return formatLogLine(now(), message);
+  } catch (error) {
+    return `unreadable log line (${error?.message ?? error})`;
+  }
+}
+
+export function createShiftLog(file, { now = () => new Date(), echo, append = appendFileSync } = {}) {
   mkdirSync(dirname(file), { recursive: true });
+  const written = (text) => {
+    try {
+      append(file, `${text}\n`);
+      return text;
+    } catch (error) {
+      return `${text} [not written to shift.log: ${error?.message ?? error}]`;
+    }
+  };
   return {
     line(message) {
-      const text = formatLogLine(now(), message);
-      appendFileSync(file, `${text}\n`);
-      send(echo, text);
+      const text = written(compose(now, message));
+      try {
+        send(echo, text);
+      } catch {
+        // The echo is the last place left to report to; a closed pipe must not end the shift.
+      }
     },
   };
 }

@@ -71,6 +71,45 @@ for (const [name, tamper] of Object.entries(tampering)) {
   });
 }
 
+const failing = (code) => Object.assign(new Error(code), { code });
+
+test("a failed write is queued, the torn tail repaired and the chain stays valid", (t) => {
+  const file = seeded(t);
+  let broken = true;
+  const write = (path, event) => {
+    if (broken) {
+      appendFileSync(path, JSON.stringify(event).slice(0, 20));
+      throw failing("ENOSPC");
+    }
+    appendFileSync(path, `${JSON.stringify(event)}\n`);
+  };
+  const log = openEventLog(file, { now, write });
+  const data = { id: "p2" };
+  assert.equal(log.append("a", data).seq, 4);
+  data.id = "changed";
+  assert.equal(log.append("b").seq, 5);
+  assert.equal(log.pending(), 2);
+  broken = false;
+  log.append("c");
+  assert.equal(log.pending(), 0);
+  assert.deepEqual(readEvents(file).slice(3).map((event) => event.type), ["a", "b", "c"]);
+  assert.deepEqual(verifyEventLog(file), { ok: true, count: 6, brokenAt: null });
+});
+
+test("a line that reached the disk before the error is not written twice", (t) => {
+  const file = seeded(t);
+  let broken = true;
+  const write = (path, event) => {
+    appendFileSync(path, `${JSON.stringify(event)}\n`);
+    if (broken) throw failing("EIO");
+  };
+  const log = openEventLog(file, { now, write });
+  log.append("a");
+  broken = false;
+  log.append("b");
+  assert.deepEqual(verifyEventLog(file), { ok: true, count: 5, brokenAt: null });
+});
+
 test("a missing log is not verified, and unparseable lines cannot be read", (t) => {
   const file = tempFile(t);
   assert.deepEqual(readEvents(file), []);
