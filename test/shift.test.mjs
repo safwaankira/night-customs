@@ -22,7 +22,13 @@ const body = (request) => request.messages.at(-1).content.split(/<<<(?:UNTRUSTED
 const provider = () => createRecordedProvider({
   replies: {
     "desk-officer": '{"declared":[]}',
-    "appeals-officer": (request) => JSON.stringify({ verdict: "undeclared", quote: body(request), reason: "r" }),
+    "appeals-officer": (request) => JSON.stringify({
+      verdict: "undeclared", quote: body(request), reason: "r", ownTestsExpectIt: false,
+    }),
+    // Asks for the x-ray first, as the real officer must, then for a rework.
+    "xray-officer": (request) => (request.messages.at(-1).role === "tool"
+      ? '{"action":"rework","note":"fix it"}'
+      : '{"tool":"read_xray","arguments":{}}'),
   },
 });
 
@@ -34,13 +40,24 @@ const officersWith = (change) => ({
   ...change,
 });
 
+// Real upkeep would sweep the machine's temp folder and the checkout's cache.
+const upkeep = (change) => ({
+  sweepRun: async () => [],
+  sweepLeftovers: async () => ({ removed: [], failed: [] }),
+  pruneCache: async () => {},
+  guardDisk: async () => "ok",
+  ...change,
+});
+
 let count = 0;
-function harness({ only, hours = 6, cap = 18, manifest, officers = officersWith(), ...deps } = {}) {
+function harness({ only, hours = 6, cap = 18, manifest, degraded, officers = officersWith(), ...deps } = {}) {
   count += 1;
   const runsDir = join(temp, `runs-${count}`);
   const clock = { at: Date.parse("2026-01-02T03:00:00Z") };
   const budget = createBudget({ file: join(runsDir, "spend.jsonl"), capUsd: cap });
-  const options = { shiftId: "night", hours, cap, only, runsDir, manifest: manifest ?? join(runsDir, "none.json") };
+  const options = {
+    shiftId: "night", hours, cap, only, runsDir, manifest: manifest ?? join(runsDir, "none.json"), sandboxDegraded: degraded,
+  };
   const file = join(runsDir, "night", "events.jsonl");
   const run = () => runShift({
     options, officers, budget, rootDir: ROOT, now: () => clock.at, print: () => {},
@@ -49,6 +66,7 @@ function harness({ only, hours = 6, cap = 18, manifest, officers = officersWith(
     },
     unpack: async (parcel, workDir) => ({ ok: true, reason: null, baseDir: workDir, headDir: workDir, diff: "d" }),
     scales: async () => ({ accepted: true, voidReason: null }),
+    housekeeping: upkeep(),
     ...deps,
   });
   const events = () => readEvents(file);
@@ -220,7 +238,8 @@ test("a clean x-ray restamps a pending parcel as seized", async () => {
 });
 
 test("issues are reworked, then either pass or are unstaged and held", async () => {
-  const fixed = xrayJob(["issues", "clean"]);
+  // The officer reads the same result the shift just saw; only the reworked exhibit is clean.
+  const fixed = xrayJob(["issues", "issues", "clean"]);
   await fixed.run();
   assert.equal(fixed.of("parcel.reworked").length, 1);
   assert.equal(fixed.of("parcel.restamped")[0].outcome, "SEIZED");
@@ -283,6 +302,143 @@ test("no analysis or a broken publisher leaves the parcel held", async () => {
   assert.equal(broken.of("shift.finished").length, 1);
 });
 
+test("copies are swept after a stamp and after the runner throws", async () => {
+  for (const fails of [false, true]) {
+    const swept = [];
+    const job = harness({
+      only: "pk-104",
+      housekeeping: upkeep({ sweepRun: async (dir) => swept.push(dir) }),
+      parcelRunner: async () => {
+        if (fails) throw new Error("boom");
+        return { outcome: "HELD", reason: "r" };
+      },
+    });
+    await job.run();
+    assert.deepEqual(swept, [join(job.shiftDir, "parcels", "pk-104-p0")]);
+  }
+});
+
+test("copies are swept after every rework, and a failing sweep is only an incident", async () => {
+  for (const fails of [false, true]) {
+    const order = [];
+    const job = xrayJob(["issues", "clean"], {
+      housekeeping: upkeep({
+        sweepRun: async () => {
+          order.push("sweep");
+          if (order.includes("rework")) throw new Error("busy");
+        },
+      }),
+      reworker: async () => {
+        order.push("rework");
+        if (fails) throw new Error("gone");
+        return { action: "rework", accepted: true, stagedSha: "s1", reason: null };
+      },
+    });
+    assert.equal((await job.run()).reason, "queue done");
+    assert.deepEqual(order, ["sweep", "rework", "sweep"]);
+    assert.match(incidents(job), /sweep: busy/);
+  }
+});
+
+test("a full disk ends the shift with a report", async () => {
+  const job = harness({ housekeeping: upkeep({ guardDisk: async () => "stop" }) });
+  assert.equal((await job.run()).reason, "disk");
+  assert.equal(job.of("parcel.started").length, 0);
+  assert.ok(existsSync(join(job.shiftDir, "report.html")));
+});
+
+test("too little headroom stops a rework", async () => {
+  let calls = 0;
+  const job = xrayJob(["issues"], {
+    inspect: async () => {
+      job.budget.record({ costUsd: 17.99 });
+      return EXHIBIT;
+    },
+    reworker: async () => {
+      calls += 1;
+    },
+  });
+  await job.run();
+  assert.equal(calls, 0);
+  assert.equal(job.of("budget.exceeded").length, 1);
+  assert.equal(job.of("parcel.restamped")[0].outcome, "HELD");
+});
+
+test("real parcels held for the sandbox raise one incident, also across a restart", async () => {
+  const manifest = join(temp, "sandbox-manifest.json");
+  const entries = (prefix) => JSON.stringify(Array.from({ length: 6 }, (_, index) => ({
+    id: `${prefix}-${index}`, repo: "o/r", prNumber: 1, url: "https://github.com/o/r/pull/1", title: "t",
+    body: "A long enough description.", baseSha: "a".repeat(40), headSha: "b".repeat(40), aiEvidence: ["x"], test: "node --test",
+  })));
+  const job = harness({ manifest, degraded: true });
+  const raised = () => job.of("incident").filter((data) => data.where === "set-up");
+  writeFileSync(manifest, entries("first"));
+  await job.run();
+  assert.equal(raised().length, 1);
+  assert.doesNotMatch(raised()[0].message, /the first/);
+  writeFileSync(manifest, entries("later"));
+  await job.run();
+  assert.equal(job.of("parcel.stamped").filter((data) => data.id.startsWith("later")).length, 6);
+  assert.equal(raised().length, 1);
+});
+
+/** Just enough of git and gh for the publisher to commit and push. */
+function fakeGit(rootDir) {
+  const trees = new Map();
+  const pushes = [];
+  let head = 0;
+  const answers = {
+    "rev-parse": (args, cwd) => {
+      if (args.includes("--git-common-dir")) return rootDir;
+      return args.includes("HEAD") ? `sha${head}` : null;
+    },
+    worktree: (args) => {
+      const [branch, dir] = args[1] === "-b" ? [args[2], args[3]] : [args[2], args[1]];
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, ".git"), "gitdir");
+      trees.set(dir, branch);
+      return "";
+    },
+    "symbolic-ref": (args, cwd) => `refs/heads/${trees.get(cwd)}`,
+    status: () => "changed",
+    commit: () => {
+      head += 1;
+      return "";
+    },
+    push: (args) => {
+      pushes.push(args.at(-1));
+      return "";
+    },
+  };
+  const exec = async (command, args, { cwd }) => {
+    if (command === "gh") return { code: 0, stdout: args[1] === "list" ? "[]" : "https://github.com/o/r/pull/7" };
+    const rest = args.slice(4);
+    const out = answers[rest[0]]?.(rest.slice(1), cwd) ?? (rest[0] === "rev-parse" ? null : "");
+    return out === null ? { code: 1, stdout: "" } : { code: 0, stdout: out };
+  };
+  return { exec, pushes };
+}
+
+test("two shifts share one publish journal and one push an hour", async () => {
+  const rootDir = join(temp, "publish-root");
+  const runsDir = join(rootDir, "runs");
+  mkdirSync(runsDir, { recursive: true });
+  const { exec, pushes } = fakeGit(rootDir);
+  let at = Date.parse("2026-01-02T03:00:00Z");
+  const make = (shiftId) => buildPublisher({ shiftId, runsDir }, join(runsDir, shiftId), { exec, rootDir, now: () => at });
+  const stage = async (publisher, parcelId) => {
+    await publisher.stage({ parcelId, files: { "README.md": "x" } });
+    return publisher.pushIfDue();
+  };
+  assert.equal((await stage(make("2026-01-02-a"), "p-1")).pushed, true);
+  at += HOUR - 1;
+  assert.equal((await stage(make("2026-01-03-b"), "p-2")).pushed, false);
+  at += 1;
+  assert.equal((await make("2026-01-03-b").pushIfDue()).pushed, true);
+  assert.equal(pushes.length, 2);
+  assert.ok(existsSync(join(runsDir, "publish-journal.jsonl")));
+});
+
 test("flags have the stated defaults and reject nonsense", () => {
   const options = parseFlags([], () => Date.parse("2026-03-04T05:06:07Z"));
   assert.deepEqual(
@@ -310,6 +466,7 @@ test("main builds live officers and turns a failure into exit code 1", async () 
   assert.equal(await main(argv.slice(0, -1), { shift, exec }), 1);
   assert.deepEqual([seen[0].officers.mode, typeof seen[0].officers.publisher.pushIfDue], ["live", "function"]);
   assert.equal(seen[1].officers.publisher, undefined);
+  assert.equal(typeof seen[0].memory.notesFor, "function");
   const messages = [];
   for (const bad of [["--nope"], ["--hours", "x"], ["--shift-id", ".."]]) {
     assert.equal(await main(bad, { shift, fail: (text) => messages.push(text) }), 2, bad.join(" "));
@@ -370,10 +527,10 @@ test("--publish starts the shift only when gh says the account can push", async 
 test("the publisher keeps the first day's branch, and exec uses the user's env", async () => {
   const shiftDir = join(temp, "dated");
   mkdirSync(shiftDir, { recursive: true });
-  assert.ok(buildPublisher({ shiftId: "nightly" }, shiftDir));
+  assert.ok(buildPublisher({ shiftId: "nightly", runsDir: temp }, shiftDir));
   const job = harness({ only: "pk-102" });
   await job.run();
-  assert.ok(buildPublisher({ shiftId: "nightly" }, job.shiftDir));
+  assert.ok(buildPublisher({ shiftId: "nightly", runsDir: temp }, job.shiftDir));
 
   const calls = [];
   await userExec(async (...args) => calls.push(args))("git", ["status"], { cwd: temp });

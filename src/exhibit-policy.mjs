@@ -1,6 +1,7 @@
 // A small lexer rather than regexes over the text: comments and strings must not
 // be read as code, and anything it cannot read with certainty is refused.
 import { posix } from "node:path";
+import { isNeutral } from "./neutral.mjs";
 import { isPublic } from "./runners.mjs";
 
 const MAX_LINES = 200;
@@ -81,7 +82,7 @@ function readTemplate(state) {
   state.at += found[0].length;
   const open = found[1] === "${";
   if (open) state.braces.push("template");
-  state.tokens.push({ type: open ? "template-open" : "template", value: "`" });
+  state.tokens.push({ type: open ? "template-open" : "template", value: "`", text: found[0] });
 }
 
 function readPunct(state, char) {
@@ -98,8 +99,9 @@ function readToken(state) {
     const found = match(pattern, source, at);
     if (!found) continue;
     state.at += found[0].length;
-    if (type === "string") state.tokens.push({ type, value: found[0].slice(1, -1) });
-    else if (type !== "space" && type !== "comment") state.tokens.push({ type, value: found[0] });
+    if (type === "string") state.tokens.push({ type, value: found[0].slice(1, -1), start: at, end: state.at });
+    else if (type === "comment") state.comments.push(found[0]);
+    else if (type !== "space") state.tokens.push({ type, value: found[0] });
     return;
   }
   const char = source[at];
@@ -117,7 +119,7 @@ function readToken(state) {
 }
 
 function tokenize(source) {
-  const state = { source, at: 0, tokens: [], braces: [], error: null };
+  const state = { source, at: 0, tokens: [], comments: [], braces: [], error: null };
   while (state.at < source.length && !state.error) readToken(state);
   return state;
 }
@@ -305,6 +307,53 @@ function vitestProblem(tokens, index) {
   return type === "name" && VITEST_BANNED.has(value) ? `${value} is not allowed` : null;
 }
 
+/** The string parts of a call's first argument, and where the call ends. */
+function readCall(tokens, open) {
+  const texts = [];
+  let depth = 0;
+  let first = true;
+  let at = open;
+  for (; at < tokens.length; at += 1) {
+    const { type, value, text } = tokens[at];
+    if (first && type === "string") texts.push(value);
+    if (first && type.startsWith("template")) texts.push(text);
+    if (type !== "punct") continue;
+    if (["(", "[", "{"].includes(value)) depth += 1;
+    if ([")", "]", "}"].includes(value)) depth -= 1;
+    if (depth === 1 && value === ",") first = false;
+    if (depth === 0) break;
+  }
+  return { texts, next: at + 1 };
+}
+
+// `pattern.test("...")` takes data, not a name; a test context is the exception.
+function namesTest(tokens, index) {
+  if (!["test", "it", "describe"].includes(tokens[index].value)) return false;
+  return !isProperty(tokens, index) || ["t", "context"].includes(tokens[index - 2]?.value);
+}
+
+function testName(tokens, index) {
+  let at = index + 1;
+  while (tokens[at]?.value === ".") at += 2;
+  let texts = [];
+  // In `test.each(rows)("name", fn)` the name belongs to the last call.
+  while (tokens[at]?.value === "(") ({ texts, next: at } = readCall(tokens, at));
+  return texts;
+}
+
+function wordingProblem(comments, tokens) {
+  const names = tokens.flatMap((_, index) => (namesTest(tokens, index) ? testName(tokens, index) : []));
+  const loose = [...comments, ...names].some((text) => !isNeutral(text) || MENTION.test(text));
+  return loose ? "test names and comments must be neutral" : null;
+}
+
+// An npm scope in an import is a package, not a person.
+function withoutSpecifiers(source, tokens) {
+  return tokens
+    .filter(({ type }, index) => type === "string" && isSpecifier(tokens, index))
+    .reduceRight((text, { start, end }) => text.slice(0, start + 1) + text.slice(end - 1), source);
+}
+
 function runnerProblems(source, tokens, runner) {
   const clauses = importsIn(tokens);
   const plain = clauses.filter(Boolean);
@@ -317,7 +366,7 @@ function runnerProblems(source, tokens, runner) {
   ];
   if (runner.kind === "vitest") problems.push(...tokens.map((_, index) => vitestProblem(tokens, index)));
   if (parcel.filter((clause) => clause.defaultName).length > 1) problems.push("more than one default import");
-  if (MENTION.test(source)) problems.push("the exhibit names a person or an address");
+  if (MENTION.test(withoutSpecifiers(source, tokens))) problems.push("the exhibit names a person or an address");
   return problems.filter(Boolean);
 }
 
@@ -339,9 +388,11 @@ function assertionProblem(tokens, runner) {
 
 export function checkExhibitSource(source, { runner } = {}) {
   if (typeof source !== "string") return { ok: false, problems: ["the exhibit is not text"] };
-  const { tokens, error } = tokenize(source);
+  const { tokens, comments, error } = tokenize(source);
   const allowed = specifierRule(runner);
   const problems = tokens.map((_, index) => checkToken(tokens, index, allowed)).filter(Boolean);
+  const wording = wordingProblem(comments, tokens);
+  if (wording) problems.push(wording);
   if (runner) problems.push(...runnerProblems(source, tokens, runner));
   if (error) problems.push(`the exhibit has ${error}`);
   if (source.trimEnd().split(/\r\n|[\n\r\u2028\u2029]/).length > MAX_LINES) problems.push(`more than ${MAX_LINES} lines`);

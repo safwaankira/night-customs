@@ -1,4 +1,4 @@
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, posix, relative, resolve, sep } from "node:path";
 import {
   createShellSubagentProfile,
@@ -14,7 +14,6 @@ const CLAIM_FILE = "exhibit/claim.json";
 const CLAIM_KEYS = ["changedBehaviour", "before", "after"];
 const MAX_FIELD = 600;
 const DEFAULT_TIMEOUT_MS = 8 * 60_000;
-const LINKED_MODULES = new Set(["base/node_modules", "head/node_modules"]);
 
 export const ANGLES = [
   "General: compare what the public functions return for ordinary inputs.",
@@ -27,9 +26,8 @@ const overlaps = (from, to) => !`${relative(from, to)}${sep}`.startsWith(`..${se
 
 function copyTree(from, to) {
   // Verbatim links: the default would rewrite relative ones to point back into the original.
+  // Dependencies are left out: Tirion refuses a read outside its folder, and that ends the run.
   cpSync(from, to, { recursive: true, verbatimSymlinks: true, filter: (source) => basename(source) !== "node_modules" });
-  const modules = join(from, "node_modules");
-  if (existsSync(modules)) symlinkSync(resolve(modules), join(to, "node_modules"), "dir");
 }
 
 function digest(path, entry) {
@@ -41,7 +39,7 @@ function digest(path, entry) {
 function fingerprintTree(root, folder = "", found = new Map()) {
   for (const entry of readdirSync(join(root, folder), { withFileTypes: true })) {
     const name = folder ? `${folder}/${entry.name}` : entry.name;
-    if (LINKED_MODULES.has(name) || (name === ".tirion" && entry.isDirectory())) continue;
+    if (name === ".tirion" && entry.isDirectory()) continue;
     if (entry.isDirectory()) fingerprintTree(root, name, found);
     else found.set(name, digest(join(root, name), entry));
   }
@@ -66,7 +64,7 @@ export function prepareInspection({ dir, baseDir, headDir, diff, declared }) {
 const FRAMEWORKS = {
   vitest: {
     name: "vitest",
-    use: 'import only test, it, describe and expect from "vitest", with at least one test( call and expect(. Simple TypeScript is fine; no enums, namespaces, `as any` or @ts- comments',
+    use: 'import only test, it, describe and expect from "vitest", with at least one test( call and one expect( call; write plain JavaScript only, even when the file name ends in .ts: no type annotations or other TypeScript syntax',
     banned: "vi, jest, fails, skipIf, runIf, poll, any snapshot",
   },
   "node-test": {
@@ -88,6 +86,8 @@ function exhibitRules(runner) {
   const folder = runner.exhibitDir === "." ? "the ROOT of each copy" : `the folder ${runner.exhibitDir}/ of each copy`;
   return `Rules for ${TEST_FILE}:
 - The framework is ${framework.name}: ${framework.use}.
+- Write plain JavaScript, whatever the file name ends in: the same file is also filed as exhibit.test.mjs.
+- Dependencies are not installed in base/ or head/, so do not look for them or try to read them.
 - Write it to ${TEST_FILE} in this folder. It will be copied to ${folder} as ${runner.exhibitFile}, and imports are relative to THAT folder.
 - Public entry files, the only parts of the package you may import (* stands for one file or folder name): ${entries}. ${runner.importHint}
 - Use plain named imports, at most one default import, and import * only from an index file. No dynamic import, no "as".

@@ -65,7 +65,7 @@ test("prepareInspection builds a fresh folder and fingerprints it", () => {
   assert.deepEqual(again, fingerprint);
   assert.deepEqual([...fingerprint.keys()].sort(), ["base/a.mjs", "base/link.mjs", "declared.json", "diff.patch", "head/a.mjs", "head/link.mjs"]);
   assert.equal(fingerprint.get("diff.patch"), sha256("the diff"));
-  assert.equal(readlinkSync(join(dir, "base", "node_modules")), join(input.baseDir, "node_modules"));
+  for (const side of ["base", "head"]) assert.ok(!existsSync(join(dir, side, "node_modules")), "dependencies are not linked");
   assert.equal(readlinkSync(join(dir, "base", "link.mjs")), "a.mjs");
 });
 
@@ -193,6 +193,7 @@ test("the task names the framework, the entry files and where the exhibit goes",
     "EARLIER NOTES", "note one", "neutral and factual", "added or changed", "exhibit/exhibit.test.mjs"];
   for (const word of words) assert.ok(task.includes(word), word);
   assert.ok(!inspectionTask({ declared: [] }).includes("EARLIER NOTES"));
+  for (const word of ["plain JavaScript", "exhibit.test.mjs", "Dependencies are not installed"]) assert.ok(task.includes(word), word);
   const marked = runnerFor({ repo: "markedjs/marked" }).runner;
   const rework = reworkTask({ issues: [], source: "x", runner: marked });
   for (const word of ["node:test", "../../lib/marked.esm.js", "neutral and factual"]) assert.ok(rework.includes(word), word);

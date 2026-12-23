@@ -59,6 +59,23 @@ test("each framework needs its own assertion", () => {
   assert.equal(check(node.replace("'../../lib/marked.esm.js'", "'../../src/marked.ts'"), marked).ok, false);
 });
 
+test("test names and comments must be neutral", () => {
+  const reason = "test names and comments must be neutral";
+  const refused = [
+    "// this is a bug", "/* thanks @someone */", "test('the broken path', () => {});",
+    "describe(`wrong ${1} result`, () => {});", "it('ping ' + '@someone', () => {});",
+    "test.each([1])('a regression %s', () => {});", "t.test('careless', () => {});",
+  ];
+  for (const line of refused) {
+    const result = check(vitest(UNIQ, `expect(1).toBe(1);\n  ${line}`));
+    assert.ok(result.problems.includes(reason), line);
+  }
+  const data = "expect(parse('wrong bug')).toBe('broken');\n  /x/.test('a mistake');\n  test('t2', () => 'bad');";
+  assert.deepEqual(check(vitest(UNIQ, data)).problems, []);
+  const scoped = check(vitest('import { a } from "@scope/pkg";')).problems;
+  assert.ok(!scoped.includes(reason) && !scoped.includes("the exhibit names a person or an address"), scoped.join());
+});
+
 test("without a runner the old rules apply", () => {
   const source = "import assert from 'node:assert';\nimport { test } from 'node:test';\ntest('t', async () => { const m = await import('./src/x.mjs'); assert.ok(m, '@name'); });\n";
   assert.deepEqual(checkExhibitSource(source), { ok: true, problems: [] });

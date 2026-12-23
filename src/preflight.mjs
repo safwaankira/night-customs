@@ -6,6 +6,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadManifest } from "./manifest.mjs";
 import { canConfine, confine, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
+import { confinedTirion } from "./tirion.mjs";
 import { nodeBinFor } from "./toolchain.mjs";
 import { parcelEnv } from "./workcopy.mjs";
 
@@ -18,7 +19,8 @@ const WRITERS = new Set(["WRITE", "MAINTAIN", "ADMIN"]);
 const MIN_FREE_BYTES = 12 * 1024 ** 3;
 const TIMEOUT_MS = 60_000;
 // Either the status leads the line, or it is the first word after the provider's name.
-const AUTH_OK = [/^\s*ok\b.*\banthropic\b/i, /^\s*anthropic\b[\s:=|-]+ok\b/i];
+const AUTH_OK = [/^\s*ok\b.*\banthropic\b/i, /^\s*anthropic\b[\s:=|+-]+ok\b/i];
+const AUTH_STATUS = ["auth", "status"];
 
 // Only a refusal by the sandbox counts as blocked: a missing file or an offline machine proves nothing.
 const PROBE = `import { readFileSync } from "node:fs";
@@ -92,11 +94,15 @@ export async function checkNode(deps) {
   return pass("node", `running ${deps.nodeVersion}, Node ${found.version} found for parcels`);
 }
 
+/** Whether a finished `tirion auth status` reports the anthropic key as ok. */
+export function anthropicOk(result) {
+  return succeeded(result) && result.stdout.split("\n").some((line) => AUTH_OK.some((shape) => shape.test(line)));
+}
+
 export async function checkTirion(deps) {
-  const result = await run(deps, "tirion", ["auth", "status"], { env: { ...deps.env, DO_NOT_TRACK: "1" } });
-  const found = succeeded(result) && result.stdout.split("\n").some((line) => AUTH_OK.some((shape) => shape.test(line)));
+  const result = await run(deps, "tirion", AUTH_STATUS, { env: { ...deps.env, DO_NOT_TRACK: "1" } });
   // The rest of the line may describe the key, so it is never printed.
-  if (found) return pass("tirion", "ok");
+  if (anthropicOk(result)) return pass("tirion", "ok");
   return fail("tirion", "sign in to the anthropic provider, then make sure `tirion auth status` says ok");
 }
 
@@ -143,6 +149,21 @@ export async function checkSandbox(deps) {
     const wrapped = deps.confine(deps.execPath, args, { readWrite: [copy], denyRead: [home] });
     if (!wrapped.confined) return fail("sandbox", NOT_CONFINED);
     return judgeProbe(await run(deps, wrapped.command, wrapped.args, { cwd: copy, env: scrubbedEnv(home) }));
+  });
+}
+
+/** The inspector's own confinement must still let Tirion reach its sign-in. */
+export async function checkInspectorSandbox(deps) {
+  const name = "inspector sandbox";
+  if (!deps.canConfine()) return fail(name, NOT_CONFINED);
+  return inTempDir(deps, async (dir) => {
+    // `auth status` calls no model, so the run-only flags added for the inspector are cut off again.
+    const statusOnly = (binary, args, options) => deps.confine(binary, args.slice(0, AUTH_STATUS.length), options);
+    const wrapped = confinedTirion({ args: AUTH_STATUS, dir, home: deps.env.HOME, confine: statusOnly });
+    if (!wrapped.confined) return fail(name, NOT_CONFINED);
+    const result = await run(deps, wrapped.command, wrapped.args, { cwd: dir, env: wrapped.env });
+    if (anthropicOk(result)) return pass(name, "confined, and the anthropic key is ok");
+    return fail(name, "do not start the night: the confined tirion does not see the anthropic key as ok");
   });
 }
 
@@ -228,6 +249,7 @@ const CHECKS = [
   ["node", checkNode],
   ["tirion", checkTirion],
   ["sandbox", checkSandbox],
+  ["inspector sandbox", checkInspectorSandbox],
   ["sandboxed tools", checkTools],
   ["gh account", checkAccount],
   ["pushed", checkPushed],

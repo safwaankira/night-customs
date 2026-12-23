@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { createBudget } from "./budget.mjs";
 import { readEvents } from "./eventlog.mjs";
 import { createLiveOfficers } from "./officers.mjs";
+import { openParcelMemory } from "./parcel-memory.mjs";
 import { canConfine, runProcess } from "./process.mjs";
 import { createPublisher } from "./publish.mjs";
 import { runShift } from "./shift-loop.mjs";
@@ -78,7 +79,8 @@ export function buildPublisher(options, shiftDir, { exec = userExec(), now = Dat
     remoteUrl: `https://github.com/${REPO_SLUG}.git`,
     repoSlug: REPO_SLUG,
     branch: `shift/${date}`,
-    journal: createJournal(join(shiftDir, "publish-journal.jsonl")),
+    // One file for every shift, so one push an hour holds across restarts and shifts.
+    journal: createJournal(join(options.runsDir, "publish-journal.jsonl"), { now: () => new Date(now()) }),
     exec,
     now,
   });
@@ -124,6 +126,7 @@ export async function main(argv, {
     });
     const { reason } = await shift({
       options: { ...options, sandboxDegraded: sandbox.degraded }, officers, budget, rootDir: ROOT, print,
+      memory: openParcelMemory(join(options.runsDir, "memory", "parcels.json")),
     });
     // Non-zero asks the watchman for another go.
     return reason === "error" ? 1 : 0;

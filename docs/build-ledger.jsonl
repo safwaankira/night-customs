@@ -25,3 +25,5 @@
 {"at":"2026-12-23T06:25:38.371Z","task":"T13","model":"claude-sonnet-5-6","session":"sess_e60ef444ed9a431d","costUsd":1.145113,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:33:20.607Z","task":"T16a","model":"claude-sonnet-5-6","session":"sess_a853cb574d0da677","costUsd":0.923534,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:35:34.133Z","task":"T16b","model":"claude-haiku-5-5","session":"sess_3b2480fa27e3d718","costUsd":0.066909,"sandboxDegraded":true,"exitCode":1}
+{"at":"2026-12-23T06:36:34Z","task":"live-xray-rework (pk-104, fake scanner) and two read tests","model":"claude-sonnet-5-6","session":null,"costUsd":0.0892,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:39:53.292Z","task":"T18","model":"claude-sonnet-5-6","session":"sess_4515c8b399c788a6","costUsd":0.541632,"sandboxDegraded":true,"exitCode":0}

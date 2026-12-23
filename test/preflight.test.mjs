@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import {
-  checkAccount, checkDisk, checkManifest, checkNode, checkPower, checkPushed, checkSandbox, checkSonar, checkTirion,
-  checkTools, main,
+  anthropicOk, checkAccount, checkDisk, checkInspectorSandbox, checkManifest, checkNode, checkPower, checkPushed,
+  checkSandbox, checkSonar, checkTirion, checkTools, main,
 } from "../src/preflight.mjs";
 import { runProcess } from "../src/process.mjs";
 
@@ -67,7 +67,7 @@ async function assertFails(check, deps, pattern) {
 test("all checks pass with good answers, one line each, and nothing of the key line shows", async () => {
   const lines = [];
   assert.equal(await main({ ...fakes(), log: (line) => lines.push(line) }), 0);
-  assert.equal(lines.length, 10);
+  assert.equal(lines.length, 11);
   for (const line of lines) assert.match(line, /^PASS {2}[a-z ]+: [^\n]+$/);
   assert.ok(lines.includes("PASS  tirion: ok"));
   assert.doesNotMatch(lines.join("\n"), /zzzz/);
@@ -80,7 +80,7 @@ test("every check runs even when all of them break", async () => {
   };
   const deps = fakes({ exec: broken, fetch: broken, loadManifest: broken, canConfine: broken, nodeBinFor: broken, fs: { statfs: broken } });
   assert.equal(await main({ ...deps, log: (line) => lines.push(line) }), 1);
-  assert.equal(lines.length, 10);
+  assert.equal(lines.length, 11);
   for (const line of lines) assert.match(line, /^FAIL {2}[a-z ]+: the check could not run: boom second line$/);
 });
 
@@ -124,6 +124,29 @@ test("tirion needs an anthropic line that says ok, asked with tracking off", asy
     await assertFails(checkTirion, execSaying(said(output)), /sign in/);
   }
   await assertFails(checkTirion, execSaying(said("anthropic: ok", 1)), /sign in/);
+});
+
+test("the auth line may mark ok with a plus, and nothing else passes", () => {
+  assert.equal(anthropicOk(said("anthropic              + ok (key ending zzzz)\n")), true);
+  for (const line of ["anthropic - missing", "anthropic x not ok", "anthropic not ok"]) {
+    assert.equal(anthropicOk(said(line)), false, line);
+  }
+  assert.equal(anthropicOk(said("anthropic + ok", 1)), false);
+});
+
+test("the inspector sandbox runs auth status confined and needs an ok key", async () => {
+  const calls = [];
+  const confine = (command, args, options) => {
+    calls.push({ command, args, options });
+    return { command: "wrapped", args: [command, ...args], confined: true };
+  };
+  assert.equal((await checkInspectorSandbox(fakes({ confine }))).ok, true);
+  assert.deepEqual([calls[0].command, calls[0].args], ["tirion", ["auth", "status"]]);
+  assert.equal(calls[0].options.network, true);
+  await assertFails(checkInspectorSandbox, execSaying(said("anthropic - missing")), /does not see the anthropic key/);
+  await assertFails(checkInspectorSandbox, fakes({ canConfine: () => false }), /own Terminal/);
+  const open = (command, args) => ({ command, args, confined: false });
+  await assertFails(checkInspectorSandbox, fakes({ confine: open }), /own Terminal/);
 });
 
 test("the sandbox passes only when three probes are refused and the copy is readable", async () => {
