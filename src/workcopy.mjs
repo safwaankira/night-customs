@@ -1,0 +1,164 @@
+import { cp, mkdir, rm } from "node:fs/promises";
+import { basename, join, resolve } from "node:path";
+import { confine, runProcess, scrubbedEnv, secretDirs } from "./process.mjs";
+
+const STEP_TIMEOUT_MS = 5 * 60 * 1000;
+const DIFF_CAP = 200 * 1024;
+// Room to drop node_modules sections before the real cap is applied.
+const RAW_DIFF_CAP = 5 * 1024 * 1024;
+const OUTPUT_KEPT = 4000;
+const SHELL_CHARS = /[;&|<>`$()\\'"*?{}[\]\n\r]/;
+const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn"]);
+const UNOPENED = "could not open the parcel";
+
+/** Returns an argv array, or null when the command cannot be run without a shell. */
+function parseCommand(command) {
+  if (typeof command === "string") {
+    if (SHELL_CHARS.test(command)) return null;
+    const words = command.split(/\s+/).filter(Boolean);
+    return words.length > 0 ? words : null;
+  }
+  const valid = Array.isArray(command) && command.length > 0 && command.every((word) => typeof word === "string" && word !== "");
+  return valid ? [...command] : null;
+}
+
+function withoutScripts(argv) {
+  const manager = basename(argv[0]) === "corepack" ? argv[1] : basename(argv[0]);
+  if (!PACKAGE_MANAGERS.has(manager)) return argv;
+  const kept = argv.filter((word, index) => {
+    const override = word === "--no-ignore-scripts" || word.startsWith("--ignore-scripts=");
+    const value = argv[index - 1] === "--ignore-scripts" && (word === "false" || word === "true");
+    return !override && !value && word !== "--ignore-scripts";
+  });
+  return [...kept, "--ignore-scripts"];
+}
+
+function planSteps(parcel) {
+  const steps = [];
+  for (const name of ["install", "build", "test"]) {
+    const raw = parcel[`${name}Command`];
+    if (raw === undefined || raw === null) continue;
+    const argv = parseCommand(raw);
+    if (!argv) return null;
+    steps.push({ name, argv: name === "install" ? withoutScripts(argv) : argv });
+  }
+  return steps.some((step) => step.name === "test") ? steps : null;
+}
+
+function gitEnv(home) {
+  return scrubbedEnv(home, { GIT_TERMINAL_PROMPT: "0", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null" });
+}
+
+async function copyFixture(fixture, { baseDir, headDir }) {
+  const filter = (source) => ![".git", "node_modules"].includes(basename(source));
+  const options = { recursive: true, filter, verbatimSymlinks: true };
+  await cp(resolve(fixture.base), baseDir, options);
+  await cp(resolve(fixture.base), headDir, options);
+  if (fixture.overlay) await cp(resolve(fixture.overlay), headDir, { ...options, force: true });
+}
+
+async function checkout({ url, sha, dir, home }, run) {
+  await mkdir(dir, { recursive: true });
+  const commands = [
+    ["init", "--quiet"],
+    ["-c", "credential.helper=", "fetch", "--quiet", "--depth", "1", "--no-tags", url, sha],
+    ["-c", "advice.detachedHead=false", "checkout", "--quiet", "FETCH_HEAD"],
+  ];
+  for (const args of commands) {
+    const result = await run("git", args, { cwd: dir, env: gitEnv(home), timeoutMs: STEP_TIMEOUT_MS });
+    if (result.code !== 0) throw new Error(`git failed: ${result.stderr.trim()}`);
+  }
+  await rm(join(dir, ".git"), { recursive: true, force: true });
+}
+
+async function fetchReal(parcel, { baseDir, headDir, home }, run) {
+  const { repo, baseSha, headSha } = parcel;
+  const [owner, name, ...rest] = String(repo).split("/");
+  const safe = (part) => /^[\w.-]+$/.test(part ?? "") && !/^\.+$/.test(part);
+  if (rest.length > 0 || !safe(owner) || !safe(name)) throw new Error("repo is not owner/name");
+  if (![baseSha, headSha].every((sha) => /^[0-9a-f]{40}$/i.test(sha ?? ""))) throw new Error("sha is not 40 hex characters");
+  const url = `https://github.com/${owner}/${name}.git`;
+  await checkout({ url, sha: baseSha, dir: baseDir, home }, run);
+  await checkout({ url, sha: headSha, dir: headDir, home }, run);
+}
+
+/** Taken before install so dependencies and build output never show up as the PR's changes. */
+async function diffCopies(workDir, home, run) {
+  const args = ["diff", "--no-index", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames", "--", "base", "head"];
+  const result = await run("git", args, { cwd: workDir, env: gitEnv(home), timeoutMs: STEP_TIMEOUT_MS, maxOutput: RAW_DIFF_CAP + 1 });
+  if (result.code !== 0 && result.code !== 1) throw new Error(`git diff failed: ${result.stderr.trim()}`);
+  const diff = result.stdout
+    .split(/^(?=diff --git )/m)
+    .filter((section) => !section.split("\n", 1)[0].includes("/node_modules/"))
+    .join("");
+  const capped = Buffer.byteLength(result.stdout) > RAW_DIFF_CAP || Buffer.byteLength(diff) > DIFF_CAP;
+  return { diff: capped ? Buffer.from(diff).subarray(0, DIFF_CAP).toString("utf8") : diff, capped };
+}
+
+async function runStep(step, dir, home, run) {
+  const [command, ...args] = step.argv;
+  const wrapped = confine(command, args, { readWrite: [dir, home], denyRead: secretDirs(), network: step.name === "install" });
+  const env = scrubbedEnv(home, { YARN_ENABLE_SCRIPTS: "false" });
+  const result = await run(wrapped.command, wrapped.args, { cwd: dir, env, timeoutMs: STEP_TIMEOUT_MS });
+  return { ...result, confined: wrapped.confined };
+}
+
+async function runSuite(steps, dir, home, run) {
+  let durationMs = 0;
+  let confined = true;
+  let last;
+  for (const step of steps) {
+    const result = await runStep(step, dir, home, run);
+    durationMs += result.durationMs ?? 0;
+    confined &&= result.confined;
+    last = { ...result, step: step.name };
+    if (result.code !== 0 || result.timedOut) break;
+  }
+  return {
+    ok: last.code === 0 && !last.timedOut,
+    step: last.step,
+    code: last.code,
+    timedOut: last.timedOut,
+    stdout: last.stdout.slice(-OUTPUT_KEPT),
+    stderr: last.stderr.slice(-OUTPUT_KEPT),
+    durationMs,
+    confined,
+  };
+}
+
+async function prepare(parcel, paths, run) {
+  // A half-made copy from a killed run must never be reused.
+  for (const dir of Object.values(paths)) await rm(dir, { recursive: true, force: true });
+  await mkdir(paths.home, { recursive: true });
+  if (parcel.fixture) await copyFixture(parcel.fixture, paths);
+  else await fetchReal(parcel, paths, run);
+}
+
+async function inspectCopies(parcel, workDir, run, outcome) {
+  const paths = { baseDir: join(workDir, "base"), headDir: join(workDir, "head"), home: join(workDir, "home") };
+  Object.assign(outcome, { baseDir: paths.baseDir, headDir: paths.headDir });
+  const steps = planSteps(parcel);
+  if (!steps) return UNOPENED;
+  await prepare(parcel, paths, run);
+  const { diff, capped } = await diffCopies(workDir, paths.home, run);
+  outcome.diff = diff;
+  if (capped) return "parcel too big to inspect";
+  outcome.base = await runSuite(steps, paths.baseDir, paths.home, run);
+  outcome.confined = outcome.base.confined;
+  if (!outcome.base.ok) return UNOPENED;
+  outcome.head = await runSuite(steps, paths.headDir, paths.home, run);
+  outcome.confined &&= outcome.head.confined;
+  return null;
+}
+
+export async function unpackParcel(parcel, workDir, { run = runProcess } = {}) {
+  const outcome = { ok: false, reason: null, baseDir: null, headDir: null, diff: "", base: null, head: null, confined: false };
+  try {
+    outcome.reason = await inspectCopies(parcel, resolve(workDir), run, outcome);
+    outcome.ok = outcome.reason === null;
+  } catch (error) {
+    outcome.reason = UNOPENED;
+    outcome.error = error.message;
+  }
+  return outcome;
+}

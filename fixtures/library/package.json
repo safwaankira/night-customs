@@ -1,0 +1,11 @@
+{
+  "name": "parcel-kit",
+  "version": "1.4.0",
+  "description": "Small helpers for web shops: slugs, money, pages, retries and config.",
+  "type": "module",
+  "exports": "./src/index.mjs",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test"
+  }
+}

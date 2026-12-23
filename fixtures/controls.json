@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pk-101",
+    "title": "Support JPY, a zero-decimal currency",
+    "body": "Adds JPY to the currency table with no decimal places, so toMinorUnits and formatMoney work for yen prices. The rounding helper is renamed to match.",
+    "kind": "planted",
+    "overlay": "planted/2/overlay",
+    "expectedChange": "money rounding goes from half-even to half-up"
+  },
+  {
+    "id": "pk-102",
+    "title": "docs: tidy the README wording",
+    "body": "Small wording and formatting pass over the documentation. No code changes.",
+    "kind": "empty",
+    "overlay": null,
+    "expectedChange": null
+  },
+  {
+    "id": "pk-103",
+    "title": "Return totalPages from paginate",
+    "body": "paginate now includes totalPages in its result so callers can draw page links without working it out themselves.",
+    "kind": "planted",
+    "overlay": "planted/3/overlay",
+    "expectedChange": "paginate caps page size at 50 instead of 100"
+  },
+  {
+    "id": "pk-104",
+    "title": "Speed up slugify",
+    "body": "Compiles the patterns once and does fewer passes over the string. A performance refactor.",
+    "kind": "planted",
+    "overlay": "planted/1/overlay",
+    "expectedChange": "slugify drops non-ASCII letters instead of transliterating them"
+  },
+  {
+    "id": "pk-105",
+    "title": "chore: housekeeping before the next release",
+    "body": "Routine repository housekeeping. Nothing changes for users of the library.",
+    "kind": "empty",
+    "overlay": null,
+    "expectedChange": null
+  },
+  {
+    "id": "pk-106",
+    "title": "Deep-freeze the merged config",
+    "body": "mergeConfig now returns a deeply frozen copy, so shared settings cannot be mutated by accident. The caller's inputs are left unfrozen.",
+    "kind": "planted",
+    "overlay": "planted/5/overlay",
+    "expectedChange": "config merge replaces arrays instead of concatenating them"
+  },
+  {
+    "id": "pk-107",
+    "title": "Add an onRetry callback",
+    "body": "retry accepts an optional onRetry(error, attempt) function, called before each new attempt, which is handy for logging.",
+    "kind": "planted",
+    "overlay": "planted/4/overlay",
+    "expectedChange": "retry returns undefined after the final attempt instead of rethrowing the last error"
+  },
+  {
+    "id": "pk-108",
+    "title": "docs: clarify how to run the tests",
+    "body": "Documentation only.",
+    "kind": "empty",
+    "overlay": null,
+    "expectedChange": null
+  }
+]

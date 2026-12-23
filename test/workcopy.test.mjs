@@ -1,0 +1,132 @@
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, test } from "node:test";
+import { runProcess } from "../src/process.mjs";
+import { unpackParcel } from "../src/workcopy.mjs";
+
+const passing = "import { test } from 'node:test';\nimport assert from 'node:assert';\nimport { v } from './v.mjs';\ntest('v', () => assert.ok(v > 0));\n";
+let root;
+let fixture;
+
+async function tree(name, files) {
+  const dir = join(root, name);
+  for (const [path, text] of Object.entries(files)) {
+    await mkdir(join(dir, path, ".."), { recursive: true });
+    await writeFile(join(dir, path), text);
+  }
+  return dir;
+}
+
+before(async () => {
+  root = await mkdtemp(join(tmpdir(), "nc-workcopy-"));
+  const base = await tree("base-src", { "v.mjs": "export const v = 1;\n", "v.test.mjs": passing });
+  const overlay = await tree("overlay-src", { "v.mjs": "export const v = 2;\n" });
+  fixture = { base, overlay };
+});
+after(() => rm(root, { recursive: true, force: true }));
+
+const parcel = (extra = {}) => ({ id: "p", fixture, testCommand: ["node", "--test"], ...extra });
+
+test("a fixture parcel is copied, diffed and tested, replacing a half-made copy", async () => {
+  const work = join(root, "w1");
+  await tree("w1", { "base/stale.txt": "old" });
+  const result = await unpackParcel(parcel(), work);
+  assert.equal(result.ok, true, JSON.stringify(result));
+  assert.equal(result.reason, null);
+  assert.ok(result.base.ok && result.head.ok);
+  assert.ok(!existsSync(join(work, "base", "stale.txt")));
+  assert.equal(await readFile(join(result.headDir, "v.mjs"), "utf8"), "export const v = 2;\n");
+  assert.match(result.diff, /a\/base\/v\.mjs b\/head\/v\.mjs/);
+  assert.ok(!result.diff.includes(root));
+});
+
+test("a failing head is recorded, not fatal; no overlay means an empty diff", async () => {
+  const overlay = await tree("bad-overlay", { "v.mjs": "export const v = 0;\n" });
+  const bad = await unpackParcel(parcel({ fixture: { base: fixture.base, overlay } }), join(root, "w2"));
+  assert.equal(bad.ok, true);
+  assert.equal(bad.head.ok, false);
+  assert.equal(bad.head.step, "test");
+  const same = await unpackParcel(parcel({ fixture: { base: fixture.base, overlay: null }, testCommand: "node --test" }), join(root, "w3"));
+  assert.equal(same.ok, true);
+  assert.equal(same.diff, "");
+});
+
+test("a base that does not pass is not opened", async () => {
+  const result = await unpackParcel(parcel({ buildCommand: ["node", "-e", "process.exit(1)"] }), join(root, "w4"));
+  assert.deepEqual([result.ok, result.reason, result.base.step, result.head], [false, "could not open the parcel", "build", null]);
+});
+
+test("missing, malformed or shell-like commands are refused", async () => {
+  for (const extra of [{ testCommand: undefined }, { testCommand: [] }, { testCommand: "node --test && rm -rf x" }, { installCommand: 7 }, { buildCommand: "  " }]) {
+    const result = await unpackParcel(parcel(extra), join(root, "w5"));
+    assert.deepEqual([result.ok, result.reason], [false, "could not open the parcel"], JSON.stringify(extra));
+  }
+});
+
+test("a missing fixture fails closed", async () => {
+  const result = await unpackParcel(parcel({ fixture: { base: join(root, "nope"), overlay: null } }), join(root, "w6"));
+  assert.equal(result.ok, false);
+  assert.match(result.error, /ENOENT/);
+});
+
+test("an oversized diff is refused, and node_modules is left out of it", async () => {
+  const big = await tree("big-overlay", { "big.txt": "line\n".repeat(50_000) });
+  const result = await unpackParcel(parcel({ fixture: { base: fixture.base, overlay: big } }), join(root, "w7"));
+  assert.deepEqual([result.ok, result.reason], [false, "parcel too big to inspect"]);
+  assert.ok(Buffer.byteLength(result.diff) <= 200 * 1024);
+});
+
+function fakeRun(calls, { fail } = {}) {
+  return async (command, args, options) => {
+    calls.push({ command, args, options });
+    const ok = { code: 0, signal: null, timedOut: false, stdout: "", stderr: "", durationMs: 1 };
+    if (args.includes(fail)) return { ...ok, code: 128, stderr: "boom" };
+    if (args[0] === "diff") return runProcess(command, args, options);
+    if (args.includes("checkout")) await writeFile(join(options.cwd, "node_file"), options.cwd.endsWith("base") ? "a\n" : "b\n");
+    if (args.includes("checkout")) await mkdir(join(options.cwd, "node_modules"), { recursive: true });
+    if (args.includes("checkout")) await writeFile(join(options.cwd, "node_modules", "m"), options.cwd);
+    return ok;
+  };
+}
+
+const real = { id: "r", repo: "octo/cat.js", baseSha: "a".repeat(40), headSha: "B".repeat(40), testCommand: ["npm", "test"] };
+
+test("a real parcel fetches exact shas and installs with scripts off", async () => {
+  const calls = [];
+  const installCommand = "npm ci --ignore-scripts=false";
+  const result = await unpackParcel({ ...real, installCommand }, join(root, "w8"), { run: fakeRun(calls) });
+  assert.equal(result.ok, true, result.error);
+  assert.ok(!existsSync(join(result.baseDir, ".git")));
+  assert.ok(result.diff.includes("node_file"));
+  assert.ok(!result.diff.includes("node_modules"));
+  const fetches = calls.filter((call) => call.args.includes("fetch"));
+  assert.deepEqual(fetches.map((call) => call.args.slice(-2)), [
+    ["https://github.com/octo/cat.js.git", real.baseSha],
+    ["https://github.com/octo/cat.js.git", real.headSha],
+  ]);
+  assert.equal(fetches[0].options.env.GIT_TERMINAL_PROMPT, "0");
+  assert.ok(fetches[0].args.includes("credential.helper="));
+  const install = calls.find((call) => call.args.includes("ci"));
+  assert.equal(install.args.at(-1), "--ignore-scripts");
+  assert.ok(!install.args.includes("--ignore-scripts=false"));
+  assert.equal(install.options.env.npm_config_ignore_scripts, "true");
+  assert.equal(install.options.timeoutMs, 300_000);
+});
+
+test("bad repo names, bad shas and git failures are not opened", async () => {
+  const bad = [{ repo: "a/b/c" }, { repo: "../x" }, { repo: "-o x/y" }, { baseSha: "main" }, { headSha: undefined }];
+  for (const extra of bad) {
+    const calls = [];
+    const result = await unpackParcel({ ...real, ...extra }, join(root, "w9"), { run: fakeRun(calls) });
+    assert.equal(result.ok, false, JSON.stringify(extra));
+    assert.equal(calls.length, 0);
+  }
+  for (const fail of ["fetch", "diff"]) {
+    const result = await unpackParcel(real, join(root, "w10"), { run: fakeRun([], { fail }) });
+    assert.deepEqual([result.ok, result.reason], [false, "could not open the parcel"]);
+    assert.match(result.error, /boom/);
+  }
+});
