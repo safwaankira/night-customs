@@ -22,12 +22,9 @@ step() {
   fi
 }
 
-# The time is taken when the shift starts, so two shifts never share an id.
 shift_one() {
   local parcel="$1"
-  local stamp
-  stamp="$(date -u +%Y-%m-%d-%H%M%S)" || return 1
-  node src/shift.mjs --only "$parcel" --cap 1 --shift-id "trial2-${stamp}-${parcel}"
+  node src/shift.mjs --only "$parcel" --cap 1
 }
 
 trial() {

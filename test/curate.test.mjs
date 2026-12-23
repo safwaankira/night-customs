@@ -79,13 +79,12 @@ test("malformed input is refused", () => {
 });
 
 test("main writes the output, prints counts and reports an unknown excluded id", async () => {
-  const input = join(root, "in.json");
+  const input = async () => JSON.stringify([entry("a"), entry("b")]);
   const output = join(root, "out", "manifest.json");
   const excludedFile = join(root, "excluded.json");
-  await writeFile(input, JSON.stringify([entry("a"), entry("b")]));
   await writeFile(excludedFile, JSON.stringify([{ id: "a", reason: "r" }, { id: "zz", reason: "r" }]));
   const lines = [];
-  assert.equal(await main([input, output], { excludedFile, log: (line) => lines.push(line) }), 0);
+  assert.equal(await main([], { input, manifestFile: output, excludedFile, log: (line) => lines.push(line) }), 0);
   assert.deepEqual(JSON.parse(await readFile(output, "utf8")).map(({ id }) => id), ["b"]);
   assert.deepEqual(lines, ["excluded id not in the input: zz", "2 entries read, 1 excluded, 1 written"]);
 });
@@ -94,18 +93,20 @@ test("main fails without writing on wrong usage or unreadable input", async () =
   const lines = [];
   const writes = [];
   const options = { log: (line) => lines.push(line), write: (...args) => writes.push(args) };
-  assert.equal(await main(["only-one"], options), 2);
-  assert.equal(await main([join(root, "nope.json"), join(root, "o.json")], options), 1);
+  assert.equal(await main(["list.json"], options), 2);
+  for (const bad of ["", "{", "{}", "[]"]) {
+    assert.equal(await main([], { ...options, input: async () => bad }), 1, bad);
+  }
   assert.match(lines.join("\n"), /usage.*\ncurate failed/);
   assert.equal(writes.length, 0);
 });
 
-test("run as an entry file it reads the repository's excluded list", async () => {
-  const input = join(root, "entry-in.json");
-  const output = join(root, "entry-out.json");
-  await writeFile(input, JSON.stringify([entry("valibot-1075"), entry("kept")]));
+test("run as an entry file it reads standard input and leaves the manifest alone when that is empty", async () => {
+  const manifest = new URL("../data/manifest.json", import.meta.url);
+  const before = await readFile(manifest, "utf8");
   const script = fileURLToPath(new URL("../src/curate.mjs", import.meta.url));
-  const result = await runProcess(process.execPath, [script, input, output], { timeoutMs: 30_000 });
-  assert.equal(result.code, 0, result.stderr);
-  assert.match(result.stdout, /2 entries read, 1 excluded, 1 written/);
+  const result = await runProcess(process.execPath, [script], { stdin: "", timeoutMs: 30_000 });
+  assert.equal(result.code, 1, result.stderr);
+  assert.match(result.stdout, /curate failed/);
+  assert.equal(await readFile(manifest, "utf8"), before);
 });

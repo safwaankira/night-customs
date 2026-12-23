@@ -1,18 +1,9 @@
-// Folders named on a command line are written to, so they must stay inside a known folder.
-import { lstatSync, realpathSync } from "node:fs";
-import { basename, dirname, join, resolve, sep } from "node:path";
+// Text from a command line never becomes part of a path: it is only compared with names already on disk.
+import { existsSync, readdirSync } from "node:fs";
 
-// lstat, not exists: a dangling link is something there, and realpath then throws on it.
-function followLinks(path) {
-  if (lstatSync(path, { throwIfNoEntry: false })) return realpathSync(path);
-  const parent = dirname(path);
-  return parent === path ? path : join(followLinks(parent), basename(path));
-}
-
-/** The real path of `path` (taken from `root`); throws unless it is strictly inside `root`. */
-export function insideFolder(root, path) {
-  const base = followLinks(resolve(root));
-  const target = followLinks(resolve(root, path));
-  if (!target.startsWith(base + sep)) throw new Error(`${path} is not inside ${root}`);
-  return target;
+/** The entry's own name of the real folder in `root` called `name`, or null. Links are not folders here. */
+export function pickFolder(root, name) {
+  if (!existsSync(root)) return null;
+  const entry = readdirSync(root, { withFileTypes: true }).find((item) => item.isDirectory() && item.name === name);
+  return entry?.name ?? null;
 }

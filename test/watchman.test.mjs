@@ -1,12 +1,19 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { test } from "node:test";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
 import { shiftArgs, watch } from "../src/watchman.mjs";
+
+const temp = mkdtempSync(join(tmpdir(), "nc-watch-"));
+after(() => rmSync(temp, { recursive: true, force: true }));
 
 function world(exits, { step = 1000 } = {}) {
   const state = { at: 0, spawns: [], sleeps: [], lines: [], kills: [] };
   const signals = new EventEmitter();
   const deps = {
+    runsDir: mkdtempSync(join(temp, "runs-")),
     signals,
     now: () => state.at,
     print: (line) => state.lines.push(line),
@@ -90,7 +97,18 @@ test("a signal during the backoff ends the wait", async () => {
 });
 
 test("a shift id is added only when none is given", () => {
-  assert.deepEqual(shiftArgs(["--shift-id", "a"]), ["--shift-id", "a"]);
-  assert.deepEqual(shiftArgs(["--shift-id=a"]), ["--shift-id=a"]);
-  assert.deepEqual(shiftArgs([], () => 0), ["--shift-id", "1970-01-01-0000"]);
+  const runsDir = mkdtempSync(join(temp, "ids-"));
+  assert.deepEqual(shiftArgs(["--shift-id", "a"], runsDir).args, ["--shift-id", "a"]);
+  assert.deepEqual(shiftArgs(["--shift-id=a"], runsDir).args, ["--shift-id=a"]);
+  assert.deepEqual(shiftArgs([], runsDir, () => 0).args, ["--shift-id", "1970-01-01-000000"]);
+});
+
+test("restarts reuse one run folder, and a refused first start leaves none", async () => {
+  const restarted = world([[1, null], [0, null]]);
+  await watch([], restarted.deps);
+  assert.equal(readdirSync(restarted.deps.runsDir).length, 1);
+  assert.deepEqual(restarted.state.spawns[1], restarted.state.spawns[0]);
+  const refused = world([[2, null]]);
+  await watch([], refused.deps);
+  assert.deepEqual(readdirSync(refused.deps.runsDir), []);
 });

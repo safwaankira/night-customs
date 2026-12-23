@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
-  appendFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -290,16 +289,23 @@ test("main picks the newest run and fails loudly without one", (t) => {
   assert.equal(main([], io), 0);
   assert.match(lines.at(-1), /a-new/);
   mkdirSync(join(runsDir, "no-log"));
-  assert.equal(main([join(runsDir, "no-log")], io), 1);
+  assert.equal(main([], io), 0);
+  assert.match(lines.at(-1), /a-new/);
+  assert.equal(main(["no-log"], io), 1);
   assert.match(lines.at(-1), /no event log/);
+  assert.equal(main(["b-old"], io), 0);
+  assert.match(lines.at(-1), /b-old/);
+  for (const id of ["nope", "../b-old", join(runsDir, "b-old")]) {
+    assert.equal(main([id], io), 1, id);
+    assert.match(lines.at(-1), /no such run folder/);
+  }
 });
 
-test("the entry file renders the given folder", (t) => {
+test("the entry file refuses a path", (t) => {
   const dir = tempDir(t);
   writeLog(dir, [started(), finished]);
-  appendFileSync(join(dir, "shift.log"), "ignored\n");
   const script = fileURLToPath(new URL("../src/report.mjs", import.meta.url));
   const run = spawnSync(process.execPath, [script, dir], { encoding: "utf8" });
-  assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /report\.html/);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /no such run folder/);
 });

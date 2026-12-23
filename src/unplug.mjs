@@ -10,7 +10,7 @@ import { loadControls } from "./controls.mjs";
 import { openEventLog, readEvents, verifyEventLog } from "./eventlog.mjs";
 import { createRecordedOfficers, isSecondReading } from "./officers.mjs";
 import { loadFact, runParcel } from "./parcel-workflow.mjs";
-import { insideFolder } from "./paths.mjs";
+import { pickFolder } from "./paths.mjs";
 import { createRecordedProvider } from "./provider.mjs";
 import { weighExhibit } from "./scales.mjs";
 import { appendJsonLine, createJournal, readJsonLines } from "./store.mjs";
@@ -163,22 +163,25 @@ async function demo(dir, at, { spawn, print }) {
 
 export async function main(argv, { spawn = spawnChild, print = console.log } = {}) {
   const { values } = parseArgs({ args: argv, options: { at: { type: "string", default: "xray" }, child: { type: "string" } } });
+  // What is used afterwards is our own entry, not the text given.
+  const at = [...PLUGS, "none"].find((plug) => plug === values.at);
   if (values.child !== undefined) {
-    if (!DEMO_NAME.test(values.child)) {
-      print("--child must be the name of a demo folder");
+    const name = DEMO_NAME.test(values.child) ? pickFolder(WORK, values.child) : null;
+    if (name === null || at === undefined) {
+      print("--child must be the name of a demo folder, --at a known step");
       return 1;
     }
-    await child(insideFolder(WORK, values.child), values.at);
+    await child(join(WORK, name), at);
     return 0;
   }
-  if (!PLUGS.includes(values.at)) {
+  if (at === undefined || at === "none") {
     print(`--at must be one of ${PLUGS.join(", ")}`);
     return 1;
   }
   mkdirSync(WORK, { recursive: true });
   const dir = mkdtempSync(join(WORK, "unplug-"));
   try {
-    return await demo(dir, values.at, { spawn, print });
+    return await demo(dir, at, { spawn, print });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

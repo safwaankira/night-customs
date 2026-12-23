@@ -1,9 +1,12 @@
 // Starts the shift and starts it again if it dies. It only ever signals the child it started.
 import { spawn as spawnChild } from "node:child_process";
+import { rmdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
-import { defaultShiftId } from "./shift.mjs";
+import { newRunFolder } from "./shift.mjs";
 
+const RUNS = fileURLToPath(new URL("../runs", import.meta.url));
 const SHIFT = fileURLToPath(new URL("shift.mjs", import.meta.url));
 const BACKOFF_MS = [5000, 15_000, 60_000];
 const MAX_RESTARTS = 20;
@@ -11,9 +14,21 @@ const BURST = 5;
 const BURST_WINDOW_MS = 5 * 60_000;
 const SIGNALS = ["SIGINT", "SIGTERM"];
 
-export function shiftArgs(argv, now = Date.now) {
+/** `made` is the id of the run folder made here, or null when the caller named one. */
+export function shiftArgs(argv, runsDir = RUNS, now = Date.now) {
   const named = argv.some((arg) => arg === "--shift-id" || arg.startsWith("--shift-id="));
-  return named ? [...argv] : [...argv, "--shift-id", defaultShiftId(new Date(now()))];
+  if (named) return { args: [...argv], made: null };
+  const made = newRunFolder(runsDir, now);
+  return { args: [...argv, "--shift-id", made], made };
+}
+
+// rmdir only takes an empty folder, so a shift that wrote anything is kept.
+function dropEmpty(dir) {
+  try {
+    rmdirSync(dir);
+  } catch (error) {
+    if (error.code !== "ENOTEMPTY") throw error;
+  }
 }
 
 const exitOf = (child) => new Promise((resolve) => {
@@ -35,11 +50,12 @@ async function pause(sleep, ms, signal) {
   }
 }
 
-async function guard({ start, sleep, now, print, stop }) {
+async function guard({ start, sleep, now, print, stop, refused }) {
   const restarts = [];
   while (!stop.signal.aborted) {
     const { code, signal, error } = await start();
     // 2 means set up wrongly, which another go cannot mend.
+    if (code === 2 && restarts.length === 0) refused();
     if (code === 0 || code === 2) return code;
     if (stop.signal.aborted) break;
     const reason = giveUpReason(restarts, now());
@@ -58,9 +74,13 @@ async function guard({ start, sleep, now, print, stop }) {
 }
 
 export async function watch(argv, {
-  spawn = spawnChild, sleep = delay, now = Date.now, print = console.log, signals = process,
+  spawn = spawnChild, sleep = delay, now = Date.now, print = console.log, signals = process, runsDir = RUNS,
 } = {}) {
-  const args = [SHIFT, ...shiftArgs(argv, now)];
+  const { args: flags, made } = shiftArgs(argv, runsDir, now);
+  const args = [SHIFT, ...flags];
+  const refused = () => {
+    if (made) dropEmpty(join(runsDir, made));
+  };
   const stop = new AbortController();
   let child;
   const forward = (signal) => {
@@ -73,7 +93,7 @@ export async function watch(argv, {
   };
   for (const signal of SIGNALS) signals.on(signal, forward);
   try {
-    return await guard({ start, sleep, now, print, stop });
+    return await guard({ start, sleep, now, print, stop, refused });
   } finally {
     for (const signal of SIGNALS) signals.off(signal, forward);
   }

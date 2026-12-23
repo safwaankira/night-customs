@@ -2,9 +2,11 @@
 
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { writeFileAtomic } from "./store.mjs";
 
+const MANIFEST_FILE = fileURLToPath(new URL("../data/manifest.json", import.meta.url));
 const EXCLUDED_FILE = fileURLToPath(new URL("../data/excluded.json", import.meta.url));
 const SPECS_FILE = fileURLToPath(new URL("../data/local-server-specs.json", import.meta.url));
 
@@ -82,16 +84,18 @@ const readJson = async (file, read) => JSON.parse(await read(file, "utf8"));
 export async function main(argv, options) {
   const { read = readFile, write = writeFileAtomic, log = console.log } = options ?? {};
   const { excludedFile = EXCLUDED_FILE, specsFile = SPECS_FILE } = options ?? {};
-  const [input, output] = argv;
-  if (argv.length !== 2) {
-    log("usage: node src/curate.mjs <input.json> <output.json>");
+  const { manifestFile = MANIFEST_FILE, input = () => text(process.stdin) } = options ?? {};
+  if (argv.length > 0) {
+    log("usage: npm run curate < list.json");
     return 2;
   }
   try {
-    const entries = await readJson(input, read);
+    const entries = JSON.parse(await input());
+    // An empty list would wipe the manifest.
+    if (entries?.length === 0) throw new TypeError("the input list is empty");
     const excluded = await readJson(excludedFile, read);
     const kept = curate(entries, excluded, await readJson(specsFile, read));
-    write(output, `${JSON.stringify(kept, null, 2)}\n`);
+    write(manifestFile, `${JSON.stringify(kept, null, 2)}\n`);
     const present = new Set(entries.map((entry) => entry.id));
     for (const { id } of excluded.filter((item) => !present.has(item.id))) log(`excluded id not in the input: ${id}`);
     log(`${entries.length} entries read, ${entries.length - kept.length} excluded, ${kept.length} written`);

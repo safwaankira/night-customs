@@ -9,7 +9,6 @@ import { openEventLog, readEvents } from "./eventlog.mjs";
 import { guardDisk, pruneCache, sweepLeftovers, sweepRun } from "./housekeeping.mjs";
 import { loadManifest } from "./manifest.mjs";
 import { firstLine, runParcel, saveFact, verdictFor } from "./parcel-workflow.mjs";
-import { insideFolder } from "./paths.mjs";
 import { createShiftLog, startHeartbeat } from "./shiftlog.mjs";
 import { OUTCOMES } from "./stamp.mjs";
 import { createJournal, readJsonLines } from "./store.mjs";
@@ -66,7 +65,7 @@ function describeEvent(type, data) {
 }
 
 function openShift({ options, now, print }) {
-  const shiftDir = insideFolder(options.runsDir, options.shiftId);
+  const shiftDir = join(options.runsDir, options.shiftId);
   mkdirSync(shiftDir, { recursive: true });
   const clock = () => new Date(now());
   const file = join(shiftDir, "events.jsonl");

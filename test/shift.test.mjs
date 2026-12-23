@@ -8,7 +8,7 @@ import { BudgetExceededError, createBudget } from "../src/budget.mjs";
 import { readEvents, verifyEventLog } from "../src/eventlog.mjs";
 import { createRecordedProvider } from "../src/provider.mjs";
 import { runShift } from "../src/shift-loop.mjs";
-import { buildPublisher, defaultShiftId, main, parseFlags, userExec } from "../src/shift.mjs";
+import { buildPublisher, defaultShiftId, main, newRunFolder, parseFlags, userExec } from "../src/shift.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const temp = realpathSync(mkdtempSync(join(tmpdir(), "nc-shift-")));
@@ -510,47 +510,51 @@ test("two shifts share one publish journal and one push an hour", async () => {
 });
 
 test("flags have the stated defaults and reject nonsense", () => {
-  const options = parseFlags([], () => Date.parse("2026-03-04T05:06:07Z"));
+  const options = parseFlags([]);
   assert.deepEqual(
-    [options.hours, options.cap, options.shiftId, options.publish, options.projectKey],
-    [6.25, 18, "2026-03-04-0506", false, "safwaankira_night-customs"],
+    [options.hours, options.cap, options.resume, options.publish, options.projectKey],
+    [6.25, 18, undefined, false, "safwaankira_night-customs"],
   );
   assert.equal(options.manifest, join(ROOT, "data", "manifest.json"));
   assert.equal(options.runsDir, join(ROOT, "runs"));
-  assert.equal(defaultShiftId(new Date(0)), "1970-01-01-0000");
-  for (const argv of [["--hours", "x"], ["--cap", "-1"], ["--cap", ""], ["--shift-id", ".."], ["--nope"]]) {
+  assert.equal(defaultShiftId(new Date(0)), "1970-01-01-000000");
+  for (const argv of [["--hours", "x"], ["--cap", "-1"], ["--cap", ""], ["--runs-dir", "x"], ["--manifest", "x"], ["--nope"]]) {
     assert.throws(() => parseFlags(argv), undefined, argv.join(" "));
   }
 });
 
-test("the runs folder and the shift folder must stay inside their parents", async () => {
+test("an unknown, traversal-looking or linked shift id creates nothing", async () => {
   const rootDir = join(temp, "guard-root");
   const elsewhere = join(temp, "elsewhere");
-  mkdirSync(join(rootDir, "runs"), { recursive: true });
   mkdirSync(elsewhere);
-  symlinkSync(elsewhere, join(rootDir, "linked"));
-  symlinkSync(elsewhere, join(rootDir, "runs", "night"));
-  assert.equal(parseFlags([], Date.now, rootDir).runsDir, join(rootDir, "runs"));
-  for (const dir of [".", "..", elsewhere, "linked", "linked/deeper"]) {
-    assert.throws(() => parseFlags(["--runs-dir", dir], Date.now, rootDir), /is not inside/, dir);
-  }
-  assert.throws(() => parseFlags(["--runs-dir", elsewhere]), /is not inside/);
-  const messages = [];
   const shift = async () => assert.fail("must not start");
-  assert.equal(await main(["--shift-id", "night"], { shift, rootDir, fail: (text) => messages.push(text) }), 1);
-  assert.match(messages[0], /night is not inside/);
-  const options = { shiftId: "night", runsDir: join(rootDir, "runs") };
-  await assert.rejects(runShift({ options }), /is not inside/);
+  const messages = [];
+  const io = { shift, rootDir, fail: (text) => messages.push(text) };
+  assert.equal(await main(["--shift-id", "night"], io), 2);
+  assert.equal(existsSync(rootDir), false);
+  mkdirSync(join(rootDir, "runs"), { recursive: true });
+  symlinkSync(elsewhere, join(rootDir, "runs", "night"));
+  for (const id of ["night", "../x", "a/b", elsewhere, "..", ""]) {
+    assert.equal(await main([`--shift-id=${id}`], io), 2, id);
+  }
+  assert.match(messages.at(-1), /no such run folder in runs/);
+  assert.equal(existsSync(join(rootDir, "x")), false);
+});
+
+test("two new shifts in the same second get different folders", () => {
+  const runsDir = join(temp, "same-second");
+  const now = () => 0;
+  assert.deepEqual([newRunFolder(runsDir, now), newRunFolder(runsDir, now)], ["1970-01-01-000000", "1970-01-01-000001"]);
 });
 
 test("main builds live officers and turns a failure into exit code 1", async () => {
-  const runsDir = join(temp, "main-runs");
+  mkdirSync(join(temp, "runs", "2026-01-02"), { recursive: true });
   const seen = [];
   const shift = async (input) => {
     seen.push(input);
     return { reason: seen.length === 1 ? "queue done" : "error" };
   };
-  const argv = ["--runs-dir", runsDir, "--shift-id", "2026-01-02", "--publish"];
+  const argv = ["--shift-id", "2026-01-02", "--publish"];
   const exec = async () => ({ code: 0, stdout: '{"viewerPermission":"ADMIN"}', stderr: "" });
   const rootDir = temp;
   assert.equal(await main(argv, { shift, exec, rootDir }), 0);
@@ -559,7 +563,7 @@ test("main builds live officers and turns a failure into exit code 1", async () 
   assert.equal(seen[1].officers.publisher, undefined);
   assert.equal(typeof seen[0].memory.notesFor, "function");
   const messages = [];
-  for (const bad of [["--nope"], ["--hours", "x"], ["--shift-id", ".."]]) {
+  for (const bad of [["--nope"], ["--hours", "x"], ["--runs-dir", "x"]]) {
     assert.equal(await main(bad, { shift, fail: (text) => messages.push(text) }), 2, bad.join(" "));
   }
   assert.match(messages[0], /shift failed/);
@@ -573,8 +577,8 @@ test("main builds live officers and turns a failure into exit code 1", async () 
 });
 
 test("--publish starts the shift only when gh says the account can push", async () => {
-  const runsDir = join(temp, "preflight-runs");
-  const argv = ["--runs-dir", runsDir, "--shift-id", "2026-01-02", "--publish"];
+  const rootDir = join(temp, "preflight-root");
+  const argv = ["--publish"];
   const answer = (stdout, code = 0) => async () => ({ code, stdout, stderr: "" });
   const permission = (value) => answer(JSON.stringify({ viewerPermission: value }));
   let started = 0;
@@ -592,12 +596,12 @@ test("--publish starts the shift only when gh says the account can push", async 
   ];
   for (const exec of refused) {
     const messages = [];
-    assert.equal(await main(argv, { shift, exec, rootDir: temp, fail: (text) => messages.push(text) }), 2);
+    assert.equal(await main(argv, { shift, exec, rootDir, fail: (text) => messages.push(text) }), 2);
     assert.equal(messages.length, 1);
     assert.match(messages[0], /active gh account cannot push.*`gh auth switch -u safwaankira`/);
   }
   assert.equal(started, 0);
-  assert.equal(existsSync(runsDir), false, "nothing is set up for a shift that does not start");
+  assert.equal(existsSync(rootDir), false, "nothing is set up for a shift that does not start");
 
   const calls = [];
   for (const value of ["WRITE", "MAINTAIN", "ADMIN"]) {
@@ -605,13 +609,13 @@ test("--publish starts the shift only when gh says the account can push", async 
       calls.push(args);
       return permission(value)();
     };
-    assert.equal(await main(argv, { shift, exec, rootDir: temp }), 0, value);
+    assert.equal(await main(argv, { shift, exec, rootDir }), 0, value);
   }
   assert.equal(started, 3);
   assert.deepEqual(calls[0], ["gh", ["repo", "view", "safwaankira/night-customs", "--json", "viewerPermission"], { cwd: ROOT }]);
 
   calls.length = 0;
-  await main(argv.slice(0, -1), { shift, rootDir: temp, exec: async (...args) => calls.push(args) });
+  await main(argv.slice(0, -1), { shift, rootDir, exec: async (...args) => calls.push(args) });
   assert.deepEqual([started, calls], [4, []], "without --publish there is no gh call");
 });
 

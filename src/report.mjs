@@ -2,6 +2,7 @@ import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readEvents, verifyEventLog } from "./eventlog.mjs";
+import { pickFolder } from "./paths.mjs";
 import { renderHtml } from "./report-html.mjs";
 import { renderMarkdown } from "./report-md.mjs";
 import { buildReportModel } from "./report-model.mjs";
@@ -32,8 +33,7 @@ export function renderShift(shiftDir) {
 
 // Age comes from the event log, because writing a report touches the folder itself.
 function age(dir) {
-  const file = join(dir, "events.jsonl");
-  return statSync(existsSync(file) ? file : dir).mtimeMs;
+  return statSync(join(dir, "events.jsonl")).mtimeMs;
 }
 
 export function newestShiftDir(runsDir = RUNS) {
@@ -41,14 +41,21 @@ export function newestShiftDir(runsDir = RUNS) {
     ? readdirSync(runsDir, { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => join(runsDir, entry.name))
+        .filter((dir) => existsSync(join(dir, "events.jsonl")))
     : [];
   if (dirs.length === 0) throw new Error(`no shift folders in ${runsDir}`);
   return dirs.map((dir) => ({ dir, at: age(dir) })).sort((a, b) => b.at - a.at)[0].dir;
 }
 
+function namedShiftDir(runsDir, wanted) {
+  const name = pickFolder(runsDir, wanted);
+  if (name === null) throw new Error("no such run folder in runs/");
+  return join(runsDir, name);
+}
+
 export function main(args, { runsDir = RUNS, print = console.log, fail = console.error } = {}) {
   try {
-    const paths = renderShift(args[0] ?? newestShiftDir(runsDir));
+    const paths = renderShift(args[0] === undefined ? newestShiftDir(runsDir) : namedShiftDir(runsDir, args[0]));
     print(`${paths.html}\n${paths.md}`);
     return 0;
   } catch (error) {

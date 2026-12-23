@@ -1,13 +1,13 @@
 // Entry point of a shift: flags in, live officers built, the loop run.
 import { existsSync, mkdirSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createBudget } from "./budget.mjs";
 import { readEvents } from "./eventlog.mjs";
 import { createLiveOfficers } from "./officers.mjs";
 import { openParcelMemory } from "./parcel-memory.mjs";
-import { insideFolder } from "./paths.mjs";
+import { pickFolder } from "./paths.mjs";
 import { canConfine, runProcess } from "./process.mjs";
 import { createPublisher } from "./publish.mjs";
 import { runShift } from "./shift-loop.mjs";
@@ -22,6 +22,7 @@ const CAN_PUSH = new Set(["WRITE", "MAINTAIN", "ADMIN"]);
 const NO_PUSH = `The active gh account cannot push to ${REPO_SLUG}; run \`gh auth switch -u safwaankira\` to fix it.`;
 // The watchman does not restart on this code: trying again cannot mend a wrong set-up.
 const SET_UP_WRONGLY = 2;
+const NO_SUCH_RUN = "no such run folder in runs/; leave --shift-id out to start a new shift";
 
 const FLAGS = {
   hours: { type: "string", default: "6.25" },
@@ -30,11 +31,23 @@ const FLAGS = {
   only: { type: "string" },
   publish: { type: "boolean", default: false },
   "project-key": { type: "string", default: "safwaankira_night-customs" },
-  "runs-dir": { type: "string", default: "runs" },
-  manifest: { type: "string", default: "data/manifest.json" },
 };
 
-export const defaultShiftId = (date) => date.toISOString().slice(0, 16).replace("T", "-").replace(":", "");
+export const defaultShiftId = (date) => date.toISOString().slice(0, 19).replace("T", "-").replaceAll(":", "");
+
+/** Makes a folder no other shift has and returns its id; a taken second moves on to the next one. */
+export function newRunFolder(runsDir, now = Date.now) {
+  mkdirSync(runsDir, { recursive: true });
+  for (let at = now(); ; at += 1000) {
+    const id = defaultShiftId(new Date(at));
+    try {
+      mkdirSync(join(runsDir, id));
+      return id;
+    } catch (error) {
+      if (error.code !== "EEXIST") throw error;
+    }
+  }
+}
 
 function number(name, text, atLeast) {
   const value = Number(text);
@@ -42,19 +55,18 @@ function number(name, text, atLeast) {
   return value;
 }
 
-export function parseFlags(argv, now = Date.now, rootDir = ROOT) {
+/** `resume` is the text given to --shift-id: only ever compared, never used in a path. */
+export function parseFlags(argv, rootDir = ROOT) {
   const { values } = parseArgs({ args: argv, options: FLAGS });
-  const shiftId = values["shift-id"] ?? defaultShiftId(new Date(now()));
-  if (!/^\w[\w.-]*$/.test(shiftId)) throw new TypeError(`--shift-id is not a plain name: ${shiftId}`);
   return {
     hours: number("hours", values.hours, 0),
     cap: number("cap", values.cap, 0),
-    shiftId,
+    resume: values["shift-id"],
     only: values.only,
     publish: values.publish,
     projectKey: values["project-key"],
-    runsDir: insideFolder(rootDir, values["runs-dir"]),
-    manifest: resolve(rootDir, values.manifest),
+    runsDir: join(rootDir, "runs"),
+    manifest: join(rootDir, "data", "manifest.json"),
   };
 }
 
@@ -102,20 +114,26 @@ async function canPush(exec) {
 export async function main(argv, {
   shift = runShift, now = Date.now, print = console.log, fail = console.error, exec = userExec(), rootDir = ROOT,
 } = {}) {
-  let options;
+  let flags;
   try {
-    options = parseFlags(argv, now, rootDir);
+    flags = parseFlags(argv, rootDir);
   } catch (error) {
     fail(`shift failed: ${error.message}`);
     return SET_UP_WRONGLY;
   }
   try {
-    if (options.publish && !await canPush(exec)) {
+    if (flags.publish && !await canPush(exec)) {
       fail(NO_PUSH);
       return SET_UP_WRONGLY;
     }
-    const shiftDir = insideFolder(options.runsDir, options.shiftId);
-    mkdirSync(shiftDir, { recursive: true });
+    const { resume, ...settings } = flags;
+    const shiftId = resume === undefined ? newRunFolder(settings.runsDir, now) : pickFolder(settings.runsDir, resume);
+    if (shiftId === null) {
+      fail(NO_SUCH_RUN);
+      return SET_UP_WRONGLY;
+    }
+    const options = { ...settings, shiftId };
+    const shiftDir = join(options.runsDir, shiftId);
     const budget = createBudget({ file: join(shiftDir, "spend.jsonl"), capUsd: options.cap });
     const sandbox = sandboxMode({ canConfine });
     const officers = createLiveOfficers({
