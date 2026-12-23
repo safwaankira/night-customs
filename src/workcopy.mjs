@@ -34,6 +34,8 @@ function withoutScripts(argv) {
     const value = argv[index - 1] === "--ignore-scripts" && (word === "false" || word === "true");
     return !override && !value && word !== "--ignore-scripts";
   });
+  // Yarn 2+ rejects --ignore-scripts as a syntax error; its scripts are already off through YARN_ENABLE_SCRIPTS.
+  if (manager === "yarn") return kept;
   return [...kept, "--ignore-scripts"];
 }
 

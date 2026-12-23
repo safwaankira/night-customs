@@ -116,6 +116,18 @@ test("a real parcel fetches exact shas and installs with scripts off", async () 
   assert.equal(install.options.timeoutMs, 300_000);
 });
 
+test("a yarn install gets no appended --ignore-scripts, which Yarn 2+ refuses, and keeps scripts off by env", async () => {
+  const calls = [];
+  const installCommand = "yarn install --immutable --mode=skip-build --no-ignore-scripts";
+  const result = await unpackParcel({ ...real, testCommand: ["yarn", "test"], installCommand }, join(root, "s9"), { run: fakeRun(calls) });
+  assert.equal(result.ok, true, result.error);
+  const install = calls.find((call) => call.args.includes("--immutable"));
+  assert.equal(install.args.at(-1), "--mode=skip-build");
+  assert.ok(!install.args.includes("--ignore-scripts"));
+  assert.ok(!install.args.includes("--no-ignore-scripts"));
+  assert.equal(install.options.env.YARN_ENABLE_SCRIPTS, "false");
+});
+
 test("bad repo names, bad shas and git failures are not opened", async () => {
   const bad = [{ repo: "a/b/c" }, { repo: "../x" }, { repo: "-o x/y" }, { baseSha: "main" }, { headSha: undefined }];
   for (const extra of bad) {

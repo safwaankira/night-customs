@@ -1,0 +1,505 @@
+{
+  "schema_version": 1,
+  "session_id": "sess_edda123bcde7cf4e",
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "exit_classification": "success",
+  "turn_ids": [
+    "turn-1"
+  ],
+  "final_text": "The yarn fix is in and all 13 tests in `test/workcopy.test.mjs` pass.\n\n- **Source (`src/workcopy.mjs`):** `withoutScripts` still strips `--no-ignore-scripts`, `--ignore-scripts=false` and bare `--ignore-scripts` for every package manager. It now appends `--ignore-scripts` only for npm and pnpm, not yarn. Yarn keeps scripts off through `YARN_ENABLE_SCRIPTS=false`, which was already set.\n- **Test (`test/workcopy.test.mjs`):** added one test, \"a yarn install gets no appended --ignore-scripts…\". It runs `yarn install --immutable --mode=skip-build --no-ignore-scripts` and checks that the stripped flag is gone, nothing is appended, and `YARN_ENABLE_SCRIPTS` is `\"false\"`. The existing npm and shell-install tests still pass unchanged.\n- **Not done:** I did not commit, and I did not run any other test files. The house rules limit runs to this test file.\n- **Sandbox:** the shell reported that the macOS sandbox failed its health check, so these runs had no OS isolation. The test commands only ran the local test file.",
+  "stop_reason": "end_turn",
+  "tools": {
+    "calls": 3,
+    "successes": 3,
+    "errors": 0,
+    "denials": 0
+  },
+  "permissions": {
+    "mode": "fail-on-ask",
+    "auto_approved": 0,
+    "denied": 0
+  },
+  "usage": {
+    "pricing_status": [
+      {
+        "provider": "anthropic",
+        "provider_profile": "anthropic",
+        "model": "claude-haiku-5-5",
+        "pricing": {
+          "origin": "models_dev_reference",
+          "estimate_only": false,
+          "accounting_unavailable": false
+        },
+        "reference_input_usd_micros_per_mtok": 100000,
+        "reference_output_usd_micros_per_mtok": 500000,
+        "usd_origin": "local_estimate",
+        "service_tier": "default",
+        "accounting_available": true,
+        "pin_rate_config_path": [
+          "base_model_facts",
+          "anthropic:claude-haiku-5-5"
+        ]
+      }
+    ],
+    "turn": {
+      "input_tokens": 70221,
+      "output_tokens": 3283,
+      "reasoning_output_tokens": 2046,
+      "cached_input_tokens": 41081,
+      "cache_write_input_tokens": 29132,
+      "cache_write_1h_input_tokens": 0,
+      "estimated_usd_micros": 5691,
+      "usd_origin": "local_estimate",
+      "pricing": [
+        {
+          "origin": "models_dev_reference",
+          "estimate_only": false,
+          "accounting_unavailable": false
+        }
+      ],
+      "applied_pricing": [
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "metadata": {
+            "reference_source": {
+              "store": "disk_cache",
+              "url": "https://models.dev/api.json",
+              "captured_at": 1798003025
+            },
+            "provider_fetched_at": 1798003950,
+            "rates": {
+              "input": 100000,
+              "output": 500000,
+              "cache_read": 10000,
+              "cache_write": 125000,
+              "cache_write_1h": 200000,
+              "context_overflow": [
+                {
+                  "over_tokens": 100000,
+                  "input_usd_micros_per_mtok": 500000,
+                  "output_usd_micros_per_mtok": 2500000,
+                  "cache_read_usd_micros_per_mtok": 50000,
+                  "cache_write_usd_micros_per_mtok": 625000,
+                  "cache_write_1h_usd_micros_per_mtok": 1000000
+                }
+              ]
+            },
+            "field_sources": {
+              "cache_read": "models_dev",
+              "cache_write": "models_dev",
+              "cache_write_1h": "models_dev",
+              "context_overflow": "models_dev",
+              "context_overflow.100000.cache_read_usd_micros_per_mtok": "models_dev",
+              "context_overflow.100000.cache_write_1h_usd_micros_per_mtok": "models_dev",
+              "context_overflow.100000.cache_write_usd_micros_per_mtok": "models_dev",
+              "context_overflow.100000.input": "models_dev",
+              "context_overflow.100000.output": "models_dev",
+              "context_overflow.100000.threshold": "models_dev",
+              "input": "models_dev",
+              "output": "models_dev"
+            },
+            "source_models": {
+              "provider": {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5"
+              },
+              "models_dev": {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5"
+              },
+              "bundled": {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5"
+              }
+            },
+            "legacy_replacement": false,
+            "adjustments": [
+              "Anthropic reference cache multipliers"
+            ],
+            "accounting_unavailable": false,
+            "estimate_only": false
+          }
+        }
+      ],
+      "priced_provider_calls": 3,
+      "provider_request_attempts": 3,
+      "provider_tool_items_raw": 2,
+      "provider_tool_calls_effective": 2,
+      "provider_requests": [
+        {
+          "process_scope_id": "16cacb0144f8bd67edc0caa90ab49ee5",
+          "sequence": 1,
+          "logical_request_sequence": 1,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-haiku-5-5",
+          "wire_protocol": "anthropic_messages",
+          "reasoning_effort": "medium",
+          "requested_service_tier": "standard",
+          "served_model": "claude-haiku-5-5",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 15979,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 15975,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 158,
+          "reasoning_output_tokens": 21,
+          "estimated_input_tokens": 17083,
+          "gate_input_tokens": 12711,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 145083,
+          "actual_context_utilization_millionths": 16137,
+          "estimated_usd_micros": 2075,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "16cacb0144f8bd67edc0caa90ab49ee5",
+          "sequence": 2,
+          "logical_request_sequence": 2,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-haiku-5-5",
+          "wire_protocol": "anthropic_messages",
+          "reasoning_effort": "medium",
+          "requested_service_tier": "standard",
+          "served_model": "claude-haiku-5-5",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 25108,
+          "cached_input_tokens": 15975,
+          "cache_write_input_tokens": 9131,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 2583,
+          "reasoning_output_tokens": 1898,
+          "estimated_input_tokens": 24217,
+          "gate_input_tokens": 21593,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 152217,
+          "actual_context_utilization_millionths": 27691,
+          "estimated_usd_micros": 2591,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "16cacb0144f8bd67edc0caa90ab49ee5",
+          "sequence": 3,
+          "logical_request_sequence": 3,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-haiku-5-5",
+          "wire_protocol": "anthropic_messages",
+          "reasoning_effort": "medium",
+          "requested_service_tier": "standard",
+          "served_model": "claude-haiku-5-5",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 29134,
+          "cached_input_tokens": 25106,
+          "cache_write_input_tokens": 4026,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 542,
+          "reasoning_output_tokens": 127,
+          "estimated_input_tokens": 30209,
+          "gate_input_tokens": 28575,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 158209,
+          "actual_context_utilization_millionths": 29676,
+          "estimated_usd_micros": 1025,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served"
+        }
+      ]
+    },
+    "session": {
+      "input_tokens": 70221,
+      "output_tokens": 3283,
+      "reasoning_output_tokens": 2046,
+      "cached_input_tokens": 41081,
+      "cache_write_input_tokens": 29132,
+      "cache_write_1h_input_tokens": 0,
+      "estimated_usd_micros": 5691,
+      "usd_origin": "local_estimate",
+      "pricing": [
+        {
+          "origin": "models_dev_reference",
+          "estimate_only": false,
+          "accounting_unavailable": false
+        }
+      ],
+      "applied_pricing": [
+        {
+          "provider": "anthropic",
+          "model": "claude-haiku-5-5",
+          "metadata": {
+            "reference_source": {
+              "store": "disk_cache",
+              "url": "https://models.dev/api.json",
+              "captured_at": 1798003025
+            },
+            "provider_fetched_at": 1798003950,
+            "rates": {
+              "input": 100000,
+              "output": 500000,
+              "cache_read": 10000,
+              "cache_write": 125000,
+              "cache_write_1h": 200000,
+              "context_overflow": [
+                {
+                  "over_tokens": 100000,
+                  "input_usd_micros_per_mtok": 500000,
+                  "output_usd_micros_per_mtok": 2500000,
+                  "cache_read_usd_micros_per_mtok": 50000,
+                  "cache_write_usd_micros_per_mtok": 625000,
+                  "cache_write_1h_usd_micros_per_mtok": 1000000
+                }
+              ]
+            },
+            "field_sources": {
+              "cache_read": "models_dev",
+              "cache_write": "models_dev",
+              "cache_write_1h": "models_dev",
+              "context_overflow": "models_dev",
+              "context_overflow.100000.cache_read_usd_micros_per_mtok": "models_dev",
+              "context_overflow.100000.cache_write_1h_usd_micros_per_mtok": "models_dev",
+              "context_overflow.100000.cache_write_usd_micros_per_mtok": "models_dev",
+              "context_overflow.100000.input": "models_dev",
+              "context_overflow.100000.output": "models_dev",
+              "context_overflow.100000.threshold": "models_dev",
+              "input": "models_dev",
+              "output": "models_dev"
+            },
+            "source_models": {
+              "provider": {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5"
+              },
+              "models_dev": {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5"
+              },
+              "bundled": {
+                "provider": "anthropic",
+                "model": "claude-haiku-5-5"
+              }
+            },
+            "legacy_replacement": false,
+            "adjustments": [
+              "Anthropic reference cache multipliers"
+            ],
+            "accounting_unavailable": false,
+            "estimate_only": false
+          }
+        }
+      ],
+      "priced_provider_calls": 3,
+      "provider_request_attempts": 3,
+      "provider_tool_items_raw": 2,
+      "provider_tool_calls_effective": 2,
+      "provider_requests": [
+        {
+          "process_scope_id": "16cacb0144f8bd67edc0caa90ab49ee5",
+          "sequence": 1,
+          "logical_request_sequence": 1,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-haiku-5-5",
+          "wire_protocol": "anthropic_messages",
+          "reasoning_effort": "medium",
+          "requested_service_tier": "standard",
+          "served_model": "claude-haiku-5-5",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 15979,
+          "cached_input_tokens": 0,
+          "cache_write_input_tokens": 15975,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 158,
+          "reasoning_output_tokens": 21,
+          "estimated_input_tokens": 17083,
+          "gate_input_tokens": 12711,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 145083,
+          "actual_context_utilization_millionths": 16137,
+          "estimated_usd_micros": 2075,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "16cacb0144f8bd67edc0caa90ab49ee5",
+          "sequence": 2,
+          "logical_request_sequence": 2,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-haiku-5-5",
+          "wire_protocol": "anthropic_messages",
+          "reasoning_effort": "medium",
+          "requested_service_tier": "standard",
+          "served_model": "claude-haiku-5-5",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 25108,
+          "cached_input_tokens": 15975,
+          "cache_write_input_tokens": 9131,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 2583,
+          "reasoning_output_tokens": 1898,
+          "estimated_input_tokens": 24217,
+          "gate_input_tokens": 21593,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 152217,
+          "actual_context_utilization_millionths": 27691,
+          "estimated_usd_micros": 2591,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served",
+          "provider_tool_items_raw": 1,
+          "provider_tool_calls_effective": 1
+        },
+        {
+          "process_scope_id": "16cacb0144f8bd67edc0caa90ab49ee5",
+          "sequence": 3,
+          "logical_request_sequence": 3,
+          "attempt": 1,
+          "lane": "task",
+          "requested_provider": "anthropic",
+          "provider_profile": "anthropic",
+          "requested_model": "claude-haiku-5-5",
+          "wire_protocol": "anthropic_messages",
+          "reasoning_effort": "medium",
+          "requested_service_tier": "standard",
+          "served_model": "claude-haiku-5-5",
+          "dispatch_evidence": "transport_dispatch",
+          "response_accepted": true,
+          "settlement": "settled",
+          "usage_authority": "provider_reported",
+          "input_tokens": 29134,
+          "cached_input_tokens": 25106,
+          "cache_write_input_tokens": 4026,
+          "cache_write_1h_input_tokens": 0,
+          "output_tokens": 542,
+          "reasoning_output_tokens": 127,
+          "estimated_input_tokens": 30209,
+          "gate_input_tokens": 28575,
+          "raw_context_window_tokens": 1000000,
+          "effective_input_window_tokens": 938000,
+          "context_limit_source": "provider live",
+          "context_limit_confidence": "exact",
+          "requested_output_tokens": 128000,
+          "estimated_context_utilization_millionths": 158209,
+          "actual_context_utilization_millionths": 29676,
+          "estimated_usd_micros": 1025,
+          "usd_origin": "local_estimate",
+          "pricing": [
+            {
+              "origin": "models_dev_reference",
+              "estimate_only": false,
+              "accounting_unavailable": false
+            }
+          ],
+          "service_tier": "standard",
+          "service_tier_source": "served"
+        }
+      ]
+    }
+  },
+  "provider": "anthropic",
+  "configured_model": "claude-haiku-5-5",
+  "effective_model": "claude-haiku-5-5",
+  "model_steps": 3,
+  "sandbox_degraded": true,
+  "approval_bypass": false,
+  "effective_restrictions": {
+    "no_memory_auto_save": true
+  }
+}
