@@ -25,7 +25,8 @@ const SET_UP_WRONGLY = 2;
 const NO_SUCH_RUN = "no such run folder in runs/; leave --shift-id out to start a new shift";
 
 const FLAGS = {
-  hours: { type: "string", default: "6.25" },
+  hours: { type: "string", default: "6.2" },
+  looks: { type: "string", default: "4" },
   cap: { type: "string", default: "18" },
   "shift-id": { type: "string" },
   only: { type: "string" },
@@ -55,12 +56,19 @@ function number(name, text, atLeast) {
   return value;
 }
 
+function looks(text) {
+  const value = number("looks", text, 1);
+  if (!Number.isInteger(value) || value > 4) throw new TypeError(`--looks is not a usable number: ${text}`);
+  return value;
+}
+
 /** `resume` is the text given to --shift-id: only ever compared, never used in a path. */
 export function parseFlags(argv, rootDir = ROOT) {
   const { values } = parseArgs({ args: argv, options: FLAGS });
   return {
     hours: number("hours", values.hours, 0),
     cap: number("cap", values.cap, 0),
+    looks: looks(values.looks),
     resume: values["shift-id"],
     only: values.only,
     publish: values.publish,

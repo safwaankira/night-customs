@@ -10,6 +10,7 @@ import {
   restartText,
   resumedText,
   seizureFields,
+  timeFields,
 } from "./report-model.mjs";
 
 const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -122,7 +123,9 @@ export function renderHtml(model) {
     ["Mode", meta.mode],
     ["Shift length (hours)", meta.hours],
     ["Clocked out", meta.finishedReason],
+    ...timeFields(model.time),
   ]);
+  const paced = model.time.paced ? `\n<p>${COPY.paced}</p>` : "";
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -136,7 +139,7 @@ export function renderHtml(model) {
 <header>
 ${banner}<h1>${COPY.title}</h1>
 <p class="sub">${COPY.subtitle}</p>
-${header}
+${header}${paced}
 </header>
 <main>
 <p class="verdict">${escapeHtml(model.verdict)}</p>

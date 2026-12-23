@@ -29,7 +29,7 @@ step() {
 
 shift_one() {
   local parcel="$1"
-  node src/shift.mjs --only "$parcel" --cap 1
+  node src/shift.mjs --only "$parcel" --looks 1 --cap 1
 }
 
 trial() {

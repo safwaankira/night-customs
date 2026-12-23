@@ -8,13 +8,17 @@ import { judgeControl, loadControls, mixQueue } from "./controls.mjs";
 import { openEventLog, readEvents } from "./eventlog.mjs";
 import { guardDisk, pruneCache, sweepLeftovers, sweepRun } from "./housekeeping.mjs";
 import { loadManifest } from "./manifest.mjs";
+import { keyOf, paceWindow, planNextLook } from "./pacing.mjs";
 import { firstLine, runParcel, saveFact, verdictFor } from "./parcel-workflow.mjs";
 import { createShiftLog, startHeartbeat } from "./shiftlog.mjs";
 import { OUTCOMES } from "./stamp.mjs";
 import { createJournal, readJsonLines } from "./store.mjs";
 
-const HOUR_MS = 3_600_000;
-const LAST_PASS = 3;
+const DEFAULT_LOOKS = 4;
+// Short steps, so a clock that jumped (a sleeping laptop) is noticed soon.
+const STEP_MS = 60_000;
+const SETTLE_EVERY_MS = 300_000;
+const WATCHABLE = new Set(["queue done", "budget"]);
 const MAX_REWORKS = 2;
 // Enough for a first push, two reworks and the removal of an exhibit that still fails.
 const FINAL_ROUNDS = 5;
@@ -32,13 +36,21 @@ const DEFAULT_HOUSEKEEPING = { sweepRun, sweepLeftovers, pruneCache, guardDisk }
 // Loaded only when a rework is needed, so a shift without one never needs the x-ray code.
 const defaultReworker = async (job) => (await import("./xray-workflow.mjs")).runXrayRework(job);
 
-const keyOf = (id, pass) => `${id}:${pass}`;
 const runDirFor = (ctx, id, pass) => join(ctx.shiftDir, "parcels", `${id}-p${pass}`);
 const pendingKeys = (state) => [...state.stamps].filter(([, data]) => data.pending).map(([key]) => key);
 
 const APPLY = {
   "shift.started": (state, data, at) => {
     state.startedAt ??= Date.parse(at);
+  },
+  "parcel.started": (state, data, at) => {
+    state.lastStart = { id: data.id, pass: data.pass, at: Date.parse(at) };
+  },
+  "watch.started": (state, data) => {
+    state.watching = data.cause;
+  },
+  "watch.finished": (state) => {
+    state.watching = null;
   },
   "parcel.stamped": (state, data) => state.stamps.set(keyOf(data.id, data.pass), data),
   "parcel.restamped": (state, data) => state.stamps.set(keyOf(data.id, data.pass), data),
@@ -60,7 +72,9 @@ const APPLY = {
 };
 
 function describeEvent(type, data) {
-  const words = [type, data.id, data.step, data.outcome, data.where, data.message ?? data.reason];
+  const next = data.nextStartAt && `next look at ${data.nextStartAt}`;
+  const until = data.until && `until ${data.until}`;
+  const words = [type, data.id, data.step, data.outcome, data.where, data.message ?? data.reason, next, until];
   return words.filter((word) => typeof word === "string" && word !== "").join(" ");
 }
 
@@ -71,7 +85,7 @@ function openShift({ options, now, print }) {
   const file = join(shiftDir, "events.jsonl");
   const log = openEventLog(file, { now: clock });
   const readable = createShiftLog(join(shiftDir, "shift.log"), { now: clock, echo: print });
-  const state = { startedAt: null, stamps: new Map(), covered: new Set(), reworks: new Map(), budgetNoted: false, setUpNoted: false, delayNoted: false };
+  const state = { startedAt: null, stamps: new Map(), covered: new Set(), reworks: new Map(), budgetNoted: false, setUpNoted: false, delayNoted: false, lastStart: null, watching: null };
   const apply = (event) => APPLY[event.type]?.(state, event.data, event.at);
   const earlier = readEvents(file);
   earlier.forEach(apply);
@@ -304,7 +318,8 @@ async function readXrays(ctx, push, { wait, atEnd }) {
   const canRework = !atEnd || (push.nextAt ?? ctx.now()) <= ctx.deadline;
   for (const key of covered) {
     const query = { pullRequest, commitSha, paths: [`exhibits/${ctx.state.stamps.get(key).id}`] };
-    const xray = wait || push.pushed ? await reader.waitFor(query) : await reader.read(query);
+    // Only the closing rounds block on an analysis; earlier, the next round simply asks again.
+    const xray = wait ? await reader.waitFor(query) : await reader.read(query);
     // No analysis of this commit yet: the other parcels would only wait for the same answer.
     if (UNANSWERED.has(xray.status)) return;
     await answered(ctx, key, xray, { atEnd, canRework, query });
@@ -346,10 +361,52 @@ function stopReason(ctx) {
 const isDue = (ctx, id, pass) => !ctx.state.stamps.has(keyOf(id, pass))
   && (pass === 0 || ctx.state.stamps.get(keyOf(id, pass - 1))?.outcome === OUTCOMES.green);
 
+/** Sleeps to a moment on the clock, looking after the x-rays meanwhile. Returns the time really waited. */
+async function sleepUntil(ctx, until) {
+  const started = ctx.now();
+  let settledAt = started;
+  while (ctx.now() < until) {
+    await ctx.sleep(Math.min(STEP_MS, until - ctx.now()));
+    if (ctx.now() - settledAt >= SETTLE_EVERY_MS) {
+      await settle(ctx);
+      settledAt = ctx.now();
+    }
+  }
+  return ctx.now() - started;
+}
+
+async function pace(ctx, id, pass) {
+  const { lastStart, stamps } = ctx.state;
+  // A newest look without a stamp was interrupted: it is taken up again at once.
+  if (ctx.options.only || !lastStart || !stamps.has(keyOf(lastStart.id, lastStart.pass))) return;
+  const now = ctx.now();
+  const plan = planNextLook({
+    ids: ctx.queue.map((parcel) => parcel.id), stamps, looks: ctx.looks, now,
+    remainingUsd: ctx.budget.remainingUsd(), headroomUsd: ctx.budget.headroomFor("inspect"),
+    lastStartAt: lastStart.at, target: ctx.target,
+  });
+  if (!plan) return;
+  const nextStartAt = new Date(plan.nextStartAt).toISOString();
+  ctx.current = `pacing, next look at ${nextStartAt}`;
+  ctx.append("pacing", { ...plan, nextStartAt, waitMs: plan.nextStartAt - now, id, pass });
+  ctx.append("pacing.finished", { durationMs: await sleepUntil(ctx, plan.nextStartAt) });
+}
+
+async function watch(ctx, cause) {
+  if (ctx.now() >= ctx.deadline) return;
+  const reason = `inspection work is finished (${cause}): only x-rays are being watched until the window closes`;
+  ctx.current = "inspection finished, only watching x-rays";
+  ctx.append("watch.started", { reason, cause, until: new Date(ctx.deadline).toISOString() });
+  ctx.append("watch.finished", { durationMs: await sleepUntil(ctx, ctx.deadline) });
+}
+
 async function workPass(ctx, pass) {
   for (const parcel of ctx.queue) {
     if (!isDue(ctx, parcel.id, pass)) continue;
-    const stop = stopReason(ctx) ?? (await diskStop(ctx));
+    let stop = stopReason(ctx);
+    if (stop) return stop;
+    await pace(ctx, parcel.id, pass);
+    stop = stopReason(ctx) ?? (await diskStop(ctx));
     if (stop) return stop;
     await processParcel(ctx, parcel, pass);
     await settle(ctx);
@@ -361,8 +418,10 @@ async function work(ctx) {
   try {
     await sweepStart(ctx);
     Object.assign(ctx, await loadQueue(ctx));
+    // A restart during the watch goes back on watch, without a new look.
+    if (ctx.state.watching) return ctx.state.watching;
     // Later passes look again, from another angle, at whatever went through green.
-    for (let pass = 0; pass <= LAST_PASS; pass += 1) {
+    for (let pass = 0; pass < ctx.looks; pass += 1) {
       const stop = await workPass(ctx, pass);
       if (stop) return stop;
     }
@@ -397,12 +456,13 @@ export async function runShift({
       sandboxDegraded: options.sandboxDegraded === true,
     });
   }
-  ctx.deadline = ctx.state.startedAt + options.hours * HOUR_MS;
+  Object.assign(ctx, paceWindow(ctx.state.startedAt, options.hours), { looks: options.looks ?? DEFAULT_LOOKS });
   const describe = () => `${ctx.current}, $${budget.totalUsd().toFixed(2)} spent`;
   const stopHeartbeat = heartbeat({ log: ctx.readable, describe });
   try {
     const reason = await work(ctx);
     if (reason === "budget") noteBudget(ctx);
+    if (ctx.parcels && !options.only && WATCHABLE.has(reason)) await watch(ctx, reason);
     ctx.current = "closing";
     if (ctx.parcels) await finalSettle(ctx);
     ctx.append("shift.finished", { reason, totalUsd: budget.totalUsd() });

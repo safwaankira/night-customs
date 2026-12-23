@@ -22,7 +22,19 @@ export const COPY = {
   noControls: "No controls were stamped, so nothing checked the officers tonight.",
   cost: "Cost",
   restarts: "Restarts",
+  paced: "The looks were spread over the shift on purpose; pacing time is waiting, not work.",
 };
+
+function hoursAndMinutes(ms) {
+  const minutes = Math.round(ms / 60_000);
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+}
+
+export const timeFields = (time) => [
+  ["Active inspection time", hoursAndMinutes(time.activeMs)],
+  ["Pacing time", hoursAndMinutes(time.pacingMs)],
+  ["Watching x-rays only", hoursAndMinutes(time.watchMs)],
+];
 
 export function githubUrl(url) {
   if (typeof url !== "string" || !url.startsWith(GITHUB) || !URL.canParse(url)) return null;
@@ -112,7 +124,12 @@ function newState() {
     budget: null,
     recorded: false,
     degraded: false,
+    time: { activeMs: 0, pacingMs: 0, watchMs: 0, paced: false },
   };
+}
+
+function addTime(state, field, ms) {
+  if (Number.isFinite(ms) && ms > 0) state.time[field] += ms;
 }
 
 const note = (state, text) => state.wrong.push(withoutMentions(text));
@@ -145,7 +162,16 @@ const handlers = {
     state.finished = data;
   },
   "parcel.started": (state, data) => state.started.add(data.id),
-  "parcel.stamped": (state, data) => recordStamp(state, data, false),
+  // A restamp repeats the duration of its look, so only the first stamp is counted.
+  "parcel.stamped": (state, data) => {
+    addTime(state, "activeMs", data.durationMs);
+    recordStamp(state, data, false);
+  },
+  pacing: (state) => {
+    state.time.paced = true;
+  },
+  "pacing.finished": (state, data) => addTime(state, "pacingMs", data.durationMs),
+  "watch.finished": (state, data) => addTime(state, "watchMs", data.durationMs),
   "parcel.restamped": (state, data) => recordStamp(state, data, true),
   "parcel.resumed": (state, data) => {
     const reused = Array.isArray(data.reused) ? data.reused : [];
@@ -298,6 +324,7 @@ export function buildReportModel(events, chain) {
       items: controls,
     },
     cost: costFor(state),
+    time: state.time,
     restarts: { count: state.restarts, resumed },
     meta: metaFor(state),
   };

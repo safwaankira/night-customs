@@ -38,3 +38,5 @@
 {"at":"2026-12-23T10:39:51.154Z","task":"V1","model":"claude-sonnet-5-6","session":"sess_f2e55e339cd8156f","costUsd":0.598015,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T10:41:15.272Z","task":"live-check pk-104 with tool events","model":"claude-sonnet-5-6","session":null,"costUsd":0.105637,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T10:46:10.291Z","task":"W1","model":"claude-sonnet-5-6","session":"sess_d540f53188c05256","costUsd":0.502263,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T11:02:34.481Z","task":"X2","model":"claude-sonnet-5-6","session":"sess_ed411f9d7df76602","costUsd":0.126011,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T11:05:00.231Z","task":"X1","model":"claude-sonnet-5-6","session":"sess_eed7c70f08ebf051","costUsd":0.429554,"sandboxDegraded":true,"exitCode":0}

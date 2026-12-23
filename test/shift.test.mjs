@@ -6,6 +6,7 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { BudgetExceededError, createBudget } from "../src/budget.mjs";
 import { readEvents, verifyEventLog } from "../src/eventlog.mjs";
+import { looksAffordable, looksDue, paceWindow, planNextLook } from "../src/pacing.mjs";
 import { createRecordedProvider } from "../src/provider.mjs";
 import { runShift } from "../src/shift-loop.mjs";
 import { buildPublisher, defaultShiftId, main, newRunFolder, parseFlags, userExec } from "../src/shift.mjs";
@@ -50,13 +51,13 @@ const upkeep = (change) => ({
 });
 
 let count = 0;
-function harness({ only, hours = 6, cap = 18, manifest, degraded, officers = officersWith(), ...deps } = {}) {
+function harness({ only, looks, hours = 6, cap = 18, manifest, degraded, officers = officersWith(), ...deps } = {}) {
   count += 1;
   const runsDir = join(temp, `runs-${count}`);
   const clock = { at: Date.parse("2026-01-02T03:00:00Z") };
   const budget = createBudget({ file: join(runsDir, "spend.jsonl"), capUsd: cap });
   const options = {
-    shiftId: "night", hours, cap, only, runsDir, manifest: manifest ?? join(runsDir, "none.json"), sandboxDegraded: degraded,
+    shiftId: "night", hours, cap, only, looks, runsDir, manifest: manifest ?? join(runsDir, "none.json"), sandboxDegraded: degraded,
   };
   const file = join(runsDir, "night", "events.jsonl");
   const run = () => runShift({
@@ -377,6 +378,8 @@ test("real parcels held for the sandbox raise one incident, also across a restar
   assert.equal(raised().length, 1);
   assert.doesNotMatch(raised()[0].message, /the first/);
   writeFileSync(manifest, entries("later"));
+  // The first run watched until the window closed; the restart has to fall inside it.
+  job.clock.at = Date.parse("2026-01-02T03:00:00Z");
   await job.run();
   assert.equal(job.of("parcel.stamped").filter((data) => data.id.startsWith("later")).length, 6);
   assert.equal(raised().length, 1);
@@ -509,12 +512,200 @@ test("two shifts share one publish journal and one push an hour", async () => {
   assert.ok(existsSync(join(runsDir, "publish-journal.jsonl")));
 });
 
+const T0 = Date.parse("2026-01-02T03:00:00Z");
+const MINUTE = 60_000;
+const TARGET = T0 + 365 * MINUTE;
+const DEADLINE = T0 + 372 * MINUTE;
+const GREEN = { outcome: "GREEN CHANNEL", reason: null };
+
+function paced({ verdict = () => GREEN, takes = 0, ...options } = {}) {
+  const job = harness({
+    hours: 6.2,
+    parcelRunner: async (context) => {
+      job.clock.at += takes;
+      return verdict(context, job);
+    },
+    ...options,
+  });
+  const times = (type) => job.events().filter((event) => event.type === type).map((event) => Date.parse(event.at));
+  return { ...job, times };
+}
+
+const looksOf = (job, type = "parcel.started") => job.of(type).map((data) => `${data.id}:${data.pass}`);
+const gaps = (times) => times.slice(1).map((at, index) => at - times[index]);
+
+test("looks are spread over the window, first looks first, and every wait is logged", async () => {
+  const job = paced({ takes: 2 * MINUTE });
+  assert.equal((await job.run()).reason, "queue done");
+  const starts = job.times("parcel.started");
+  assert.equal(starts.length, 32);
+  assert.equal(starts[0], T0);
+  assert.ok(starts.at(-1) >= TARGET && starts.at(-1) < DEADLINE);
+  assert.ok(gaps(starts).every((gap) => gap >= 2 * MINUTE));
+  const waits = job.of("pacing");
+  assert.equal(waits.length, 31);
+  assert.ok(waits.every((data) => /spreading \d+ looks? over the shift/.test(data.reason)));
+  assert.deepEqual(waits.map((data) => Date.parse(data.nextStartAt)), starts.slice(1));
+  const passes = job.of("parcel.stamped").map((data) => data.pass);
+  assert.deepEqual(passes, [...passes].sort((a, b) => a - b));
+  assert.ok(job.times("shift.finished")[0] >= DEADLINE);
+  assert.match(readFileSync(join(job.shiftDir, "shift.log"), "utf8"), /pacing .*spreading 31 looks.*next look at 2026-/);
+});
+
+test("fewer green parcels widen the gaps, and a low cap uses the affordable number", async () => {
+  const held = paced({ verdict: () => ({ outcome: "HELD", reason: "r" }) });
+  await held.run();
+  const widening = gaps(held.times("parcel.started"));
+  assert.equal(widening.length, 7);
+  assert.ok(widening.every((gap, index) => index === 0 || gap > widening[index - 1]));
+
+  const poor = paced({ cap: 1.5 });
+  await poor.run();
+  const [first] = poor.of("pacing");
+  assert.deepEqual([first.looksDue, first.looksAffordable], [31, 6]);
+  assert.equal(first.waitMs, Math.ceil((365 * MINUTE) / 6));
+});
+
+test("a kill during a wait restarts with the same next start and deadline", async () => {
+  let sleeps = 0;
+  const job = paced({
+    sleep: async (ms) => {
+      sleeps += 1;
+      if (sleeps === 20) throw new Error("killed");
+      job.clock.at += ms;
+    },
+  });
+  await job.run();
+  const announced = job.of("pacing").at(-1);
+  const before = job.of("pacing").length;
+  job.clock.at += MINUTE;
+  await job.run();
+  assert.equal(job.of("pacing")[before].nextStartAt, announced.nextStartAt);
+  assert.equal(new Set(looksOf(job)).size, looksOf(job).length);
+  assert.equal(looksOf(job).length, 32);
+  assert.equal(job.of("watch.started").at(-1).until, new Date(DEADLINE).toISOString());
+});
+
+test("an interrupted look is resumed without a wait", async () => {
+  let calls = 0;
+  const job = paced({
+    verdict: () => {
+      calls += 1;
+      if (calls === 3) throw new Error("cut off");
+      return GREEN;
+    },
+  });
+  await job.run();
+  const cut = looksOf(job).at(-1);
+  const seen = job.events().length;
+  job.clock.at += MINUTE;
+  const restartedAt = job.clock.at;
+  await job.run();
+  const after = job.events().slice(seen);
+  const next = after.findIndex((event) => event.type === "parcel.started");
+  assert.equal(`${after[next].data.id}:${after[next].data.pass}`, cut);
+  assert.equal(Date.parse(after[next].at), restartedAt);
+  assert.ok(after.slice(0, next).every((event) => event.type !== "pacing"));
+});
+
+test("a finished queue and a spent budget watch the x-rays until the deadline", async () => {
+  for (const cause of ["queue done", "budget"]) {
+    const pushes = [];
+    const blocking = [];
+    let calls = 0;
+    const officers = officersWith({
+      publisher: {
+        pushIfDue: async () => {
+          pushes.push(job.clock.at);
+          return { pushed: false, commitSha: "s1", nextAt: job.clock.at, pullRequest: 7 };
+        },
+      },
+      reader: {
+        read: async () => ({ status: "not-scanned" }),
+        waitFor: async () => {
+          blocking.push(job.clock.at);
+          return { status: "not-scanned" };
+        },
+      },
+    });
+    const job = paced({
+      officers,
+      verdict: () => {
+        calls += 1;
+        if (cause === "budget" && calls === 2) throw new BudgetExceededError(1, 1);
+        return { outcome: "HELD", reason: "x-ray: not-scanned", pending: true, stagedSha: "s1" };
+      },
+    });
+    assert.equal((await job.run()).reason, cause);
+    const [began] = job.times("watch.started");
+    assert.ok(began < DEADLINE);
+    assert.match(job.of("watch.started")[0].reason, new RegExp(`finished \\(${cause}\\)`));
+    assert.equal(job.of("watch.finished")[0].durationMs, DEADLINE - began);
+    assert.ok(pushes.filter((at) => at > began && at < DEADLINE).length > 0);
+    assert.ok(blocking.every((at) => at >= DEADLINE));
+    assert.ok(job.times("parcel.started").every((at) => at <= began));
+    assert.ok(job.times("shift.finished")[0] >= DEADLINE);
+    assert.equal(job.of("budget.exceeded").length, cause === "budget" ? 1 : 0);
+  }
+});
+
+test("a restart during the watch goes back on watch without a new look", async () => {
+  let killed = false;
+  let calls = 0;
+  const job = paced({
+    verdict: () => {
+      calls += 1;
+      if (calls === 2) throw new BudgetExceededError(1, 1);
+      return GREEN;
+    },
+    sleep: async (ms) => {
+      if (!killed && job.of("watch.started").length > 0) {
+        killed = true;
+        throw new Error("killed");
+      }
+      job.clock.at += ms;
+    },
+  });
+  await assert.rejects(job.run(), /killed/);
+  assert.equal((await job.run()).reason, "budget");
+  assert.equal(calls, 2);
+  assert.equal(job.of("watch.started").length, 2);
+  assert.ok(job.times("shift.finished")[0] >= DEADLINE);
+});
+
+test("a trial is not paced or watched, and one look means one look", async () => {
+  const job = paced({ only: "pk-104", looks: 1 });
+  assert.equal((await job.run()).reason, "queue done");
+  assert.equal(job.of("parcel.stamped").length, 1);
+  assert.equal(job.of("pacing").length + job.of("watch.started").length, 0);
+  assert.equal(job.times("shift.finished")[0], T0);
+});
+
+test("the pacing sums", () => {
+  assert.deepEqual(paceWindow(0, 1), { deadline: 60 * MINUTE, target: 54 * MINUTE });
+  const stamps = new Map([
+    ["a:0", { outcome: "GREEN CHANNEL", costUsd: 1 }],
+    ["a:1", { outcome: "GREEN CHANNEL", costUsd: 1 }],
+    ["b:0", { outcome: "HELD", costUsd: 0 }],
+  ]);
+  assert.equal(looksDue(["a", "b", "c"], stamps, 4), 6);
+  assert.equal(looksAffordable(stamps, 2.2, 0.4), 10);
+  stamps.set("d:0", { outcome: "HELD", costUsd: 1 });
+  assert.equal(looksAffordable(stamps, 2.4, 0.4), 2);
+  assert.equal(looksAffordable(stamps, 0, 0.4), 0);
+  const plan = { ids: ["b"], stamps, looks: 4, remainingUsd: 1, headroomUsd: 0.4, lastStartAt: 0, target: 10, now: 0 };
+  assert.equal(planNextLook(plan), null);
+  assert.equal(planNextLook({ ...plan, ids: ["c"], lastStartAt: 20, now: 20 }), null);
+});
+
 test("flags have the stated defaults and reject nonsense", () => {
   const options = parseFlags([]);
   assert.deepEqual(
-    [options.hours, options.cap, options.resume, options.publish, options.projectKey],
-    [6.25, 18, undefined, false, "safwaankira_night-customs"],
+    [options.hours, options.cap, options.looks, options.resume, options.publish, options.projectKey],
+    [6.2, 18, 4, undefined, false, "safwaankira_night-customs"],
   );
+  assert.equal(parseFlags(["--looks", "1"]).looks, 1);
+  for (const bad of ["0", "5", "1.5", "x", ""]) assert.throws(() => parseFlags(["--looks", bad]), /looks/, bad);
   assert.equal(options.manifest, join(ROOT, "data", "manifest.json"));
   assert.equal(options.runsDir, join(ROOT, "runs"));
   assert.equal(defaultShiftId(new Date(0)), "1970-01-01-000000");

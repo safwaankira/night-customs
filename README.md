@@ -41,8 +41,10 @@ You need macOS, Node 22.18 or later, Tirion with an `anthropic` key (`tirion aut
 
 ```sh
 npm run preflight            # checks this machine, one line per check
-npm run shift -- --publish   # 6.25 hours, $18 cap
+npm run shift -- --publish   # 6.2 hours, $18 cap
 ```
+
+The shift is paced. Its looks take about two to three hours of work, and the spending cap does not buy more, so the waits between them are spread over the whole window. That gives the hourly pushes and x-rays time to come back while there is still time for a rework. Every wait is logged as `pacing` with its reason and the next start time, and the report shows inspection time and pacing time separately. If the looks or the money run out early, the shift says so and only watches x-rays until the window closes. A single parcel (`--only <id>`) is not paced.
 
 Without `--publish` nothing leaves the machine, and proven finds stay HELD because they were never x-rayed. Each shift writes `runs/<shift-id>/` with `report.html`, `report.md`, `shift.log`, and `events.jsonl`, where every line carries the hash of the one before it.
 

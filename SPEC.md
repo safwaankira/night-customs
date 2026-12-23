@@ -32,7 +32,7 @@ Mixed into the queue and unknown to the agents: 3 empty parcels (head equals bas
 
 ## Shift
 
-`src/shift.mjs` works the queue one parcel at a time until `--hours` (default 6.25) is reached or the budget cap or queue ends; if the queue ends early it re-inspects GREEN parcels with a different angle. `runs/<shift-id>/shift.log`: readable timestamped lines (UTC and IST) with a heartbeat at least every 5 minutes; `events.jsonl` is the machine version, each line carrying the hash of the previous one. Spending cap in code (default $18 a shift) read from Tirion's result-json; exceeding it ends the shift cleanly with a report.
+`src/shift.mjs` works the queue one parcel at a time inside a window of `--hours` (default 6.2). First looks come before any second look; GREEN parcels are looked at again from a different angle, up to `--looks` (default 4) in total. Looks are paced: each waits for its share of the time left, counted over the looks still due or affordable, and each wait is logged as `pacing` with its reason and next start time. If the looks or the budget run out first, the shift logs that inspection is finished and only watches x-rays until the window closes. `--only` turns pacing off. `runs/<shift-id>/shift.log`: readable timestamped lines (UTC and IST) with a heartbeat at least every 5 minutes; `events.jsonl` is the machine version, each line carrying the hash of the previous one. Spending cap in code (default $18 a shift) read from Tirion's result-json; exceeding it ends the shift cleanly with a report.
 
 `src/watchman.mjs`: starts the shift and restarts it if the process dies.
 

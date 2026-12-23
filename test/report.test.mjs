@@ -256,6 +256,26 @@ test("both formats keep the section order, notices and form rules", () => {
   }
 });
 
+test("the report shows active, pacing and watching time, counting each look once", () => {
+  const model = night(
+    stamped("a", "HELD", { durationMs: 3_900_000 }),
+    event("parcel.restamped", parcel("a", "HELD", { durationMs: 3_900_000 })),
+    stamped("a", "GREEN CHANNEL", { pass: 2, durationMs: 60_000 }),
+    event("pacing", { reason: "spreading 2 looks over the shift" }),
+    event("pacing.finished", { durationMs: 7_200_000 }),
+    event("watch.finished", { durationMs: 300_000 }),
+  );
+  for (const text of [renderHtml(model), renderMarkdown(model)]) {
+    assert.match(text, /Active inspection time.*1 h 06 min/);
+    assert.match(text, /Pacing time.*2 h 00 min/);
+    assert.match(text, /Watching x-rays only.*0 h 05 min/);
+    assert.match(text, /pacing time is waiting, not work/);
+  }
+  const old = night(stamped("a", "HELD"));
+  assert.match(renderMarkdown(old), /Pacing time: 0 h 00 min/);
+  assert.doesNotMatch(renderHtml(old), /spread over the shift/);
+});
+
 test("renderShift writes both files from the event log", (t) => {
   const dir = tempDir(t);
   writeLog(dir, everything());

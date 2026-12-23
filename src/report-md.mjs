@@ -10,6 +10,7 @@ import {
   restartText,
   resumedText,
   seizureFields,
+  timeFields,
 } from "./report-model.mjs";
 
 // One value becomes one line of inert text: no markup, table cells, HTML or bare-URL autolinks.
@@ -89,11 +90,13 @@ export function renderMarkdown(model) {
     ["Mode", meta.mode],
     ["Shift length (hours)", meta.hours],
     ["Clocked out", meta.finishedReason],
+    ...timeFields(model.time),
   ]).join("\n");
   const blocks = [
     `# ${COPY.title}: ${COPY.subtitle}`,
     meta.recorded ? `> **${COPY.recorded}**` : "",
     header,
+    model.time.paced ? COPY.paced : "",
     `**${escapeMd(model.verdict)}**`,
     section(COPY.needs, `${COPY.openQuestions}\n\n${orElse(needs, COPY.noNeeds)}`),
     section(COPY.wrong, wrong.length > 0 ? bullets(wrong) : COPY.noWrong),
