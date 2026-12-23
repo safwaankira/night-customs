@@ -1,0 +1,46 @@
+[
+  {
+    "id": "valibot-1075",
+    "reason": "left out by the operator"
+  },
+  {
+    "id": "valibot-1463",
+    "reason": "left out by the operator"
+  },
+  {
+    "id": "valibot-1676",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "valibot-1669",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "valibot-1671",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "valibot-1666",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "valibot-1668",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "valibot-1667",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "valibot-1670",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "hono-4611",
+    "reason": "types only: the code is the same once types are removed"
+  },
+  {
+    "id": "marked-4395",
+    "reason": "types only: the code is the same once types are removed"
+  }
+]

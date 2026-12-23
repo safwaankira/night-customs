@@ -14,12 +14,13 @@
     "coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**/*.mjs\" --test-coverage-lines=85 \"test/**/*.test.mjs\"",
     "shift": "node src/watchman.mjs",
     "unplug": "node src/unplug.mjs",
-    "report": "node src/report.mjs"
+    "report": "node src/report.mjs",
+    "preflight": "node src/preflight.mjs",
+    "curate": "node src/curate.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",
     "@future-agi/omega-memory": "1.9.0",
-    "@future-agi/omega-model-provider-adapter": "1.9.0",
-    "@future-agi/omega-sdk": "1.9.0"
+    "@future-agi/omega-model-provider-adapter": "1.9.0"
   }
 }
