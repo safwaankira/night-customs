@@ -42,6 +42,14 @@ test("restarts after a signal or a failure with backoff, stops on exit 0", async
   assert.match(state.lines[0], /SIGKILL/);
 });
 
+test("a shift that is set up wrongly is not restarted", async () => {
+  for (const [exits, spawns] of [[[[2, null]], 1], [[[1, null], [2, null]], 2]]) {
+    const { state, deps } = world(exits);
+    assert.equal(await watch([], deps), 2);
+    assert.equal(state.spawns.length, spawns);
+  }
+});
+
 test("gives up after 5 restarts within 5 minutes", async () => {
   const { state, deps } = world([[1, null]]);
   assert.equal(await watch([], deps), 1);

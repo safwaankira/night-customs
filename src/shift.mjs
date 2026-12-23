@@ -16,6 +16,10 @@ import { createXrayReader } from "./xray.mjs";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const REPO_SLUG = "safwaankira/night-customs";
 const DATE = /\d{4}-\d{2}-\d{2}/;
+const CAN_PUSH = new Set(["WRITE", "MAINTAIN", "ADMIN"]);
+const NO_PUSH = `The active gh account cannot push to ${REPO_SLUG}; run \`gh auth switch -u safwaankira\` to fix it.`;
+// The watchman does not restart on this code: trying again cannot mend a wrong set-up.
+const SET_UP_WRONGLY = 2;
 
 const FLAGS = {
   hours: { type: "string", default: "6.25" },
@@ -80,9 +84,33 @@ export function buildPublisher(options, shiftDir, { exec = userExec(), now = Dat
   });
 }
 
-export async function main(argv, { shift = runShift, now = Date.now, print = console.log, fail = console.error } = {}) {
+/** Fails closed: an answer that cannot be read counts as no permission. */
+async function canPush(exec) {
   try {
-    const options = parseFlags(argv, now);
+    const args = ["repo", "view", REPO_SLUG, "--json", "viewerPermission"];
+    const { code, stdout } = await exec("gh", args, { cwd: ROOT });
+    return code === 0 && CAN_PUSH.has(JSON.parse(stdout).viewerPermission);
+  } catch {
+    // Whatever went wrong, the caller tells the user the one thing to do about it.
+    return false;
+  }
+}
+
+export async function main(argv, {
+  shift = runShift, now = Date.now, print = console.log, fail = console.error, exec = userExec(),
+} = {}) {
+  let options;
+  try {
+    options = parseFlags(argv, now);
+  } catch (error) {
+    fail(`shift failed: ${error.message}`);
+    return SET_UP_WRONGLY;
+  }
+  try {
+    if (options.publish && !await canPush(exec)) {
+      fail(NO_PUSH);
+      return SET_UP_WRONGLY;
+    }
     const shiftDir = join(options.runsDir, options.shiftId);
     mkdirSync(shiftDir, { recursive: true });
     const budget = createBudget({ file: join(shiftDir, "spend.jsonl"), capUsd: options.cap });
@@ -92,7 +120,7 @@ export async function main(argv, { shift = runShift, now = Date.now, print = con
       budget,
       sandbox,
       xray: createXrayReader({ projectKey: options.projectKey }),
-      publisher: options.publish ? buildPublisher(options, shiftDir, { now }) : undefined,
+      publisher: options.publish ? buildPublisher(options, shiftDir, { exec, now }) : undefined,
     });
     const { reason } = await shift({
       options: { ...options, sandboxDegraded: sandbox.degraded }, officers, budget, rootDir: ROOT, print,

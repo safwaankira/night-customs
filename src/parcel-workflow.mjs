@@ -54,9 +54,10 @@ function removeLeftover(dirs, source) {
 }
 
 export async function weigh(runDir, source, scales = weighExhibit) {
-  const { baseDir, headDir } = loadFact(runDir, "unpack");
+  const { baseDir, headDir, nodeBin } = loadFact(runDir, "unpack");
   removeLeftover([baseDir, headDir], source);
-  const { accepted, voidReason } = await scales({ source, baseDir, headDir });
+  // A null would override weighExhibit's default Node, so it is left out altogether.
+  const { accepted, voidReason } = await scales({ source, baseDir, headDir, ...(nodeBin && { nodeBin }) });
   return { accepted: accepted === true, voidReason };
 }
 
@@ -111,8 +112,8 @@ export function verdictFor(runDir, id, facts = factsOf(runDir)) {
 async function unpackStep(job) {
   const out = await job.unpack(job.parcel, join(job.runDir, "work"));
   writeFileAtomic(join(job.runDir, "diff.patch"), out.diff ?? "");
-  const { ok, reason, baseDir, headDir, confined } = out;
-  saveFact(job.runDir, "unpack", { ok, reason, baseDir, headDir, confined });
+  const { ok, reason, baseDir, headDir, confined, nodeBin } = out;
+  saveFact(job.runDir, "unpack", { ok, reason, baseDir, headDir, confined, nodeBin });
   return { ok };
 }
 

@@ -39,7 +39,8 @@ async function guard({ start, sleep, now, print, stop }) {
   const restarts = [];
   while (!stop.signal.aborted) {
     const { code, signal, error } = await start();
-    if (code === 0) return 0;
+    // 2 means set up wrongly, which another go cannot mend.
+    if (code === 0 || code === 2) return code;
     if (stop.signal.aborted) break;
     const reason = giveUpReason(restarts, now());
     if (reason) {

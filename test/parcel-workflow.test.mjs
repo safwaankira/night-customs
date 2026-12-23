@@ -145,6 +145,26 @@ test("a void exhibit goes back to the Inspector exactly once", async () => {
   assert.deepEqual([result.outcome, result.reason], ["HELD", "the rework produced no exhibit"]);
 });
 
+test("the first weighing and the rework use the parcel's own Node, or the default when unknown", async () => {
+  for (const nodeBin of ["/parcel/bin/node", null]) {
+    const inputs = [];
+    const job = quick({
+      unpack: async (parcel, workDir) => ({ ...await fakeUnpack(parcel, workDir), nodeBin }),
+      scales: async (input) => {
+        inputs.push(input);
+        return { accepted: inputs.length > 1, voidReason: "it passed on head" };
+      },
+    });
+    await runParcel(job);
+    assert.equal(loadFact(job.runDir, "unpack").nodeBin, nodeBin);
+    assert.equal(inputs.length, 2);
+    for (const input of inputs) {
+      assert.equal(input.nodeBin, nodeBin ?? undefined);
+      assert.equal("nodeBin" in input, nodeBin !== null);
+    }
+  }
+});
+
 test("a thrown error holds the parcel with its first line", async () => {
   const job = quick();
   job.officers.inspect = async () => {

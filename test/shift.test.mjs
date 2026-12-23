@@ -305,13 +305,66 @@ test("main builds live officers and turns a failure into exit code 1", async () 
     return { reason: seen.length === 1 ? "queue done" : "error" };
   };
   const argv = ["--runs-dir", runsDir, "--shift-id", "2026-01-02", "--publish"];
-  assert.equal(await main(argv, { shift }), 0);
-  assert.equal(await main(argv.slice(0, -1), { shift }), 1);
+  const exec = async () => ({ code: 0, stdout: '{"viewerPermission":"ADMIN"}', stderr: "" });
+  assert.equal(await main(argv, { shift, exec }), 0);
+  assert.equal(await main(argv.slice(0, -1), { shift, exec }), 1);
   assert.deepEqual([seen[0].officers.mode, typeof seen[0].officers.publisher.pushIfDue], ["live", "function"]);
   assert.equal(seen[1].officers.publisher, undefined);
   const messages = [];
-  assert.equal(await main(["--nope"], { shift, fail: (text) => messages.push(text) }), 1);
+  for (const bad of [["--nope"], ["--hours", "x"], ["--shift-id", ".."]]) {
+    assert.equal(await main(bad, { shift, fail: (text) => messages.push(text) }), 2, bad.join(" "));
+  }
   assert.match(messages[0], /shift failed/);
+  assert.equal(seen.length, 2);
+  // Anything that goes wrong after the flags is still worth another go.
+  const crash = async () => {
+    throw new Error("boom");
+  };
+  assert.equal(await main(argv.slice(0, -1), { shift: crash, fail: (text) => messages.push(text) }), 1);
+  assert.equal(messages.at(-1), "shift failed: boom");
+});
+
+test("--publish starts the shift only when gh says the account can push", async () => {
+  const runsDir = join(temp, "preflight-runs");
+  const argv = ["--runs-dir", runsDir, "--shift-id", "2026-01-02", "--publish"];
+  const answer = (stdout, code = 0) => async () => ({ code, stdout, stderr: "" });
+  const permission = (value) => answer(JSON.stringify({ viewerPermission: value }));
+  let started = 0;
+  const shift = async () => {
+    started += 1;
+    return { reason: "queue done" };
+  };
+
+  const refused = [
+    permission("READ"), permission("TRIAGE"), permission(null), answer("{}"), answer("not json"),
+    answer('{"viewerPermission":"ADMIN"}', 1),
+    async () => {
+      throw new Error("no gh");
+    },
+  ];
+  for (const exec of refused) {
+    const messages = [];
+    assert.equal(await main(argv, { shift, exec, fail: (text) => messages.push(text) }), 2);
+    assert.equal(messages.length, 1);
+    assert.match(messages[0], /active gh account cannot push.*`gh auth switch -u safwaankira`/);
+  }
+  assert.equal(started, 0);
+  assert.equal(existsSync(runsDir), false, "nothing is set up for a shift that does not start");
+
+  const calls = [];
+  for (const value of ["WRITE", "MAINTAIN", "ADMIN"]) {
+    const exec = async (...args) => {
+      calls.push(args);
+      return permission(value)();
+    };
+    assert.equal(await main(argv, { shift, exec }), 0, value);
+  }
+  assert.equal(started, 3);
+  assert.deepEqual(calls[0], ["gh", ["repo", "view", "safwaankira/night-customs", "--json", "viewerPermission"], { cwd: ROOT }]);
+
+  calls.length = 0;
+  await main(argv.slice(0, -1), { shift, exec: async (...args) => calls.push(args) });
+  assert.deepEqual([started, calls], [4, []], "without --publish there is no gh call");
 });
 
 test("the publisher keeps the first day's branch, and exec uses the user's env", async () => {
