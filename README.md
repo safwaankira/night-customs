@@ -1,54 +1,70 @@
 # Night Customs
 
-"Anything to declare?" While you sleep, every AI-written pull request goes through customs. Agents look for behaviour changes that the PR's own description never declared. Nothing is seized without proof: one test that passes before the PR and fails after it.
+**Finds behaviour changes that an AI-written pull request's description doesn't mention, and proves each one with a test that passes before the PR and fails after it.**
 
-It is for maintainers who have to review AI-written PRs. It never merges, never comments on anyone else's repo, and only ever pushes to this repo's own draft PR.
-
-## See it work, no key needed
+## Try it in 10 seconds, no key
 
 ```sh
-npm ci --ignore-scripts
-npm run unplug
+npm ci --ignore-scripts && npm run unplug
 ```
 
-This runs one fixture parcel with **recorded** agent replies, SIGKILLs the process in the middle of a step, starts it again, and shows which steps were reused. It exits non-zero if any finished step or push ran twice. Try `npm run unplug -- --at inspect`.
+It runs one fixture parcel with **recorded** agent replies, kills the process in the middle of a step, starts it again, and shows that no finished step or push ran twice. Pick the moment with `npm run unplug -- --at inspect`.
 
-## What happens to a parcel
+First shift: see `runs/`.
 
-| Step | Who | What |
-| --- | --- | --- |
-| unpack | code | base and head copies, install without scripts, run the repo's own tests on both |
-| desk | Omega agent | reads the title and description only, lists what the PR declares |
-| inspect | Tirion, supervised by Omega | reads both copies, may write one test (the exhibit) and a claim |
-| scales | code | runs the exhibit 5 times on each copy; needs 5/5 passes on base and 5/5 assertion failures on head |
-| appeals | Omega agent | was it declared? Its quote must be in the PR text word for word |
-| x-ray | SonarQube Cloud | the exhibit goes to a draft PR here and must come back with no issues and a passing gate |
-| stamp | code | GREEN CHANNEL (nothing found), DECLARED, SEIZED or HELD |
+## The crew
 
-Rules decide the stamp, models never do. Anything unsure, broken or not scanned is HELD.
+A parcel is one merged, AI-co-authored PR.
 
-Three empty and five planted parcels are mixed into every shift. The agents are not told, and the report says how many were judged correctly.
+| Step | Who | Sees | Hands on |
+| --- | --- | --- | --- |
+| Unpack | code, [workcopy](src/workcopy.mjs) | the repo before and after the PR | two copies whose own tests pass |
+| Desk Officer | Omega agent, [desk](src/desk.mjs) | title and description only | what the PR declares |
+| Inspector | Tirion, supervised by Omega, [inspect](src/inspect.mjs) | both copies, the diff, the declared list | one test (the exhibit) and a claim, or nothing |
+| Scales | code, [scales](src/scales.mjs) | the exhibit | 5/5 passes before and 5/5 assertion failures after, in the repo's own test runner, or void |
+| Appeals Officer, twice | Omega agent, [appeals](src/appeals.mjs) | the description, the claim, the exhibit, the PR's own test changes | declared, undeclared or unsure; two readings must agree |
+| X-ray Officer | Omega agent with a read-only tool, [xray-officer](src/xray-officer.mjs) | SonarQube Cloud's issues on the exhibit | a rework note for the Inspector, or removal |
+| Stamp | code, [stamp](src/stamp.mjs) | the facts above | GREEN CHANNEL (nothing found), DECLARED, SEIZED or HELD |
+
+Models suggest, rules decide. Anything unsure, broken or not x-rayed is HELD.
+
+## How Tirion, Omega and SonarQube work together
+
+- **Omega** runs each parcel as a [workflow](src/parcel-workflow.mjs) that saves a checkpoint after every step, runs the x-ray rework as [a second one](src/xray-workflow.mjs), and keeps [short notes per repo](src/parcel-memory.mjs) for later parcels.
+- **Tirion** is the Inspector, and also the [one door](src/tirion.mjs) every Omega agent's model call goes through, so there is one [spend ledger](src/budget.mjs).
+- **SonarQube Cloud** scans every exhibit on this repo's own draft PR. The [reader](src/xray.mjs) accepts only an analysis of the exact commit, with a passing gate and no issues on the exhibit.
+- Eight [controls](fixtures/controls.json) are mixed into every shift: five planted changes and three empty PRs. The agents are not told, and the report shows how many were judged correctly.
 
 ## Run a shift
 
-Needs Node 22.18 or later, Tirion (Sonar's coding agent CLI) signed in with an `anthropic` key (`tirion auth set anthropic`), and a parcel list in `data/manifest.json`.
+You need macOS, Node 22.18 or later, Tirion with an `anthropic` key (`tirion auth set anthropic`), and `gh`.
 
 ```sh
-gh auth switch -u safwaankira          # the account that can push the draft PR
-npm run shift -- --publish             # 6.25 hours, $18 cap
+npm run preflight            # checks this machine, one line per check
+npm run shift -- --publish   # 6.25 hours, $18 cap
 ```
 
-Without `--publish` nothing leaves the machine, and proven finds stay HELD because they were never x-rayed. Other flags: `--hours`, `--cap`, `--only <parcel id>`, `--shift-id`.
+Without `--publish` nothing leaves the machine, and proven finds stay HELD because they were never x-rayed. Each shift writes `runs/<shift-id>/` with `report.html`, `report.md`, `shift.log`, and `events.jsonl`, where every line carries the hash of the one before it.
 
-Each shift writes `runs/<shift-id>/`: `report.html`, `report.md`, `shift.log`, and `events.jsonl`, where every line carries the hash of the one before it.
+## Safety limits
+
+- It never merges, never comments, and [pushes only](src/publish.mjs) to a draft PR in this repo, at most once an hour.
+- Code from other repos runs only inside the macOS sandbox, with no credentials in its environment, no reading of [secret folders](src/process.mjs) and no network during tests. Install scripts are off. No sandbox means HELD.
+- Spending is checked before every paid call, with room for the call itself.
+- It [stops cleanly](src/housekeeping.mjs) when the disk runs low.
+
+## Honest limits
+
+- GREEN CHANNEL means nothing was found. It does not mean there is nothing there.
+- A find is an open question for a maintainer, not a verdict on anyone's work.
+- It only knows the repos in [data/runners.json](data/runners.json), and looks only at their public entry points.
+- It prefers to miss a change over reporting a doubtful one. Changes that show up as a crash or a missing export are not reported.
+- The parcel list, [data/manifest.json](data/manifest.json), is 43 merged PRs from six JavaScript and TypeScript libraries, picked for this run, so it says nothing about AI-written PRs in general.
 
 ## How it was built
 
-Tirion wrote the code and tests from the briefs in [docs/tirion/prompts](docs/tirion/prompts). Its result files are in [docs/tirion/results](docs/tirion/results) and the cost of each run is in [docs/build-ledger.jsonl](docs/build-ledger.jsonl). The agents run on [Omega](https://github.com/future-agi/omega).
+Tirion wrote the code and tests from the [briefs](docs/tirion/prompts); its [results](docs/tirion/results) and the [cost of each run](docs/build-ledger.jsonl) are here, and [build notes](docs/build-notes.md) list what it did not write.
 
-```sh
-npm test
-npm run coverage
-```
+AI tools used besides Tirion: Claude (Claude Code), for the spec, briefs, review and build scripts.
 
-MIT licence. The rules in full: [SPEC.md](SPEC.md).
+`npm test` runs the tests. The rules in full are in [SPEC.md](SPEC.md). MIT licence.

@@ -47,3 +47,16 @@ Omega agents get their model through a small Omega model provider that calls `ti
 ## Out of scope
 
 Merging, commenting on other repos, repairing PRs.
+
+## Hardening before the first shift
+
+These tighten the rules above and win where they differ.
+
+- The scales use each repo's own test runner. A head failure counts only when it is an assertion with an expected and an actual value; a crash or a missing export never counts, even inside an assertion. The same tests must run on both copies.
+- An exhibit is void when it imports something that is not public, or when the PR's own tests expect the new behaviour.
+- A description under 40 characters, or only an issue reference, is HELD. Two independent appeals readings must agree. "Undeclared" needs no quote; "declared" does.
+- Real parcels, and the Inspector on real parcels, run only when the OS sandbox confines them.
+- The x-ray rework is an Omega workflow with an X-ray Officer that has a read-only tool.
+- A proven, undeclared change stays HELD until the hourly x-ray answers.
+- The Inspector has no shell. A void exhibit goes back to it once.
+- Reports and exhibits are neutral about real PRs and name no authors.

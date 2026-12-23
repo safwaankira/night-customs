@@ -18,3 +18,8 @@
 {"at":"2026-12-23T06:00:33Z","task":"live-shift-checks (pk-104, cheerio-5645, marked-4359)","model":"claude-sonnet-5-6","session":null,"costUsd":0.374,"exitCode":0,"note":"at least; two shifts were stopped mid re-inspection"}
 {"at":"2026-12-23T06:01:30.432Z","task":"T12","model":"claude-sonnet-5-6","session":"sess_777b1665a047e28f","costUsd":0.160573,"sandboxDegraded":true,"exitCode":0}
 {"at":"2026-12-23T06:04:08Z","task":"live-watchman-check (pk-107, killed and resumed)","model":"claude-sonnet-5-6","session":null,"costUsd":0.070765,"exitCode":0}
+{"at":"2026-12-23T06:19:16.890Z","task":"T17","model":"claude-sonnet-5-6","session":"sess_207e725baa8d017a","costUsd":0.189564,"sandboxDegraded":true,"exitCode":1}
+{"at":"2026-12-23T06:22:22.322Z","task":"T15","model":"claude-sonnet-5-6","session":"sess_2c4c339ec443e8d9","costUsd":0.805807,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:22:23.379Z","task":"T14","model":"claude-sonnet-5-6","session":"sess_23c09ec6a113aef3","costUsd":0.668979,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:24:06.148Z","task":"T17","model":"claude-sonnet-5-6","session":"sess_f09e40bf378531a3","costUsd":0.621715,"sandboxDegraded":true,"exitCode":0}
+{"at":"2026-12-23T06:25:38.371Z","task":"T13","model":"claude-sonnet-5-6","session":"sess_e60ef444ed9a431d","costUsd":1.145113,"sandboxDegraded":true,"exitCode":0}
