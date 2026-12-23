@@ -1,0 +1,5 @@
+{
+  "changedBehaviour": "A caller's own `schema` field on a custom issue (for example one passed to ctx.addIssue) is no longer present on the issue returned in the ZodError.",
+  "before": "ctx.addIssue({ code: \"custom\", message: \"Unknown table\", schema: \"public\" }) yields a returned issue whose `schema` is \"public\".",
+  "after": "The same call yields a returned issue with no `schema` field, so reading issue.schema gives undefined."
+}
