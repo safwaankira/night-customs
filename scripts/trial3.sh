@@ -5,6 +5,10 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p runs || exit 1
 
+# One "name<TAB>exit code" line per step, for scripts/night-decide.mjs.
+results="runs/trial3-results.tsv"
+: > "$results" || exit 1
+
 names=()
 codes=()
 failed=0
@@ -17,6 +21,7 @@ step() {
   local code=$?
   names+=("$name")
   codes+=("$code")
+  printf '%s\t%s\n' "$name" "$code" >> "$results"
   if [[ $code -ne 0 ]]; then
     failed=1
   fi
